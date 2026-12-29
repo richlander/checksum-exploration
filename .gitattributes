@@ -2,5 +2,6 @@
 *.sum text eol=lf
 /csharp-example/commons.txt text eol=lf
 /csharp-example/checksum-examples.md text eol=lf
+/README.md text eol=lf
 *.sh text eol=lf
 *.py text eol=lf

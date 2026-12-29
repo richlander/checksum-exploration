@@ -3,7 +3,7 @@
 set -euo pipefail
 export LC_ALL=C
 mkdir checks
-header='# nuget-checksum-v1'
+header='# nuget-checksum/v1'
 
 sha2() { sha512sum | cut -d' ' -f1; }
 sha3() { openssl dgst -sha3-512 | awk '{print $NF}'; }
@@ -34,6 +34,7 @@ for folder in packages/*/*; do
         (.id | ascii_downcase) == $id and .version == $v and
         .packageSize == $size and .packageHashAlgorithm == "SHA512"
     ' checks/catalog.json > /dev/null
+    jq -er '.created[0:10]' checks/catalog.json > "$extracted.day"
     hex=$(jq -er .packageHash checks/catalog.json | base64 -d | od -An -v -tx1 | tr -d ' \n')
     [[ $hex == "$h2" ]] || { echo "Catalog mismatch: $target" >&2; exit 1; }
 
@@ -41,13 +42,14 @@ for folder in packages/*/*; do
     sort -cu checks/names
     unzip -q "$archive" -d "$extracted"
     while IFS= read -r entry; do
+        if [[ $entry == files.sum ]]; then continue; fi
         file="$extracted/$entry"
         digest2=$(sha2 < "$file")
         digest3=$(sha3 < "$file")
         size=$(wc -c < "$file")
         echo "$target/$entry size:$size"
-        echo "$target/$entry sha512:$digest2"
         echo "$target/$entry sha3-512:$digest3"
+        echo "$target/$entry sha512:$digest2"
     done < checks/names > checks/entries
     compare checks/entries "$contents"
     count=$(wc -l < checks/names)
@@ -58,10 +60,10 @@ for folder in packages/*/*; do
     c3=$(sha3 < "$contents")
     {
         echo "$target size:$bytes"
-        echo "$target sha512:$h2"
         echo "$target sha3-512:$h3"
-        echo "$target/files.sum sha512:$c2"
+        echo "$target sha512:$h2"
         echo "$target/files.sum sha3-512:$c3"
+        echo "$target/files.sum sha512:$c2"
     } > "$extracted.facts"
     echo "size:$bytes sha512:$h2 sha3-512:$h3" > "$extracted.fields"
 done
@@ -84,18 +86,26 @@ jq -r '.libraries | to_entries[] | select(.value.type == "package") | .key | asc
     project/obj/project.assets.json | tr / " " | sort -t ' ' -k1,1 -k2,2 > checks/graph
 : > checks/project
 : > checks/commons
+: > checks/days
 while read -r id v; do
     grep -v ' sha3-512:' "checks/$id.$v.facts" >> checks/project
+    cat "checks/$id.$v.day" >> checks/days
     name=$(printf '%s' "$id" | sha2)
     pair=$(printf '%s %s' "$id" "$v" | sha2)
     echo "$name $pair $(cat "checks/$id.$v.fields")" >> checks/commons
 done < checks/graph
 compare checks/project packages.sum
-sort checks/commons | cmp - commons.txt
-sort -cu commons.txt
+day=$(sort checks/days | tail -1)
+rows=$(wc -l < checks/graph)
+{
+    echo "nuget-commons-day/v1 5 5 $day $rows"
+    sort checks/commons
+} | cmp - commons.txt
+tail -n +2 commons.txt | sort -cu
 echo "packages.sum and commons.txt OK ($(wc -l < checks/graph) packages, including both identifier hashes per row)"
 echo 'All files match byte for byte, including required sizes, target order and key order.'
 
 # Extraction example
 cd checks/newtonsoft.json.13.0.3
-sed -nE 's|^newtonsoft.json 13.0.3/(.*) sha512:([0-9a-f]+)$|\2  \1|p' ../../packages/newtonsoft.json/13.0.3/files.sum | sha512sum -c
+cp ../../packages/newtonsoft.json/13.0.3/files.sum .
+sed -nE 's|^newtonsoft.json 13.0.3/(.*) sha512:([0-9a-f]+)$|\2  \1|p' files.sum | sha512sum -c

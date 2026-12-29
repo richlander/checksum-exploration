@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Regenerate the nuget-checksum-v1 examples in a fresh workspace on Linux."""
+"""Regenerate the nuget-checksum/v1 examples in a fresh workspace on Linux."""
 import hashlib
 import json
 from pathlib import Path
@@ -12,7 +12,7 @@ from zipfile import ZipFile
 
 HERE = Path(__file__).resolve().parent
 ROOTS = ("system.text.json 9.0.1", "newtonsoft.json 13.0.3")
-HEADER = b"# nuget-checksum-v1\n"
+HEADER = b"# nuget-checksum/v1\n"
 SOURCE = "https://api.nuget.org/v3/index.json"
 
 
@@ -59,9 +59,6 @@ def sized_target(target, data):
     return [f"{target} size:{len(data)}", *digests(target, data)]
 
 
-KEY_ORDER = {b"size": 0, b"sha512": 1, b"sha3-512": 2}
-
-
 def parse_line(line):
     if b"\r" in line or b"\n" in line or line.startswith(b"#"):
         raise ValueError(f"Invalid checksum line: {line!r}")
@@ -72,6 +69,11 @@ def parse_line(line):
     if (not name or not version or b" " in version or (slash and not path)
             or not key or not value):
         raise ValueError(f"Invalid checksum line: {line!r}")
+    if key == b"size" and (not re.fullmatch(rb"0|[1-9][0-9]{0,18}", value)
+                           or int(value) > 2**63 - 1):
+        raise ValueError(f"Invalid size: {value!r}")
+    if key in (b"sha512", b"sha3-512") and not re.fullmatch(rb"[0-9a-f]{128}", value):
+        raise ValueError(f"Invalid digest for {key!r}")
     # The empty path puts a package before its files for the same ID and version.
     return (name, version, path), key, value
 
@@ -96,7 +98,7 @@ def serialize(lines, *, filename):
             raise ValueError(f"Missing size for {target!r}")
         if not needs_size and b"size" in facts:
             raise ValueError(f"Unexpected size for {target!r}")
-        for key in sorted(facts, key=lambda k: (KEY_ORDER.get(k, len(KEY_ORDER)), k)):
+        for key in sorted(facts, key=lambda k: (k != b"size", k)):
             output.extend(target + b" " + key + b":" + facts[key] + b"\n")
     return bytes(output)
 
@@ -132,6 +134,8 @@ def download(work, target):
         lines = []
         for entry in entries:
             path = entry.orig_filename
+            if path == "files.sum":
+                continue
             if (path != entry.filename or path.startswith("/") or ".." in path.split("/")
                     or any(c in path for c in "\n\r")):
                 raise ValueError(f"Unexpected entry name: {path!r}")
@@ -151,6 +155,21 @@ def download(work, target):
     return dict(display=display, version=version, count=len(names), size=len(data),
                 encoded=[p for p in names if re.search(r"%[0-9a-fA-F]{2}", p)],
                 facts=facts, nuspec=nuspec)
+
+
+def catalog_day(target):
+    # Derive a reproducible day for the sample from the published graph metadata.
+    def fetch(url):
+        result = run("curl", "-fsSL", "--retry", "3", "--compressed", url,
+                     stdout=subprocess.PIPE)
+        return json.loads(result.stdout)
+
+    path = target.replace(" ", "/")
+    leaf = fetch(f"https://api.nuget.org/v3/registration5-gz-semver2/{path}.json")
+    url = leaf["catalogEntry"]
+    if not url.startswith("https://api.nuget.org/v3/catalog0/"):
+        raise ValueError(url)
+    return fetch(url)["created"][:10]
 
 
 def generate(work, graph):
@@ -173,12 +192,14 @@ def generate(work, graph):
         commons.append(commons_row(target, facts))
     (work / "packages.sum").write_bytes(serialize(project, filename="packages.sum"))
     commons.sort()
-    (work / "commons.txt").write_bytes(b"".join(row + b"\n" for row, _, _ in commons))
+    day = max(catalog_day(t) for t in graph)
+    header = f"nuget-commons-day/v1 5 5 {day} {len(commons)}\n".encode()
+    (work / "commons.txt").write_bytes(header + b"".join(row + b"\n" for row, _, _ in commons))
     return packages, commons
 
 
 def report(work, graph, packages, inputs, results):
-    sections = ["# nuget-checksum-v1 examples", "## 1. Project graph"]
+    sections = ["# nuget-checksum/v1 examples", "## 1. Project graph"]
     add = sections.append
 
     def block(text, language="text"):
@@ -203,15 +224,9 @@ def report(work, graph, packages, inputs, results):
         rows.append("| {display} | {version} | {size} | {count} |".format(**info))
     add("\n".join(rows))
     add("## 2. Project checksum file")
-    add("Group lines by target. Compare the ID, version and path separately in UTF-8 byte "
-        "order. A prefix comes first. Versions compare as strings, so `10.0.0` precedes "
-        "`9.0.0`. The package precedes its files for each ID and version.")
-    add("Within each target, write `size`, then `sha512`, then `sha3-512`, then other keys "
-        "in byte order. Package targets in `packages.sum` and file targets in `files.sum` "
-        "require a size. File targets in `packages.sum` carry only digests. Remove identical "
-        "duplicates and reject conflicting values for the same target and key.")
-    add("Each contents digest covers the complete external `files.sum`, "
-        "including its header and final LF. All checksum files use UTF-8 without a BOM and LF line endings.")
+    add("The [format decisions](../README.md#line-order) put `size` first and compare other "
+        "keys in byte order, so `sha3-512` precedes `sha512` when both appear. A `files.sum` "
+        "digest covers its header and final LF along with all the intervening bytes.")
     example("packages.sum")
     add("## 3. Direct references")
     add("Each dependency file combines all nuspec groups, including frameworks outside the "
@@ -231,11 +246,12 @@ def report(work, graph, packages, inputs, results):
             add(f"### {title(target)}")
             example(package_dir(target) / "files.sum")
     add("## 5. Checksum commons")
-    add("Each row contains the name digest, name-and-version digest, `size`, `sha512` and "
-        "`sha3-512`, in that order. Whole rows are in byte order.")
+    add("This sample day file groups the project graph under its latest UTC catalog creation "
+        "date. The header counts five header fields and five fields per package row. "
+        "Whole data rows are in byte order.")
     example("commons.txt")
     add("### Identifier inputs")
-    add("Each row corresponds to the same numbered commons row. Hash exactly the UTF-8 text "
+    add("Row numbers count data rows after the header. Hash exactly the UTF-8 text "
         "inside each code span, without quotes, a BOM or a trailing newline.")
     rows = ["| Row | First digest input | Second digest input |", "|---:|---|---|"]
     for i, (_, name, target) in enumerate(inputs, 1):
@@ -249,7 +265,7 @@ def report(work, graph, packages, inputs, results):
         "uncompressed entries passed both digest checks and the byte count check. Each archive "
         "included `[Content_Types].xml`, `_rels/.rels`, a `.psmdcp` file and `.signature.p7s`. "
         f"The {encoded} names containing `%2B` retain those literal characters. No names were decoded, "
-        "renamed or excluded. No duplicate entry names were found.")
+        "renamed or excluded in these examples. No duplicate entry names were found.")
     add("### Supporting contents files")
     add("These files supply the remaining contents digests in the two dependency files. "
         "The packages occur only in dependency groups outside the project graph.")
@@ -283,6 +299,93 @@ def report(work, graph, packages, inputs, results):
     return ("\n\n".join(sections) + "\n").encode("utf-8")
 
 
+def ordering_example(work):
+    """Attach real facts to invented targets. Specify the answer independently of serialize."""
+    def facts(path):
+        result = {}
+        for line in (work / path).read_text(encoding="utf-8").splitlines()[1:]:
+            target, fact = line.rsplit(" ", 1)
+            result[target, fact.partition(":")[0]] = fact
+        return result
+
+    project = facts("packages.sum")
+    dependency = facts(package_dir(ROOTS[1]) / "packages.sum")
+    entries = facts(package_dir(ROOTS[1]) / "files.sum")
+    source = "microsoft.csharp 4.3.0"
+    base = "newtonsoft.json 9.0.0"
+    ordered = [
+        "newtonsoft.json 10.0.0 " + project[ROOTS[0], "size"],
+        base + " " + dependency[source, "size"],
+        base + " " + dependency[source, "sha3-512"],
+        base + " " + dependency[source, "sha512"],
+        base + "/docs/A file.md " + entries[ROOTS[1] + "/LICENSE.md", "sha512"],
+        base + "/docs/B.md " + entries[ROOTS[1] + "/README.md", "sha512"],
+        base + "-preview.1 " + project[ROOTS[1], "size"],
+        "newtonsoft.json.bson 9.0.0 " + project["system.io.pipelines 9.0.1", "size"],
+    ]
+    scrambled = [ordered[i] for i in (7, 3, 6, 5, 0, 2, 4, 1, 0)]
+    expected = HEADER + ("\n".join(ordered) + "\n").encode()
+    if serialize(scrambled, filename="packages.sum") != expected:
+        raise ValueError("README ordering example failed")
+    return "\n".join(scrambled) + "\n", expected.decode()
+
+
+def readme(work, results, count):
+    """Refresh only the marked block, keeping the format decisions in README.md."""
+    path = HERE.parent / "README.md"
+    begin = "<!-- BEGIN generated examples -->"
+    end = "<!-- END generated examples -->"
+    before, current = path.read_text(encoding="utf-8").split(begin)
+    _, after = current.split(end)
+    sections = []
+
+    def block(text, language="text"):
+        if not text.endswith("\n"):
+            raise ValueError("Missing LF in README block")
+        sections.append(f"```{language}\n{text}```")
+
+    def example(title, relative):
+        label = f"csharp-example/{relative}"
+        sections.extend([f"### {title}", f"[`{label}`]({label})"])
+        block((work / relative).read_bytes().decode("utf-8"))
+
+    sections.append("## Ordering test case")
+    sections.append("These invented targets use real sizes and digests from unrelated inputs. "
+                    "The test exercises ordering and duplicate removal with a subset of facts. "
+                    "It omits some required digests to keep the example short.")
+    scrambled, expected = ordering_example(work)
+    sections.append("### Scrambled input")
+    block(scrambled)
+    sections.append("### Expected result")
+    block(expected)
+    sections.append("## Complete examples")
+    sections.append("These examples use the [net8.0 project](csharp-example/Example.csproj). "
+                    "For these legacy packages the generator records all ZIP entries under "
+                    "their original names, including packaging metadata and literal percent escapes. "
+                    "The [open questions](#open-questions) describe what remains undecided.")
+    example("Project packages.sum", "packages.sum")
+    folder = package_dir(ROOTS[1])
+    example("Newtonsoft.Json 13.0.3 packages.sum", folder / "packages.sum")
+    example("Newtonsoft.Json 13.0.3 files.sum", folder / "files.sum")
+    sections.append("### Check the extracted files")
+    sections.append("Extract Newtonsoft.Json 13.0.3 with `unzip`, copy the external `files.sum` "
+                    "into the extracted directory and run this command there. The two spaces "
+                    "between the digest and path produce the input format for GNU `sha512sum`.")
+    [command] = [line for line in (HERE / "verify.sh").read_text().splitlines()
+                 if line.endswith("| sha512sum -c")]
+    block(command + "\n", "sh")
+    block("".join(results.splitlines(keepends=True)[-count:]))
+    sections.append(f"All {count} entries passed. No files were missing.")
+    sections.append("### Commons day file")
+    sections.append("This example uses the latest UTC catalog creation date in "
+                    "the project graph as its sample day. It combines releases from different days. "
+                    "The [identifier inputs](csharp-example/checksum-examples.md#identifier-inputs) "
+                    "are listed in data-row order.")
+    sections.append("[`csharp-example/commons.txt`](csharp-example/commons.txt)")
+    block((work / "commons.txt").read_bytes().decode("utf-8"))
+    return (before + begin + "\n\n" + "\n\n".join(sections) + "\n\n" + end + after).encode()
+
+
 def main():
     with tempfile.TemporaryDirectory(prefix="nuget-checksum-") as tmp:
         work = Path(tmp)
@@ -291,11 +394,13 @@ def main():
         result = run("bash", HERE / "verify.sh", cwd=work, stdout=subprocess.PIPE, text=True)
         print(result.stdout, end="")
         markdown = report(work, graph, packages, inputs, result.stdout)
+        overview = readme(work, result.stdout, packages[ROOTS[1]]["count"])
         for path in [*work.glob("packages/*/*/*.sum"), work / "commons.txt", work / "packages.sum"]:
             dest = HERE / path.relative_to(work)
             dest.parent.mkdir(parents=True, exist_ok=True)
             shutil.copyfile(path, dest)
         (HERE / "checksum-examples.md").write_bytes(markdown)
+        (HERE.parent / "README.md").write_bytes(overview)
 
 
 if __name__ == "__main__":
