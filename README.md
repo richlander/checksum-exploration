@@ -22,7 +22,7 @@ Write UTF-8 without a byte order mark. End every line with LF, including the las
 
 ### Lines and targets
 
-Each line after the header has the form `<target> <key>:<value>`. A package target is `<id> <version>`. A file target is `<id> <version>/<path>`. Lowercase the ID. Normalize the version using NuGet rules and lowercase it. Use the archive entry name unchanged as the path.
+Each line after the header has the form `<target> <key>:<value>`. A package target is `<id> <version>`. A file target is `<id> <version>/<path>`. Lowercase the ID. Normalize the version using NuGet rules and lowercase it.
 
 Split the line at its last space to separate the target from the fact. This preserves spaces in paths. Split the target at its first space to get the ID. The version runs from there to the first `/` or the end. Everything after that slash is the path.
 
@@ -38,11 +38,39 @@ The two digest keys below use 128 lowercase hexadecimal characters each. For a f
 
 The fixed lowercase names are `packages.sum` and `files.sum`. The following facts are required. File targets in `packages.sum` carry only digests.
 
-**Project or repository.** The consumer’s `packages.sum` lists the resolved packages. For each package, include `size` and `sha512` for the package and `sha512` for `<id> <version>/files.sum`.
+**Project or repository.** The consumer’s `packages.sum` lists the resolved packages. For each package, write its `size` and `sha512`. When the client holds either form of `files.sum`, also write a `sha512` line for `<id> <version>/files.sum`. Otherwise write only the two package lines.
+
+A client that downloads a complete archive can compute `files.sum` locally and record its digest. This lets the client check stored files from older packages without relying on anyone else’s evidence.
 
 **Package dependencies.** At the root of a package, `packages.sum` lists its dependencies. For each dependency, include `size`, `sha512` and `sha3-512` for the package and both digests for its `files.sum`. Take the union of all nuspec dependency groups, using the lower bound of each version range. Deduplicate by ID and version. Omit target frameworks. A package without dependencies has only the header in this file.
 
-**Package contents.** Place `files.sum` at the package root as the last archive entry. For a package that predates the format, serve it beside the package. List every file except `files.sum` itself, with `size`, `sha512` and `sha3-512` for each file.
+**Package contents.** Write `size`, `sha512` and `sha3-512` for every file except the root `files.sum` itself. Omit directory entries.
+
+### Paths and lookup
+
+Copy each archive entry name exactly into `files.sum`. Preserve case and separators. Do not normalize names or decode percent escapes. Copying names as seen is deterministic and preserves the spelling needed on case-sensitive file systems.
+
+For comparison during lookup, treat ASCII `A` through `Z` as equal to `a` through `z`. Leave all other characters unchanged. Two distinct paths that compare equal under this rule make the entire `files.sum` invalid. A package that depends on case alone to distinguish files is suspect because some operating systems treat those files as one.
+
+Readers use this same comparison when looking up a stored path. A valid list gives at most one match. A client can therefore find a nuspec saved under a lowercase name without a special rule for nuspecs. Use the original spelling for serialization and ordering.
+
+### Two forms of files.sum
+
+**In-package.** When packing a new-style package, the pack tool writes `files.sum` from the original files and places it last in the archive, at the root. The list includes the package’s own `packages.sum`. The package has no embedded signature. The log record contains the digest of `files.sum`.
+
+At publication, the registry checks that the archive’s file entry names exactly match the listed paths, with `files.sum` itself the only unlisted file. This is the only point where an exact match is required. The in-package form records both what the publisher expected and what the registry observed.
+
+**Detached.** Packages published before this format have no embedded `files.sum`. The registry or anyone else with the published archive can compute one, sign it and tie it to the package’s log entry as detached evidence. It records only what that party observed.
+
+Both forms follow the same rules. The detached list includes the packaging files as seen, including `.signature.p7s`, `[Content_Types].xml`, `_rels/.rels` and `.psmdcp` files. The archive determines the bytes of the list, so independent parties get identical results. Anyone with the complete `.nupkg` can recompute the list and check it without trusting the signer. A client with only part of the archive must trust the signer of the detached evidence.
+
+### Completeness on disk
+
+A listed file may be absent on disk. Partial downloads deliberately leave files out. For each file a client wants to use as package content, the client must find its path in `files.sum` and verify its size and all its digests. A mismatch disqualifies that file.
+
+Never use an unlisted file as package content. This rule also handles files a client writes into the package folder. They need no exception list.
+
+See the [worked example from the global packages folder](#global-packages-folder) to see how to distinguish missing files from case differences and content mismatches.
 
 ### Line order
 
@@ -72,14 +100,15 @@ Both identifiers are SHA-512 digests of UTF-8 text without a trailing newline. T
 
 ## Open questions
 
-- Which separators, case rules and Unicode form should paths use? How should readers handle percent-encoded entry names?
-- Should `files.sum` cover every archive entry or only what NuGet extracts? In particular, how should it treat `[Content_Types].xml`, `_rels/.rels`, `.psmdcp` files and `.signature.p7s`?
+- How should a reader interpret an archive entry name that lacks the UTF-8 flag?
+- Once a package ID has a new-style version, must every later version use the new style?
+- What name and structure should the evidence entry carrying a detached `files.sum` have?
 - Should consumers maintain one `packages.sum` per project or per repository?
 - Does any published package already contain `packages.sum` or `files.sum` at its root?
 
 ## Regeneration and checks
 
-From the repository root, run `python3 csharp-example/generate.py` on Linux to restore the project, download fresh archives from nuget.org, run the [independent verifier](csharp-example/verify.sh) and refresh both Markdown files. The [verification report](csharp-example/checksum-examples.md#6-verification) lists prerequisites, commands and results. Run `python3 -m unittest discover -s csharp-example` for the offline checks.
+From the repository root, run `python3 csharp-example/generate.py` on Linux to restore the project into NuGet’s global packages folder, download fresh archives separately from nuget.org, run the [independent verifier](csharp-example/verify.sh) and refresh both Markdown files. The [verification report](csharp-example/checksum-examples.md#6-verification) lists prerequisites, commands and results. Run `python3 -m unittest discover -s csharp-example` for the offline checks.
 
 <!-- BEGIN generated examples -->
 
@@ -115,9 +144,168 @@ newtonsoft.json 9.0.0-preview.1 size:2441966
 newtonsoft.json.bson 9.0.0 size:223531
 ```
 
+### Invalid files.sum with an ASCII case collision
+
+This invented example gives two paths the same bytes from the Newtonsoft.Json nuspec. The paths differ only by ASCII case. A reader must reject the entire list even though the file contents match.
+
+```text
+# nuget-checksum/v1
+newtonsoft.json 13.0.3/Newtonsoft.Json.nuspec size:2413
+newtonsoft.json 13.0.3/Newtonsoft.Json.nuspec sha3-512:1e93be6bfb10a8e7a7395cc28f78c4dd6eece817755b590f054aae6738792b61d229261929baae424908e9ee660579cda2b8020ddc0be55c6ab71f90b7b61072
+newtonsoft.json 13.0.3/Newtonsoft.Json.nuspec sha512:323d49f5fdde0c1c1939407e326ba7f802da740edf7de241cc3a87de5681d3c1354b92ebd9bf9f40f23332676b48c2810433eb36ef1d52f74e8265b6ddc35bf1
+newtonsoft.json 13.0.3/newtonsoft.json.nuspec size:2413
+newtonsoft.json 13.0.3/newtonsoft.json.nuspec sha3-512:1e93be6bfb10a8e7a7395cc28f78c4dd6eece817755b590f054aae6738792b61d229261929baae424908e9ee660579cda2b8020ddc0be55c6ab71f90b7b61072
+newtonsoft.json 13.0.3/newtonsoft.json.nuspec sha512:323d49f5fdde0c1c1939407e326ba7f802da740edf7de241cc3a87de5681d3c1354b92ebd9bf9f40f23332676b48c2810433eb36ef1d52f74e8265b6ddc35bf1
+```
+
+### Successful lookup across a case difference
+
+In the real list, only `Newtonsoft.Json.nuspec` appears. The lookup for the stored path `newtonsoft.json.nuspec` returns that one entry. Its size and both digests match the stored file. The archive spelling stays in the list.
+
+## Global packages folder
+
+These checks ran on a case-sensitive Linux file system. The lists came from the published archives. The compared files came from the global packages folder reported by `dotnet nuget locals global-packages --list`.
+
+Run this command from the repository root to check the recorded names exactly.
+
+```sh
+cache=$(dotnet nuget locals global-packages --list | sed 's/^global-packages: //')
+for package in newtonsoft.json/13.0.3 system.text.json/9.0.1; do
+    list="$PWD/csharp-example/packages/$package/files.sum"
+    (cd "$cache/$package" && sed -nE 's|^[^ ]+ [^/]+/(.*) sha512:([0-9a-f]+)$|\2  \1|p' "$list" | sha512sum -c)
+done
+```
+
+The [verification code](csharp-example/global_packages.py) then looks up each stored path using the ASCII rule and passes the matching on-disk names to `sha512sum -c`. It also checks byte counts and SHA3-512 with OpenSSL. Each row below covers all three lines in the linked `files.sum`, counting its header as line 1.
+
+### Newtonsoft.Json 13.0.3
+
+Of 24 paths in [`files.sum`](csharp-example/packages/newtonsoft.json/13.0.3/files.sum), 20 passed with their recorded names, 1 passed after an ASCII case match and 3 were absent. The exact-name command reported 4 unreadable paths and exited with status 1. All 21 files found passed the size and both digest checks.
+
+| Lines | Recorded path | Result |
+|---|---|---|
+| 8–10 | `Newtonsoft.Json.nuspec` | Passed as `newtonsoft.json.nuspec` |
+| 14–16 | `[Content_Types].xml` | Absent |
+| 17–19 | `_rels/.rels` | Absent |
+| 68–70 | `package/services/metadata/core-properties/d209b95bc94842f88c554aec290ef888.psmdcp` | Absent |
+
+The client excludes `.nupkg.metadata`, `newtonsoft.json.13.0.3.nupkg`, `newtonsoft.json.13.0.3.nupkg.sha512` from package content because they are unlisted.
+
+<details>
+<summary>All 20 exact-name matches that passed</summary>
+
+| Lines | Recorded and stored path |
+|---|---|
+| 2–4 | `.signature.p7s` |
+| 5–7 | `LICENSE.md` |
+| 11–13 | `README.md` |
+| 20–22 | `lib/net20/Newtonsoft.Json.dll` |
+| 23–25 | `lib/net20/Newtonsoft.Json.xml` |
+| 26–28 | `lib/net35/Newtonsoft.Json.dll` |
+| 29–31 | `lib/net35/Newtonsoft.Json.xml` |
+| 32–34 | `lib/net40/Newtonsoft.Json.dll` |
+| 35–37 | `lib/net40/Newtonsoft.Json.xml` |
+| 38–40 | `lib/net45/Newtonsoft.Json.dll` |
+| 41–43 | `lib/net45/Newtonsoft.Json.xml` |
+| 44–46 | `lib/net6.0/Newtonsoft.Json.dll` |
+| 47–49 | `lib/net6.0/Newtonsoft.Json.xml` |
+| 50–52 | `lib/netstandard1.0/Newtonsoft.Json.dll` |
+| 53–55 | `lib/netstandard1.0/Newtonsoft.Json.xml` |
+| 56–58 | `lib/netstandard1.3/Newtonsoft.Json.dll` |
+| 59–61 | `lib/netstandard1.3/Newtonsoft.Json.xml` |
+| 62–64 | `lib/netstandard2.0/Newtonsoft.Json.dll` |
+| 65–67 | `lib/netstandard2.0/Newtonsoft.Json.xml` |
+| 71–73 | `packageIcon.png` |
+
+</details>
+
+### System.Text.Json 9.0.1
+
+Of 65 paths in [`files.sum`](csharp-example/packages/system.text.json/9.0.1/files.sum), 61 passed with their recorded names, 1 passed after an ASCII case match and 3 were absent. The exact-name command reported 4 unreadable paths and exited with status 1. All 62 files found passed the size and both digest checks.
+
+| Lines | Recorded path | Result |
+|---|---|---|
+| 14–16 | `System.Text.Json.nuspec` | Passed as `system.text.json.nuspec` |
+| 20–22 | `[Content_Types].xml` | Absent |
+| 23–25 | `_rels/.rels` | Absent |
+| 191–193 | `package/services/metadata/core-properties/acd6a948984d479bb74825de181933c7.psmdcp` | Absent |
+
+The client excludes `.nupkg.metadata`, `system.text.json.9.0.1.nupkg`, `system.text.json.9.0.1.nupkg.sha512` from package content because they are unlisted.
+
+<details>
+<summary>All 61 exact-name matches that passed</summary>
+
+| Lines | Recorded and stored path |
+|---|---|
+| 2–4 | `.signature.p7s` |
+| 5–7 | `Icon.png` |
+| 8–10 | `LICENSE.TXT` |
+| 11–13 | `PACKAGE.md` |
+| 17–19 | `THIRD-PARTY-NOTICES.TXT` |
+| 26–28 | `analyzers/dotnet/roslyn3.11/cs/System.Text.Json.SourceGeneration.dll` |
+| 29–31 | `analyzers/dotnet/roslyn3.11/cs/cs/System.Text.Json.SourceGeneration.resources.dll` |
+| 32–34 | `analyzers/dotnet/roslyn3.11/cs/de/System.Text.Json.SourceGeneration.resources.dll` |
+| 35–37 | `analyzers/dotnet/roslyn3.11/cs/es/System.Text.Json.SourceGeneration.resources.dll` |
+| 38–40 | `analyzers/dotnet/roslyn3.11/cs/fr/System.Text.Json.SourceGeneration.resources.dll` |
+| 41–43 | `analyzers/dotnet/roslyn3.11/cs/it/System.Text.Json.SourceGeneration.resources.dll` |
+| 44–46 | `analyzers/dotnet/roslyn3.11/cs/ja/System.Text.Json.SourceGeneration.resources.dll` |
+| 47–49 | `analyzers/dotnet/roslyn3.11/cs/ko/System.Text.Json.SourceGeneration.resources.dll` |
+| 50–52 | `analyzers/dotnet/roslyn3.11/cs/pl/System.Text.Json.SourceGeneration.resources.dll` |
+| 53–55 | `analyzers/dotnet/roslyn3.11/cs/pt-BR/System.Text.Json.SourceGeneration.resources.dll` |
+| 56–58 | `analyzers/dotnet/roslyn3.11/cs/ru/System.Text.Json.SourceGeneration.resources.dll` |
+| 59–61 | `analyzers/dotnet/roslyn3.11/cs/tr/System.Text.Json.SourceGeneration.resources.dll` |
+| 62–64 | `analyzers/dotnet/roslyn3.11/cs/zh-Hans/System.Text.Json.SourceGeneration.resources.dll` |
+| 65–67 | `analyzers/dotnet/roslyn3.11/cs/zh-Hant/System.Text.Json.SourceGeneration.resources.dll` |
+| 68–70 | `analyzers/dotnet/roslyn4.0/cs/System.Text.Json.SourceGeneration.dll` |
+| 71–73 | `analyzers/dotnet/roslyn4.0/cs/cs/System.Text.Json.SourceGeneration.resources.dll` |
+| 74–76 | `analyzers/dotnet/roslyn4.0/cs/de/System.Text.Json.SourceGeneration.resources.dll` |
+| 77–79 | `analyzers/dotnet/roslyn4.0/cs/es/System.Text.Json.SourceGeneration.resources.dll` |
+| 80–82 | `analyzers/dotnet/roslyn4.0/cs/fr/System.Text.Json.SourceGeneration.resources.dll` |
+| 83–85 | `analyzers/dotnet/roslyn4.0/cs/it/System.Text.Json.SourceGeneration.resources.dll` |
+| 86–88 | `analyzers/dotnet/roslyn4.0/cs/ja/System.Text.Json.SourceGeneration.resources.dll` |
+| 89–91 | `analyzers/dotnet/roslyn4.0/cs/ko/System.Text.Json.SourceGeneration.resources.dll` |
+| 92–94 | `analyzers/dotnet/roslyn4.0/cs/pl/System.Text.Json.SourceGeneration.resources.dll` |
+| 95–97 | `analyzers/dotnet/roslyn4.0/cs/pt-BR/System.Text.Json.SourceGeneration.resources.dll` |
+| 98–100 | `analyzers/dotnet/roslyn4.0/cs/ru/System.Text.Json.SourceGeneration.resources.dll` |
+| 101–103 | `analyzers/dotnet/roslyn4.0/cs/tr/System.Text.Json.SourceGeneration.resources.dll` |
+| 104–106 | `analyzers/dotnet/roslyn4.0/cs/zh-Hans/System.Text.Json.SourceGeneration.resources.dll` |
+| 107–109 | `analyzers/dotnet/roslyn4.0/cs/zh-Hant/System.Text.Json.SourceGeneration.resources.dll` |
+| 110–112 | `analyzers/dotnet/roslyn4.4/cs/System.Text.Json.SourceGeneration.dll` |
+| 113–115 | `analyzers/dotnet/roslyn4.4/cs/cs/System.Text.Json.SourceGeneration.resources.dll` |
+| 116–118 | `analyzers/dotnet/roslyn4.4/cs/de/System.Text.Json.SourceGeneration.resources.dll` |
+| 119–121 | `analyzers/dotnet/roslyn4.4/cs/es/System.Text.Json.SourceGeneration.resources.dll` |
+| 122–124 | `analyzers/dotnet/roslyn4.4/cs/fr/System.Text.Json.SourceGeneration.resources.dll` |
+| 125–127 | `analyzers/dotnet/roslyn4.4/cs/it/System.Text.Json.SourceGeneration.resources.dll` |
+| 128–130 | `analyzers/dotnet/roslyn4.4/cs/ja/System.Text.Json.SourceGeneration.resources.dll` |
+| 131–133 | `analyzers/dotnet/roslyn4.4/cs/ko/System.Text.Json.SourceGeneration.resources.dll` |
+| 134–136 | `analyzers/dotnet/roslyn4.4/cs/pl/System.Text.Json.SourceGeneration.resources.dll` |
+| 137–139 | `analyzers/dotnet/roslyn4.4/cs/pt-BR/System.Text.Json.SourceGeneration.resources.dll` |
+| 140–142 | `analyzers/dotnet/roslyn4.4/cs/ru/System.Text.Json.SourceGeneration.resources.dll` |
+| 143–145 | `analyzers/dotnet/roslyn4.4/cs/tr/System.Text.Json.SourceGeneration.resources.dll` |
+| 146–148 | `analyzers/dotnet/roslyn4.4/cs/zh-Hans/System.Text.Json.SourceGeneration.resources.dll` |
+| 149–151 | `analyzers/dotnet/roslyn4.4/cs/zh-Hant/System.Text.Json.SourceGeneration.resources.dll` |
+| 152–154 | `buildTransitive/net461/System.Text.Json.targets` |
+| 155–157 | `buildTransitive/net462/System.Text.Json.targets` |
+| 158–160 | `buildTransitive/net8.0/System.Text.Json.targets` |
+| 161–163 | `buildTransitive/netcoreapp2.0/System.Text.Json.targets` |
+| 164–166 | `buildTransitive/netstandard2.0/System.Text.Json.targets` |
+| 167–169 | `lib/net462/System.Text.Json.dll` |
+| 170–172 | `lib/net462/System.Text.Json.xml` |
+| 173–175 | `lib/net8.0/System.Text.Json.dll` |
+| 176–178 | `lib/net8.0/System.Text.Json.xml` |
+| 179–181 | `lib/net9.0/System.Text.Json.dll` |
+| 182–184 | `lib/net9.0/System.Text.Json.xml` |
+| 185–187 | `lib/netstandard2.0/System.Text.Json.dll` |
+| 188–190 | `lib/netstandard2.0/System.Text.Json.xml` |
+| 194–196 | `useSharedDesignerContext.txt` |
+
+</details>
+
+A failed open by `sha512sum` means it could not read the recorded path. It says nothing about a file stored under another spelling. Neither folder had a content mismatch.
+
 ## Complete examples
 
-These examples use the [net8.0 project](csharp-example/Example.csproj). For these legacy packages the generator records all ZIP entries under their original names, including packaging metadata and literal percent escapes. The [open questions](#open-questions) describe what remains undecided.
+The [net8.0 project](csharp-example/Example.csproj) holds locally computed lists for all four packages. Newtonsoft.Json 13.0.3 and System.Text.Json 9.0.1 predate this format. Their [detached lists](csharp-example/checksum-examples.md#3-direct-references) show the unsigned list bytes before anyone signs or logs evidence. No published package uses the new style yet, so there is no real in-package example.
 
 ### Project packages.sum
 
@@ -177,7 +365,7 @@ system.xml.xmldocument 4.3.0/files.sum sha3-512:4db4d12bd2fcfa66f2b27941d2e15b0d
 system.xml.xmldocument 4.3.0/files.sum sha512:d793b38e89be7bbe564fc70612cb13eb1bffd10245d5cfdc3e4546f8107a939981816e581cd5413f9b3e291a29aaa7b3a3153d1886576af2907515ed72d773e7
 ```
 
-### Newtonsoft.Json 13.0.3 files.sum
+### Newtonsoft.Json 13.0.3 detached files.sum
 
 [`csharp-example/packages/newtonsoft.json/13.0.3/files.sum`](csharp-example/packages/newtonsoft.json/13.0.3/files.sum)
 
@@ -257,9 +445,9 @@ newtonsoft.json 13.0.3/packageIcon.png sha3-512:567e522669225d192e16150eed2f36f2
 newtonsoft.json 13.0.3/packageIcon.png sha512:427a4967f8888c2c8f18ed82046b51d260e9d73018473da642869e483572f2b937bd4435d67e7963197478a002acf6304309d4d53f047442bd430445f9a94ba5
 ```
 
-### Check the extracted files
+### Check a full ZIP extraction
 
-Extract Newtonsoft.Json 13.0.3 with `unzip`, copy the external `files.sum` into the extracted directory and run this command there. The two spaces between the digest and path produce the input format for GNU `sha512sum`.
+Extract Newtonsoft.Json 13.0.3 with `unzip`, copy the external `files.sum` into the extracted directory and run this command there. The two spaces between the digest and path produce the input format for `sha512sum`.
 
 ```sh
 sed -nE 's|^newtonsoft.json 13.0.3/(.*) sha512:([0-9a-f]+)$|\2  \1|p' files.sum | sha512sum -c

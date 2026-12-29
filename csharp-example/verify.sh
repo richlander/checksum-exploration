@@ -38,11 +38,11 @@ for folder in packages/*/*; do
     hex=$(jq -er .packageHash checks/catalog.json | base64 -d | od -An -v -tx1 | tr -d ' \n')
     [[ $hex == "$h2" ]] || { echo "Catalog mismatch: $target" >&2; exit 1; }
 
-    unzip -Z1 "$archive" | sort > checks/names
+    unzip -Z1 "$archive" | sed -e '/\/$/d' -e '/^files[.]sum$/d' | sort > checks/names
     sort -cu checks/names
+    tr 'A-Z' 'a-z' < checks/names | sort | sort -cu
     unzip -q "$archive" -d "$extracted"
     while IFS= read -r entry; do
-        if [[ $entry == files.sum ]]; then continue; fi
         file="$extracted/$entry"
         digest2=$(sha2 < "$file")
         digest3=$(sha3 < "$file")

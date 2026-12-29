@@ -10,6 +10,8 @@ import tempfile
 import xml.etree.ElementTree as ET
 from zipfile import ZipFile
 
+from global_packages import path_index, path_key, worked_example
+
 HERE = Path(__file__).resolve().parent
 ROOTS = ("system.text.json 9.0.1", "newtonsoft.json 13.0.3")
 HEADER = b"# nuget-checksum/v1\n"
@@ -25,15 +27,19 @@ def restore(work):
     project.mkdir()
     for filename in ("Example.csproj", "Program.cs"):
         shutil.copyfile(HERE / filename, project / filename)
-    run("dotnet", "restore", "--no-http-cache", "--source", SOURCE,
-        "--packages", work / "restore", cwd=project)
+    run("dotnet", "restore", "--no-http-cache", "--source", SOURCE, cwd=project)
     assets = json.loads((project / "obj/project.assets.json").read_bytes())
     graph = sorted(key.lower().replace("/", " ") for key, info in assets["libraries"].items()
                    if info["type"] == "package")
     if not set(ROOTS).issubset(graph):
         raise ValueError(graph)
     run("dotnet", "build", "--no-restore", cwd=project)
-    return graph
+    location = run("dotnet", "nuget", "locals", "global-packages", "--list",
+                   cwd=project, stdout=subprocess.PIPE, text=True)
+    cache = Path(location.stdout.strip().split(": ", 1)[1])
+    if cache not in map(Path, assets["packageFolders"]):
+        raise ValueError(f"Restore did not use the global packages folder: {cache}")
+    return graph, cache
 
 
 def dependencies(nuspec):
@@ -88,11 +94,15 @@ def serialize(lines, *, filename):
         if facts.setdefault(key, value) != value:
             raise ValueError(f"Conflicting values for {target!r} and {key!r}")
 
+    if filename == "files.sum":
+        path_index(path.decode("utf-8") for _, _, path in groups)
     output = bytearray(HEADER)
     for (name, version, path), facts in sorted(groups.items()):
         target = name + b" " + version + (b"/" + path if path else b"")
         if filename == "files.sum" and not path:
             raise ValueError(f"Expected a file target: {target!r}")
+        if filename == "files.sum" and (path == b"files.sum" or path.endswith(b"/")):
+            raise ValueError(f"Cannot list {path!r} in files.sum")
         needs_size = filename == "files.sum" or not path
         if needs_size and b"size" not in facts:
             raise ValueError(f"Missing size for {target!r}")
@@ -119,6 +129,28 @@ def package_dir(target):
     return Path("packages", *target.split())
 
 
+def archive_contents(archive, target):
+    lines = []
+    for entry in archive.infolist():
+        path = entry.orig_filename
+        if entry.is_dir() or path == "files.sum":
+            continue
+        if (path != entry.filename or path.startswith("/") or ".." in path.split("/")
+                or any(c in path for c in "\n\r")):
+            raise ValueError(f"Unexpected entry name: {path!r}")
+        lines.extend(sized_target(f"{target}/{path}", archive.read(entry)))
+    return serialize(lines, filename="files.sum")
+
+
+def project_lines(facts, *, has_contents):
+    for line in facts:
+        target, fact = line.rsplit(" ", 1)
+        if fact.startswith("sha3-512:"):
+            continue
+        if has_contents or "/" not in target:
+            yield line
+
+
 def download(work, target):
     name, version = target.split()
     filename = f"{name}.{version}.nupkg"
@@ -131,16 +163,7 @@ def download(work, target):
         names = [entry.orig_filename for entry in entries]
         if len(names) != len(set(names)):
             raise ValueError(f"Duplicate central directory name in {filename}")
-        lines = []
-        for entry in entries:
-            path = entry.orig_filename
-            if path == "files.sum":
-                continue
-            if (path != entry.filename or path.startswith("/") or ".." in path.split("/")
-                    or any(c in path for c in "\n\r")):
-                raise ValueError(f"Unexpected entry name: {path!r}")
-            lines.extend(sized_target(f"{target}/{path}", z.read(entry)))
-        contents = serialize(lines, filename="files.sum")
+        contents = archive_contents(z, target)
         folder = work / package_dir(target)
         folder.mkdir(parents=True)
         (folder / "files.sum").write_bytes(contents)
@@ -188,7 +211,8 @@ def generate(work, graph):
     project, commons = [], []
     for target in graph:
         facts = packages[target]["facts"]
-        project.extend(line for line in facts if " sha3-512:" not in line)
+        held = (work / package_dir(target) / "files.sum").is_file()
+        project.extend(project_lines(facts, has_contents=held))
         commons.append(commons_row(target, facts))
     (work / "packages.sum").write_bytes(serialize(project, filename="packages.sum"))
     commons.sort()
@@ -227,8 +251,16 @@ def report(work, graph, packages, inputs, results):
     add("The [format decisions](../README.md#line-order) put `size` first and compare other "
         "keys in byte order, so `sha3-512` precedes `sha512` when both appear. A `files.sum` "
         "digest covers its header and final LF along with all the intervening bytes.")
+    add("This client computed a detached `files.sum` for every package from the full "
+        "archive. For a package whose list the client does not hold, only the package "
+        "`size` and `sha512` lines appear.")
     example("packages.sum")
     add("## 3. Direct references")
+    add("Newtonsoft.Json and System.Text.Json predate the format. The lists below show "
+        "the detached form computed from the published archives. They are unsigned examples "
+        "of the list bytes. The dependency lists are also computed examples. "
+        "No published package uses the new style yet, so the spec has no real in-package "
+        "example. See the [two forms and their claims](../README.md#two-forms-of-filessum).")
     add("Each dependency file combines all nuspec groups, including frameworks outside the "
         "project graph. A bare version gives the lower bound. Repeated ID and version pairs "
         "appear once. The XML excerpts preserve the original indentation and use LF line endings.")
@@ -238,9 +270,10 @@ def report(work, graph, packages, inputs, results):
         block(packages[target]["xml"], "xml")
         add("#### Dependency file")
         example(package_dir(target) / "packages.sum")
-        add("#### Contents file")
+        add(f"#### Detached files.sum for {title(target)}")
         example(package_dir(target) / "files.sum")
     add("## 4. Other packages in the project graph")
+    add("These packages also predate the format. Both lists are detached.")
     for target in graph:
         if target not in ROOTS:
             add(f"### {title(target)}")
@@ -259,6 +292,9 @@ def report(work, graph, packages, inputs, results):
     add("\n".join(rows))
 
     add("## 6. Verification")
+    add("The archive checks below cover the full downloads. The [global packages folder "
+        "example](../README.md#global-packages-folder) separately checks which listed files "
+        "NuGet stored locally, including the two nuspecs stored in lowercase.")
     count = sum(p["count"] for p in packages.values())
     encoded = sum(len(p["encoded"]) for p in packages.values())
     add(f"All {len(packages)} archives matched their nuget.org catalog entries. All {count} "
@@ -273,7 +309,7 @@ def report(work, graph, packages, inputs, results):
                   for t in sorted(packages.keys() - set(graph))))
     add("### Commands and results")
     add("Run [generate.py](generate.py) from this directory on Linux with Python 3, "
-        "the .NET SDK, curl, Bash, jq, Info-ZIP, GNU coreutils, sed and OpenSSL. "
+        "the .NET SDK, curl, Bash, jq, Info-ZIP, coreutils, sed and OpenSSL. "
         "The script restores in a temporary directory and downloads all archives separately. "
         "It runs [verify.sh](verify.sh) in that directory before publishing any examples.")
     block("python3 generate.py\n", "sh")
@@ -330,7 +366,7 @@ def ordering_example(work):
     return "\n".join(scrambled) + "\n", expected.decode()
 
 
-def readme(work, results, count):
+def readme(work, results, count, cache, packages):
     """Refresh only the marked block, keeping the format decisions in README.md."""
     path = HERE.parent / "README.md"
     begin = "<!-- BEGIN generated examples -->"
@@ -358,19 +394,43 @@ def readme(work, results, count):
     block(scrambled)
     sections.append("### Expected result")
     block(expected)
+    sections.append("### Invalid files.sum with an ASCII case collision")
+    sections.append("This invented example gives two paths the same bytes from the "
+                    "Newtonsoft.Json nuspec. The paths differ only by ASCII case. A reader "
+                    "must reject the entire list even though the file contents match.")
+    target = ROOTS[1]
+    source = work / package_dir(target) / "files.sum"
+    original = "Newtonsoft.Json.nuspec"
+    stored = "newtonsoft.json.nuspec"
+    lines = [line for line in source.read_text().splitlines()
+             if line.rsplit(" ", 1)[0] == f"{target}/{original}"]
+    duplicate = [line.replace(original, stored) for line in lines]
+    block(HEADER.decode() + "\n".join(lines + duplicate) + "\n")
+    sections.append("### Successful lookup across a case difference")
+    index = path_index({line.rsplit(" ", 1)[0].split("/", 1)[1]
+                        for line in source.read_text().splitlines()[1:]})
+    match = index[path_key(stored)]
+    sections.append(f"In the real list, only `{match}` appears. The lookup for the stored "
+                    f"path `{stored}` returns that one entry. Its size and both digests match "
+                    "the stored file. The archive spelling stays in the list.")
+    targets = [(t, packages[t]["display"] + " " + packages[t]["version"])
+               for t in reversed(ROOTS)]
+    sections.append(worked_example(work, cache, targets))
     sections.append("## Complete examples")
-    sections.append("These examples use the [net8.0 project](csharp-example/Example.csproj). "
-                    "For these legacy packages the generator records all ZIP entries under "
-                    "their original names, including packaging metadata and literal percent escapes. "
-                    "The [open questions](#open-questions) describe what remains undecided.")
+    sections.append("The [net8.0 project](csharp-example/Example.csproj) holds locally "
+                    "computed lists for all four packages. Newtonsoft.Json 13.0.3 and "
+                    "System.Text.Json 9.0.1 predate this format. Their [detached lists]"
+                    "(csharp-example/checksum-examples.md#3-direct-references) show the unsigned "
+                    "list bytes before anyone signs or logs evidence. No published package "
+                    "uses the new style yet, so there is no real in-package example.")
     example("Project packages.sum", "packages.sum")
     folder = package_dir(ROOTS[1])
     example("Newtonsoft.Json 13.0.3 packages.sum", folder / "packages.sum")
-    example("Newtonsoft.Json 13.0.3 files.sum", folder / "files.sum")
-    sections.append("### Check the extracted files")
+    example("Newtonsoft.Json 13.0.3 detached files.sum", folder / "files.sum")
+    sections.append("### Check a full ZIP extraction")
     sections.append("Extract Newtonsoft.Json 13.0.3 with `unzip`, copy the external `files.sum` "
                     "into the extracted directory and run this command there. The two spaces "
-                    "between the digest and path produce the input format for GNU `sha512sum`.")
+                    "between the digest and path produce the input format for `sha512sum`.")
     [command] = [line for line in (HERE / "verify.sh").read_text().splitlines()
                  if line.endswith("| sha512sum -c")]
     block(command + "\n", "sh")
@@ -389,12 +449,12 @@ def readme(work, results, count):
 def main():
     with tempfile.TemporaryDirectory(prefix="nuget-checksum-") as tmp:
         work = Path(tmp)
-        graph = restore(work)
+        graph, cache = restore(work)
         packages, inputs = generate(work, graph)
         result = run("bash", HERE / "verify.sh", cwd=work, stdout=subprocess.PIPE, text=True)
         print(result.stdout, end="")
         markdown = report(work, graph, packages, inputs, result.stdout)
-        overview = readme(work, result.stdout, packages[ROOTS[1]]["count"])
+        overview = readme(work, result.stdout, packages[ROOTS[1]]["count"], cache, packages)
         for path in [*work.glob("packages/*/*/*.sum"), work / "commons.txt", work / "packages.sum"]:
             dest = HERE / path.relative_to(work)
             dest.parent.mkdir(parents=True, exist_ok=True)

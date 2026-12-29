@@ -1,9 +1,16 @@
 """Offline tests for the proposed checksum format."""
 import hashlib
+from io import BytesIO
+from pathlib import Path
 import re
+import sys
+from tempfile import TemporaryDirectory
+from zipfile import ZipFile
 import unittest
 
-from generate import HERE, commons_row, digests, serialize, sized_target
+from generate import (HERE, archive_contents, commons_row, digests, project_lines,
+                      serialize, sized_target)
+from global_packages import check_folder, path_index, path_key, read_entries
 
 
 class ChecksumOrderTests(unittest.TestCase):
@@ -94,8 +101,9 @@ class ChecksumOrderTests(unittest.TestCase):
                 digest = {b"sha512": hashlib.sha512, b"sha3-512": hashlib.sha3_512}[key]
                 self.assertEqual(value, digest(data).hexdigest().encode())
                 checks += 1
-            expected = 1 if path.parent == HERE else 2
-            self.assertEqual(checks, expected * path.read_bytes().count(b" size:"))
+            # This example client computed the list for every resolved package.
+            per_package = 1 if path.parent == HERE else 2
+            self.assertEqual(checks, per_package * path.read_bytes().count(b" size:"))
 
     def test_readme_ordering_case(self):
         readme = (HERE.parent / "README.md").read_bytes()
@@ -116,6 +124,68 @@ class ChecksumOrderTests(unittest.TestCase):
     def test_embedded_files(self):
         self.check_blocks(HERE.parent / "README.md", 4)
         self.check_blocks(HERE / "checksum-examples.md", 8)
+
+
+class FileListTests(unittest.TestCase):
+    def test_paths_are_preserved(self):
+        paths = ["lib/Name%2BPart", "lib/Name+Part", "lib/É", "lib/é", "lib/e\u0301"]
+        with ZipFile(BytesIO(), "w") as archive:
+            for path in ["lib/", *paths, "files.sum", "packages.sum"]:
+                archive.writestr(path, b"")
+            output = archive_contents(archive, "pkg 1.0.0")
+        names = [line.rsplit(" ", 1)[0].split("/", 1)[1]
+                 for line in output.decode().splitlines() if " size:" in line]
+        self.assertEqual(names, sorted(paths + ["packages.sum"]))
+        self.assertNotEqual(path_key("Straße"), path_key("STRASSE"))
+
+    def test_readme_case_collision(self):
+        readme = (HERE.parent / "README.md").read_text()
+        block = readme.split("### Invalid files.sum", 1)[1].split("```text\n", 1)[1].split("```", 1)[0]
+        with self.assertRaisesRegex(ValueError, "ASCII case collision"):
+            serialize(block.splitlines()[1:], filename="files.sum")
+
+    def test_lookup_with_different_case(self):
+        package = HERE / "packages/newtonsoft.json/13.0.3"
+        entries = read_entries(package / "files.sum", "newtonsoft.json 13.0.3")
+        index = path_index(entries)
+        self.assertEqual(index[path_key("newtonsoft.json.nuspec")], "Newtonsoft.Json.nuspec")
+        self.assertNotIn(path_key(".nupkg.metadata"), index)
+
+    def test_optional_project_reference(self):
+        target = "a 1.0.0"
+        facts = sized_target(target, b"") + digests(target + "/files.sum", b"")
+        self.assertEqual(list(project_lines(facts, has_contents=False)), facts[:2])
+        self.assertEqual(list(project_lines(facts, has_contents=True)), facts[:2] + [facts[3]])
+
+    @unittest.skipUnless(sys.platform == "linux", "uses Linux checksum tools and case-sensitive paths")
+    def test_partial_folder(self):
+        with TemporaryDirectory() as tmp:
+            folder = Path(tmp) / "cache"
+            folder.mkdir()
+            (folder / "lower").write_bytes(b"one")
+            (folder / "other").write_bytes(b"local")
+            lines = sized_target("a 1.0.0/LOWER", b"one") + sized_target("a 1.0.0/absent", b"")
+            manifest = Path(tmp) / "files.sum"
+            manifest.write_bytes(serialize(lines, filename="files.sum"))
+            rows, extras, status = check_folder(manifest, "a 1.0.0", folder)
+            self.assertEqual(rows, [("2–4", "LOWER", "lower"), ("5–7", "absent", None)])
+            self.assertEqual(extras, ["other"])
+            self.assertEqual(status, 1)
+            for data, error in [(b"two", "SHA3-512 mismatch"), (b"three", "Size mismatch")]:
+                (folder / "lower").write_bytes(data)
+                with self.assertRaisesRegex(ValueError, error):
+                    check_folder(manifest, "a 1.0.0", folder)
+
+    def test_worked_example_accounts_for_each_line(self):
+        readme = (HERE.parent / "README.md").read_text()
+        example = readme.split("## Global packages folder\n", 1)[1].split("## Complete examples", 1)[0]
+        for target in ("newtonsoft.json 13.0.3", "system.text.json 9.0.1"):
+            path = HERE / "packages" / Path(*target.split()) / "files.sum"
+            entries = read_entries(path, target)
+            expected = {(str(f["size"][0]), str(f["sha512"][0]), name) for name, f in entries.items()}
+            section = example.split("/".join(target.split()) + "/files.sum)", 1)[1].split("### ", 1)[0]
+            rows = re.findall(r"^\| (\d+)–(\d+) \| `([^`]+)` \|", section, re.M)
+            self.assertCountEqual(rows, expected)
 
 
 if __name__ == "__main__":

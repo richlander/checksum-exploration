@@ -15,6 +15,8 @@ The project graph contains the packages from `obj/project.assets.json` after res
 
 The [format decisions](../README.md#line-order) put `size` first and compare other keys in byte order, so `sha3-512` precedes `sha512` when both appear. A `files.sum` digest covers its header and final LF along with all the intervening bytes.
 
+This client computed a detached `files.sum` for every package from the full archive. For a package whose list the client does not hold, only the package `size` and `sha512` lines appear.
+
 [`packages.sum`](packages.sum)
 
 ```text
@@ -34,6 +36,8 @@ system.text.json 9.0.1/files.sum sha512:ac661844c55d28a694a070b68c2dc21edf654a33
 ```
 
 ## 3. Direct references
+
+Newtonsoft.Json and System.Text.Json predate the format. The lists below show the detached form computed from the published archives. They are unsigned examples of the list bytes. The dependency lists are also computed examples. No published package uses the new style yet, so the spec has no real in-package example. See the [two forms and their claims](../README.md#two-forms-of-filessum).
 
 Each dependency file combines all nuspec groups, including frameworks outside the project graph. A bare version gives the lower bound. Repeated ID and version pairs appear once. The XML excerpts preserve the original indentation and use LF line endings.
 
@@ -118,7 +122,7 @@ system.valuetuple 4.5.0/files.sum sha3-512:b1825bcf135ea6fcbd47bf316c5e62766c60e
 system.valuetuple 4.5.0/files.sum sha512:012e21740a891fe33a865f0845b550fad2b115253a64f66cde6d3947c1a00a3b08e8a45e102c68f20e0d572c02167b1d43ad73ddfeb309abc627f0de259b7b4c
 ```
 
-#### Contents file
+#### Detached files.sum for System.Text.Json 9.0.1
 
 [`packages/system.text.json/9.0.1/files.sum`](packages/system.text.json/9.0.1/files.sum)
 
@@ -388,7 +392,7 @@ system.xml.xmldocument 4.3.0/files.sum sha3-512:4db4d12bd2fcfa66f2b27941d2e15b0d
 system.xml.xmldocument 4.3.0/files.sum sha512:d793b38e89be7bbe564fc70612cb13eb1bffd10245d5cfdc3e4546f8107a939981816e581cd5413f9b3e291a29aaa7b3a3153d1886576af2907515ed72d773e7
 ```
 
-#### Contents file
+#### Detached files.sum for Newtonsoft.Json 13.0.3
 
 [`packages/newtonsoft.json/13.0.3/files.sum`](packages/newtonsoft.json/13.0.3/files.sum)
 
@@ -469,6 +473,8 @@ newtonsoft.json 13.0.3/packageIcon.png sha512:427a4967f8888c2c8f18ed82046b51d260
 ```
 
 ## 4. Other packages in the project graph
+
+These packages also predate the format. Both lists are detached.
 
 ### System.IO.Pipelines 9.0.1
 
@@ -657,6 +663,8 @@ Row numbers count data rows after the header. Hash exactly the UTF-8 text inside
 
 ## 6. Verification
 
+The archive checks below cover the full downloads. The [global packages folder example](../README.md#global-packages-folder) separately checks which listed files NuGet stored locally, including the two nuspecs stored in lowercase.
+
 All 16 archives matched their nuget.org catalog entries. All 517 uncompressed entries passed both digest checks and the byte count check. Each archive included `[Content_Types].xml`, `_rels/.rels`, a `.psmdcp` file and `.signature.p7s`. The 9 names containing `%2B` retain those literal characters. No names were decoded, renamed or excluded in these examples. No duplicate entry names were found.
 
 ### Supporting contents files
@@ -678,7 +686,7 @@ These files supply the remaining contents digests in the two dependency files. T
 
 ### Commands and results
 
-Run [generate.py](generate.py) from this directory on Linux with Python 3, the .NET SDK, curl, Bash, jq, Info-ZIP, GNU coreutils, sed and OpenSSL. The script restores in a temporary directory and downloads all archives separately. It runs [verify.sh](verify.sh) in that directory before publishing any examples.
+Run [generate.py](generate.py) from this directory on Linux with Python 3, the .NET SDK, curl, Bash, jq, Info-ZIP, coreutils, sed and OpenSSL. The script restores in a temporary directory and downloads all archives separately. It runs [verify.sh](verify.sh) in that directory before publishing any examples.
 
 ```sh
 python3 generate.py
@@ -730,11 +738,11 @@ for folder in packages/*/*; do
     hex=$(jq -er .packageHash checks/catalog.json | base64 -d | od -An -v -tx1 | tr -d ' \n')
     [[ $hex == "$h2" ]] || { echo "Catalog mismatch: $target" >&2; exit 1; }
 
-    unzip -Z1 "$archive" | sort > checks/names
+    unzip -Z1 "$archive" | sed -e '/\/$/d' -e '/^files[.]sum$/d' | sort > checks/names
     sort -cu checks/names
+    tr 'A-Z' 'a-z' < checks/names | sort | sort -cu
     unzip -q "$archive" -d "$extracted"
     while IFS= read -r entry; do
-        if [[ $entry == files.sum ]]; then continue; fi
         file="$extracted/$entry"
         digest2=$(sha2 < "$file")
         digest3=$(sha3 < "$file")
