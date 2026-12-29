@@ -13,24 +13,24 @@ The project graph contains the packages from `obj/project.assets.json` after res
 
 ## 2. Project checksum file
 
-Each contents digest covers the complete external `package.contents.sum`, including its header and final LF. All checksum files use UTF-8 without a BOM and LF line endings.
+Each contents digest covers the complete external `files.sum`, including its header and final LF. All checksum files use UTF-8 without a BOM and LF line endings.
 
-[`project.sum`](project.sum)
+[`packages.sum`](packages.sum)
 
 ```text
 # nuget-checksum-v1
 newtonsoft.json 13.0.3 sha2-512:99b252bc77d1c5f5f7b51fd4ea7d5653e9961d7b3061cf9207f8643a9c7cc9965eebc84d6467f2989bb4723b1a244915cc232a78f894e8b748ca882a7c89fb92
 newtonsoft.json 13.0.3 size:2441966
-newtonsoft.json 13.0.3/package.contents.sum sha2-512:35d48cb47608f1e05c7f262483c8f9b8e780070e01aa1c86ec363440f5915e7934fe95e76efb123ce1d8f9be9ab7028da8dca3c0bda4bb539fb7d70171db7030
+newtonsoft.json 13.0.3/files.sum sha2-512:35d48cb47608f1e05c7f262483c8f9b8e780070e01aa1c86ec363440f5915e7934fe95e76efb123ce1d8f9be9ab7028da8dca3c0bda4bb539fb7d70171db7030
 system.io.pipelines 9.0.1 sha2-512:59f0fcd3a5f9b80d249b07b2669ff2774bad1c34e630fcbd7723599325c73204a6e2ed449aa3cd18f015c63dc342a086c2b4970792bda9c2e4a0d202e24924fc
 system.io.pipelines 9.0.1 size:223531
-system.io.pipelines 9.0.1/package.contents.sum sha2-512:0fa8d16259208d881b7fb4f384b9545c0ae483427719e385fbd6ed286e38f5372c7d04fcbc5023a97bfa5a4ff375a0be8749d38e2a61f3028b96c4fbc06f70ef
+system.io.pipelines 9.0.1/files.sum sha2-512:0fa8d16259208d881b7fb4f384b9545c0ae483427719e385fbd6ed286e38f5372c7d04fcbc5023a97bfa5a4ff375a0be8749d38e2a61f3028b96c4fbc06f70ef
 system.text.encodings.web 9.0.1 sha2-512:7f72944ebec565fc9e0624e610e919a2e6fd75af467cbb11fa8237aacb13f5f835cabede762823b5634f88764987c7171a193dd9113e34180d659f6aef3dcad4
 system.text.encodings.web 9.0.1 size:293375
-system.text.encodings.web 9.0.1/package.contents.sum sha2-512:8954d755d7889ad4cc5e12c37c41a21b7fcbc0283d21497f0d7a4ba6cfba994b4f6b12c97658254f683e6fb79b4ec6769c56f27c74a091d9375937f95b5e7aa6
+system.text.encodings.web 9.0.1/files.sum sha2-512:8954d755d7889ad4cc5e12c37c41a21b7fcbc0283d21497f0d7a4ba6cfba994b4f6b12c97658254f683e6fb79b4ec6769c56f27c74a091d9375937f95b5e7aa6
 system.text.json 9.0.1 sha2-512:8c4707c5f64f3a34e14faa0f8a2ec3cb10b4d785f8fe3aefdcb3eb1d89d5cf7905f58bbd1f56a5c0fc24ffdc355d66505b2cef88c3a8b20b2ea8585f7f92d16c
 system.text.json 9.0.1 size:1876612
-system.text.json 9.0.1/package.contents.sum sha2-512:aa4624d9c09ea4809d1286c642b4051fb05077806254d5545e08cad84ef6089126e455691b648c4feaa0e0fe89852c61b9f696340f398d9029e75c71159255a9
+system.text.json 9.0.1/files.sum sha2-512:aa4624d9c09ea4809d1286c642b4051fb05077806254d5545e08cad84ef6089126e455691b648c4feaa0e0fe89852c61b9f696340f398d9029e75c71159255a9
 ```
 
 ## 3. Direct references
@@ -72,55 +72,55 @@ Each dependency file combines all nuspec groups, including frameworks outside th
 
 #### Dependency file
 
-[`packages/system.text.json/9.0.1/package.dependencies.sum`](packages/system.text.json/9.0.1/package.dependencies.sum)
+[`packages/system.text.json/9.0.1/packages.sum`](packages/system.text.json/9.0.1/packages.sum)
 
 ```text
 # nuget-checksum-v1
 microsoft.bcl.asyncinterfaces 9.0.1 sha2-512:ebdf55cad3cb46328b291013cbbadd23e56d1c07374b47fbb0fdf886ff41395bc058b52d5f2908a15346a75fb7de2d604ed2a480143aac3b31b03b58ecd6d851
 microsoft.bcl.asyncinterfaces 9.0.1 sha3-512:ccf11e09087122d6b2a56a17cd87f47e448904545998c664211a57fc779628d1d957f018e8e1f48852b527db20668100e413fb0600b6132aa003665b38565eda
 microsoft.bcl.asyncinterfaces 9.0.1 size:98018
-microsoft.bcl.asyncinterfaces 9.0.1/package.contents.sum sha2-512:802538d9302ae262cbf415da6a0f2de6beeea171404d3a590d15946486c4afa9e6f6bda79a798edc284a42e66cf03759f9632434dcf534f4142e0c593b85aa92
-microsoft.bcl.asyncinterfaces 9.0.1/package.contents.sum sha3-512:08ff564596541a5382b6ddfb1cfeb46f1af0daccd6c95cb411d8d21b908a3bc1b436dc455070a21fdc729fc0ee764e9cadca61ef6c112aa696cd82b6050681ba
+microsoft.bcl.asyncinterfaces 9.0.1/files.sum sha2-512:802538d9302ae262cbf415da6a0f2de6beeea171404d3a590d15946486c4afa9e6f6bda79a798edc284a42e66cf03759f9632434dcf534f4142e0c593b85aa92
+microsoft.bcl.asyncinterfaces 9.0.1/files.sum sha3-512:08ff564596541a5382b6ddfb1cfeb46f1af0daccd6c95cb411d8d21b908a3bc1b436dc455070a21fdc729fc0ee764e9cadca61ef6c112aa696cd82b6050681ba
 system.buffers 4.5.1 sha2-512:80da6158e55b9bcf7e0b5e6379b9cf45a632914f037b53c5bf5609576e3cd7821f7861956b73d74470d2d0c2e56dd235a5ef4ca6ffe7e192b820dc2d023aaff2
 system.buffers 4.5.1 sha3-512:f0ea9d9e929f0b5fa00919f4d548cd0b9ec4bc8ec241b8a7f621058d61d5ca90bad66088327b81197fd1a4c84480996aab84731428af0b38a85077eb0c3e54b0
 system.buffers 4.5.1 size:93737
-system.buffers 4.5.1/package.contents.sum sha2-512:0c2730412745ffc6c8421896094ad7810fbb28dae902f479fec6e89298edc3051b36d9de1bda7ba78ace0e1b4604773bc4105296a917af2a906883c35984c327
-system.buffers 4.5.1/package.contents.sum sha3-512:8d4db08add1254722488d5200df8f08a640654d9fd3b40dc68d72526f093cd169dcd9176b024de8169fb0b7e11fb871297f8fbb4b54c4a0ab78432b4252e3cc3
+system.buffers 4.5.1/files.sum sha2-512:0c2730412745ffc6c8421896094ad7810fbb28dae902f479fec6e89298edc3051b36d9de1bda7ba78ace0e1b4604773bc4105296a917af2a906883c35984c327
+system.buffers 4.5.1/files.sum sha3-512:8d4db08add1254722488d5200df8f08a640654d9fd3b40dc68d72526f093cd169dcd9176b024de8169fb0b7e11fb871297f8fbb4b54c4a0ab78432b4252e3cc3
 system.io.pipelines 9.0.1 sha2-512:59f0fcd3a5f9b80d249b07b2669ff2774bad1c34e630fcbd7723599325c73204a6e2ed449aa3cd18f015c63dc342a086c2b4970792bda9c2e4a0d202e24924fc
 system.io.pipelines 9.0.1 sha3-512:113fc03d277595ce5140bdd0a5daf430902b6894db86f80f1954560262be9d17965e067a08c4553779f4864ed7ff5ad532b3a7888b3611b55dd1680c980ac452
 system.io.pipelines 9.0.1 size:223531
-system.io.pipelines 9.0.1/package.contents.sum sha2-512:0fa8d16259208d881b7fb4f384b9545c0ae483427719e385fbd6ed286e38f5372c7d04fcbc5023a97bfa5a4ff375a0be8749d38e2a61f3028b96c4fbc06f70ef
-system.io.pipelines 9.0.1/package.contents.sum sha3-512:60d208186ccc67b8840ba2785aa67cb741ccd4d76093c0d4ea7726add687b9f6e35a39153838d8853548944ca0b41fc3dc51533f375a78bf81c6e3af50ab2dd1
+system.io.pipelines 9.0.1/files.sum sha2-512:0fa8d16259208d881b7fb4f384b9545c0ae483427719e385fbd6ed286e38f5372c7d04fcbc5023a97bfa5a4ff375a0be8749d38e2a61f3028b96c4fbc06f70ef
+system.io.pipelines 9.0.1/files.sum sha3-512:60d208186ccc67b8840ba2785aa67cb741ccd4d76093c0d4ea7726add687b9f6e35a39153838d8853548944ca0b41fc3dc51533f375a78bf81c6e3af50ab2dd1
 system.memory 4.5.5 sha2-512:e8c8e536c97b94ac3443c940b30dad43cf6e97dc7a8c3d989371048fe74e168606384f5e0143bdc0d86f7783bf9fdee8417964cb3a8a5d752713e90b125172dc
 system.memory 4.5.5 sha3-512:ecfbd96d117e55a9f918bcc2b2e95cab8a60d703f6ba3738ed58111147b91d9e65769b2949ecbdfd7eac6ea1d523ad82789baef1d892d371b22f7d0e29268ed1
 system.memory 4.5.5 size:208978
-system.memory 4.5.5/package.contents.sum sha2-512:652c164cf2840730aa8cbf5a1794100542d734fe36ca537d5f9a0d3d9249c43a7ea25ab9b0cc99918c8b83cae7b4f109d40d8f2fbe5e9508a330809e4660114c
-system.memory 4.5.5/package.contents.sum sha3-512:a2a06388a77025fddb0ed83ce53274115a17507f7477cae365556dbaa7beb97e4bc346413d9307116ee6657ccf4617d68cd2f31911616ab41e78de60f4f74046
+system.memory 4.5.5/files.sum sha2-512:652c164cf2840730aa8cbf5a1794100542d734fe36ca537d5f9a0d3d9249c43a7ea25ab9b0cc99918c8b83cae7b4f109d40d8f2fbe5e9508a330809e4660114c
+system.memory 4.5.5/files.sum sha3-512:a2a06388a77025fddb0ed83ce53274115a17507f7477cae365556dbaa7beb97e4bc346413d9307116ee6657ccf4617d68cd2f31911616ab41e78de60f4f74046
 system.runtime.compilerservices.unsafe 6.0.0 sha2-512:d4057301be4ec4936f24b9ce003b5ec4d99681ab6d9b65d5393dd38d04cdec37784aaa12c1a8b50ac3767ed878dae425749490773fec01e734f93cf1045822b3
 system.runtime.compilerservices.unsafe 6.0.0 sha3-512:a893ac4780c02528df27705d61c94c617088a72204befdaa3b8022a5436e46c9e9518610f7040114a468fce8b5d27369ceece3bd6141302dbf14ee596579ea64
 system.runtime.compilerservices.unsafe 6.0.0 size:84343
-system.runtime.compilerservices.unsafe 6.0.0/package.contents.sum sha2-512:4afd371b0b33da6c4a44d42331524bddeda4fa913beeb827c9c9322ad5a1fe3d1a550d4a93fb6cb96a4a159864c6a7284870e1226d6b7ade8512ff7c5a53def3
-system.runtime.compilerservices.unsafe 6.0.0/package.contents.sum sha3-512:b0ba7166d253042740fede5bafd7919257eb02f78b1905c40b13a757e75f7db972e986436b442057de677ea150a2decbbeed0794c4798fb81f6b6b56d65e4047
+system.runtime.compilerservices.unsafe 6.0.0/files.sum sha2-512:4afd371b0b33da6c4a44d42331524bddeda4fa913beeb827c9c9322ad5a1fe3d1a550d4a93fb6cb96a4a159864c6a7284870e1226d6b7ade8512ff7c5a53def3
+system.runtime.compilerservices.unsafe 6.0.0/files.sum sha3-512:b0ba7166d253042740fede5bafd7919257eb02f78b1905c40b13a757e75f7db972e986436b442057de677ea150a2decbbeed0794c4798fb81f6b6b56d65e4047
 system.text.encodings.web 9.0.1 sha2-512:7f72944ebec565fc9e0624e610e919a2e6fd75af467cbb11fa8237aacb13f5f835cabede762823b5634f88764987c7171a193dd9113e34180d659f6aef3dcad4
 system.text.encodings.web 9.0.1 sha3-512:970c2b542300b5e77cfc58f5c077fbf7362d8157c4f8c7cb5d577ac83e66fd8dd6730af92b4b436a5c5fa74949965a45c7a4d2d4551551ad201c71772af92ac2
 system.text.encodings.web 9.0.1 size:293375
-system.text.encodings.web 9.0.1/package.contents.sum sha2-512:8954d755d7889ad4cc5e12c37c41a21b7fcbc0283d21497f0d7a4ba6cfba994b4f6b12c97658254f683e6fb79b4ec6769c56f27c74a091d9375937f95b5e7aa6
-system.text.encodings.web 9.0.1/package.contents.sum sha3-512:51ac5e224e8e54bb122c5ffc2ab517310c820bf1de41cd68b04d8b62f78b7e8a0a88b2b9f7a45b194c59f4cf4b9bd1b8da90c3c6e140004873502894be04611d
+system.text.encodings.web 9.0.1/files.sum sha2-512:8954d755d7889ad4cc5e12c37c41a21b7fcbc0283d21497f0d7a4ba6cfba994b4f6b12c97658254f683e6fb79b4ec6769c56f27c74a091d9375937f95b5e7aa6
+system.text.encodings.web 9.0.1/files.sum sha3-512:51ac5e224e8e54bb122c5ffc2ab517310c820bf1de41cd68b04d8b62f78b7e8a0a88b2b9f7a45b194c59f4cf4b9bd1b8da90c3c6e140004873502894be04611d
 system.threading.tasks.extensions 4.5.4 sha2-512:68052086e77d3c7198737a3da163d67740b7c44f93250c39659b3bf21b6547a9abf64cbf40481f5c78f24361af3aaf47d52d188b371554a0928a7f7665c1fc14
 system.threading.tasks.extensions 4.5.4 sha3-512:73f7df204769267ab41624efe32b054698640b4254c849dee7d3f822eae44c1b164c0928baaa42356b3ce28c5d8ebf5d8bedace77bfc9f0aed74da7e08c04dcd
 system.threading.tasks.extensions 4.5.4 size:89582
-system.threading.tasks.extensions 4.5.4/package.contents.sum sha2-512:c1e4c699c6a645788354159be4ea87de184895f90ad5d7aed6e45dcd7745c950adee91fe438ddd5207fb466202ce368e0848ecc609f0a7f8683da1b6b64d1305
-system.threading.tasks.extensions 4.5.4/package.contents.sum sha3-512:665259b30bc1c02a6e144c24b7fae8be958a0fe8a2f277947f0a5fa5465a1b6e65023ac705c9a6589893076187aabc3e8dda02d1468fda8aa7c9bb7dc48ba062
+system.threading.tasks.extensions 4.5.4/files.sum sha2-512:c1e4c699c6a645788354159be4ea87de184895f90ad5d7aed6e45dcd7745c950adee91fe438ddd5207fb466202ce368e0848ecc609f0a7f8683da1b6b64d1305
+system.threading.tasks.extensions 4.5.4/files.sum sha3-512:665259b30bc1c02a6e144c24b7fae8be958a0fe8a2f277947f0a5fa5465a1b6e65023ac705c9a6589893076187aabc3e8dda02d1468fda8aa7c9bb7dc48ba062
 system.valuetuple 4.5.0 sha2-512:fa00ebb5045d12c51274f64411c551981beceb1266a8606a4731063109b95ea1f15939197bf3d2ba899db61e593dc39bfce876908bba34286823525093ae3d8e
 system.valuetuple 4.5.0 sha3-512:e01034abc1d44d06ccfd687fd69f1ef1ceb153cfb30873a5ec14f2d64ba6f60115583b626c70d7007277bf228a524d02965bf5bda74f7ac97591bc26673c2412
 system.valuetuple 4.5.0 size:204904
-system.valuetuple 4.5.0/package.contents.sum sha2-512:fd2b7935628090df264b279019644164b3887c61e4df2b86a5ebe69fb79a70de091b612ad7a6497623330eb5edb64e5ce659b7ddb3c000c0294f494c72b78157
-system.valuetuple 4.5.0/package.contents.sum sha3-512:c9371d616ae8abef26ce8ca681cd2835ab1d7714a7d4bf72de179c2c3abc5927e949dbf14a8883300628213ed76684fdee8f548f50852318dbe56e507da645b4
+system.valuetuple 4.5.0/files.sum sha2-512:fd2b7935628090df264b279019644164b3887c61e4df2b86a5ebe69fb79a70de091b612ad7a6497623330eb5edb64e5ce659b7ddb3c000c0294f494c72b78157
+system.valuetuple 4.5.0/files.sum sha3-512:c9371d616ae8abef26ce8ca681cd2835ab1d7714a7d4bf72de179c2c3abc5927e949dbf14a8883300628213ed76684fdee8f548f50852318dbe56e507da645b4
 ```
 
 #### Contents file
 
-[`packages/system.text.json/9.0.1/package.contents.sum`](packages/system.text.json/9.0.1/package.contents.sum)
+[`packages/system.text.json/9.0.1/files.sum`](packages/system.text.json/9.0.1/files.sum)
 
 ```text
 # nuget-checksum-v1
@@ -352,45 +352,45 @@ system.text.json 9.0.1/useSharedDesignerContext.txt size:0
 
 #### Dependency file
 
-[`packages/newtonsoft.json/13.0.3/package.dependencies.sum`](packages/newtonsoft.json/13.0.3/package.dependencies.sum)
+[`packages/newtonsoft.json/13.0.3/packages.sum`](packages/newtonsoft.json/13.0.3/packages.sum)
 
 ```text
 # nuget-checksum-v1
 microsoft.csharp 4.3.0 sha2-512:30c440b34652c8af000557a50286b75579dd5311bf5b9da24e8e572f46a311a747cd46b7e0279607010f34e2c5ee8393041b536366c0770aea8a97c101e2d91a
 microsoft.csharp 4.3.0 sha3-512:8f3f2204f922b1081563df0c0204822010c7cdb3ed32587b39f3b28c09a497b984155bd68aa22cf2a5050dc5fc3b63ec90a64cf968389b4c8d41a28648826a98
 microsoft.csharp 4.3.0 size:462324
-microsoft.csharp 4.3.0/package.contents.sum sha2-512:6990ef5cbf5f67251505c3898879417b77e5e9a310401836a7279fa4cab3e883c6dedbd6d5c1a30256538b88d798a2637c01576c17c455a929a62ec175bd417b
-microsoft.csharp 4.3.0/package.contents.sum sha3-512:1e70841596b5945dfa809879d1e5a3b110a563329043684a37fcf2ae506a5eb43d22b8c3ed7e3fa11880c703d506e7910d38a1465e97278890d7211583591828
+microsoft.csharp 4.3.0/files.sum sha2-512:6990ef5cbf5f67251505c3898879417b77e5e9a310401836a7279fa4cab3e883c6dedbd6d5c1a30256538b88d798a2637c01576c17c455a929a62ec175bd417b
+microsoft.csharp 4.3.0/files.sum sha3-512:1e70841596b5945dfa809879d1e5a3b110a563329043684a37fcf2ae506a5eb43d22b8c3ed7e3fa11880c703d506e7910d38a1465e97278890d7211583591828
 netstandard.library 1.6.1 sha2-512:0972dc2dbb4925e896f62bce2e59d4e48639320ee38ad3016dcd485fbd6936a0ed08073ad5eef2a612dff05dfc390f3930fff9e79d87a06070eeb8128277cbd0
 netstandard.library 1.6.1 sha3-512:6e8262214b4f5a3446b1e14188336efa2e325e5afef7c8dacc980cb8e2a67a43648829b7a9f50514d948c6088fe3232a79f7500e712a5dfcfb45ff673bb9f10c
 netstandard.library 1.6.1 size:17360
-netstandard.library 1.6.1/package.contents.sum sha2-512:fc6eb3becb735d6ba99ff5a9a08b9a468a9a2813e5ebfe29f29d7ce3939a90342b445848e7e88557a122e739b4a9a04c0cfacfa2079929be47aed04a4354b8ca
-netstandard.library 1.6.1/package.contents.sum sha3-512:45f06a286b193df74444b98a5a04c7f8125df44a54e19815b394b00600a458a1e0a57f968a2decb1f03db75921f886373418360f0da44e4c9768d2028cc97d52
+netstandard.library 1.6.1/files.sum sha2-512:fc6eb3becb735d6ba99ff5a9a08b9a468a9a2813e5ebfe29f29d7ce3939a90342b445848e7e88557a122e739b4a9a04c0cfacfa2079929be47aed04a4354b8ca
+netstandard.library 1.6.1/files.sum sha3-512:45f06a286b193df74444b98a5a04c7f8125df44a54e19815b394b00600a458a1e0a57f968a2decb1f03db75921f886373418360f0da44e4c9768d2028cc97d52
 system.componentmodel.typeconverter 4.3.0 sha2-512:0a2b2f3c25de4a6429c6cb9fbb37409e86168921ea71ec58889912742e39e1b67f5cbe764affc3580aa0ef167c7f73a55332a0abf7b043e89185293029d8b087
 system.componentmodel.typeconverter 4.3.0 sha3-512:1b5d4e7a2947c4d8275bb6ac68bca43919dd0bcbedf0b5e588c45d41a51650aa85c007d446a91f5287e28770400c228c3ed8ca4ec01325139d5b0a8b94e2d78b
 system.componentmodel.typeconverter 4.3.0 size:292985
-system.componentmodel.typeconverter 4.3.0/package.contents.sum sha2-512:0dc603428fec732b1f8e5826240fe3bcaa744f8b437ee82aeeff51ae09e7e5bcb70a81f4453487d9025789be55f4b49e107daa846a94ac8c8f3fa74f8207a257
-system.componentmodel.typeconverter 4.3.0/package.contents.sum sha3-512:03c7319d5b86db5e124b299608491410c738837d16ab3dac11e586c8d12d6dd561b713ab667eec4ad7305c48353f9ecbfbaf4a6ab5506c693dfe7392f704c016
+system.componentmodel.typeconverter 4.3.0/files.sum sha2-512:0dc603428fec732b1f8e5826240fe3bcaa744f8b437ee82aeeff51ae09e7e5bcb70a81f4453487d9025789be55f4b49e107daa846a94ac8c8f3fa74f8207a257
+system.componentmodel.typeconverter 4.3.0/files.sum sha3-512:03c7319d5b86db5e124b299608491410c738837d16ab3dac11e586c8d12d6dd561b713ab667eec4ad7305c48353f9ecbfbaf4a6ab5506c693dfe7392f704c016
 system.runtime.serialization.formatters 4.3.0 sha2-512:5b852aca669b8826f5c71b8aaeca490b30875bde55650dc60a6ce90d81ef271554bcf636b22c14e00e6b3eef0445a44f52f41168ede3757f06afea1ee58e0908
 system.runtime.serialization.formatters 4.3.0 sha3-512:66e72e8b45e28bd45a67797484fe50a8c47eabdffe696bcff7c7316deefbfb57d0854fa9ab854b948e4e24b915b38817aa72b72ad9814bde4ef1ab3bda64124d
 system.runtime.serialization.formatters 4.3.0 size:76407
-system.runtime.serialization.formatters 4.3.0/package.contents.sum sha2-512:ca8dd412fb332d2b26afd97c0b5f60bf3df31ee00317845ecb5ddf7505a9dfddb826d35ed898d4ca3f3336911927998d5978f70281a70e21adf146444f389eec
-system.runtime.serialization.formatters 4.3.0/package.contents.sum sha3-512:0adf508035bfdc6692f4516817c6d956b13b088a9aecc092d2772dfa78d3e8d8841332ef0aaccc45c30ed2c0138c85a31496ade91bf4fc7f00296b0232b4899f
+system.runtime.serialization.formatters 4.3.0/files.sum sha2-512:ca8dd412fb332d2b26afd97c0b5f60bf3df31ee00317845ecb5ddf7505a9dfddb826d35ed898d4ca3f3336911927998d5978f70281a70e21adf146444f389eec
+system.runtime.serialization.formatters 4.3.0/files.sum sha3-512:0adf508035bfdc6692f4516817c6d956b13b088a9aecc092d2772dfa78d3e8d8841332ef0aaccc45c30ed2c0138c85a31496ade91bf4fc7f00296b0232b4899f
 system.runtime.serialization.primitives 4.3.0 sha2-512:fcf73baadf5675029e91f2e6e4a71c305eece3671ef69f49440f9c6da160d7b33f0a73923d652f2987f7668093f74ed83de72b185de2ce6ec6b37c6e821217ae
 system.runtime.serialization.primitives 4.3.0 sha3-512:6eea107d2469782d22601cd89a0f77ae3290c4b84450d843abd2c9d78822eab38271ba113df923001dabe0dff5c92e0d4dde5497f219073b25a25b18c5991049
 system.runtime.serialization.primitives 4.3.0 size:222471
-system.runtime.serialization.primitives 4.3.0/package.contents.sum sha2-512:68d72a5217bd8e5391c769fef3324dec131bc5a38a5770dcd082a8181c8ccc7d8d3539ae5a0b2803b4199a9e72d7dd1c745fba5d73343c9aafba69a43708d624
-system.runtime.serialization.primitives 4.3.0/package.contents.sum sha3-512:a759b4d388aa336a3e2c8c2d35b8271f47f4298e66161e83e82f058377fac4d1b99922b93cc72f36c3d7aa26a763eb902736b79a0219b4e636434340dc29edc4
+system.runtime.serialization.primitives 4.3.0/files.sum sha2-512:68d72a5217bd8e5391c769fef3324dec131bc5a38a5770dcd082a8181c8ccc7d8d3539ae5a0b2803b4199a9e72d7dd1c745fba5d73343c9aafba69a43708d624
+system.runtime.serialization.primitives 4.3.0/files.sum sha3-512:a759b4d388aa336a3e2c8c2d35b8271f47f4298e66161e83e82f058377fac4d1b99922b93cc72f36c3d7aa26a763eb902736b79a0219b4e636434340dc29edc4
 system.xml.xmldocument 4.3.0 sha2-512:22251b3f16de9aa06e091b24baea1b8c95752f0d22266faf34e1fb76b347b23f7910cdaf567058e23d06b7079961090ca70805070a2491add5da4d0271afd133
 system.xml.xmldocument 4.3.0 sha3-512:a69b205fabe0dc5c734b7ee8885c0f59baab6fc4a92ed411499bf67c8cf2d7cff0693767394a391742505577c757a8486dbd5cb7aaa81ded8aede5f64ed4db0f
 system.xml.xmldocument 4.3.0 size:285212
-system.xml.xmldocument 4.3.0/package.contents.sum sha2-512:d868b27f4d28ab0f56a2bbef1f46d24556a104cb44c0745345827e13da4cb2584892fb8592e81ee57d758d5b514ce71c628d90b30eb9ee22fbef0fd9dea33b77
-system.xml.xmldocument 4.3.0/package.contents.sum sha3-512:c12886a38deda4bc388ba31de87b0e918adee90271c5f175e601b108b4b0b8357496e1646f6293d1ac1548e319aebed89768fafe4e1ae4f88c1453471d986cfe
+system.xml.xmldocument 4.3.0/files.sum sha2-512:d868b27f4d28ab0f56a2bbef1f46d24556a104cb44c0745345827e13da4cb2584892fb8592e81ee57d758d5b514ce71c628d90b30eb9ee22fbef0fd9dea33b77
+system.xml.xmldocument 4.3.0/files.sum sha3-512:c12886a38deda4bc388ba31de87b0e918adee90271c5f175e601b108b4b0b8357496e1646f6293d1ac1548e319aebed89768fafe4e1ae4f88c1453471d986cfe
 ```
 
 #### Contents file
 
-[`packages/newtonsoft.json/13.0.3/package.contents.sum`](packages/newtonsoft.json/13.0.3/package.contents.sum)
+[`packages/newtonsoft.json/13.0.3/files.sum`](packages/newtonsoft.json/13.0.3/files.sum)
 
 ```text
 # nuget-checksum-v1
@@ -472,7 +472,7 @@ newtonsoft.json 13.0.3/packageIcon.png size:8956
 
 ### System.IO.Pipelines 9.0.1
 
-[`packages/system.io.pipelines/9.0.1/package.contents.sum`](packages/system.io.pipelines/9.0.1/package.contents.sum)
+[`packages/system.io.pipelines/9.0.1/files.sum`](packages/system.io.pipelines/9.0.1/files.sum)
 
 ```text
 # nuget-checksum-v1
@@ -546,7 +546,7 @@ system.io.pipelines 9.0.1/useSharedDesignerContext.txt size:0
 
 ### System.Text.Encodings.Web 9.0.1
 
-[`packages/system.text.encodings.web/9.0.1/package.contents.sum`](packages/system.text.encodings.web/9.0.1/package.contents.sum)
+[`packages/system.text.encodings.web/9.0.1/files.sum`](packages/system.text.encodings.web/9.0.1/files.sum)
 
 ```text
 # nuget-checksum-v1
@@ -660,18 +660,18 @@ All 16 archives matched their nuget.org catalog entries. All 517 uncompressed en
 
 These files supply the remaining contents digests in the two dependency files. The packages occur only in dependency groups outside the project graph.
 
-- [Microsoft.Bcl.AsyncInterfaces 9.0.1](packages/microsoft.bcl.asyncinterfaces/9.0.1/package.contents.sum)
-- [Microsoft.CSharp 4.3.0](packages/microsoft.csharp/4.3.0/package.contents.sum)
-- [NETStandard.Library 1.6.1](packages/netstandard.library/1.6.1/package.contents.sum)
-- [System.Buffers 4.5.1](packages/system.buffers/4.5.1/package.contents.sum)
-- [System.ComponentModel.TypeConverter 4.3.0](packages/system.componentmodel.typeconverter/4.3.0/package.contents.sum)
-- [System.Memory 4.5.5](packages/system.memory/4.5.5/package.contents.sum)
-- [System.Runtime.CompilerServices.Unsafe 6.0.0](packages/system.runtime.compilerservices.unsafe/6.0.0/package.contents.sum)
-- [System.Runtime.Serialization.Formatters 4.3.0](packages/system.runtime.serialization.formatters/4.3.0/package.contents.sum)
-- [System.Runtime.Serialization.Primitives 4.3.0](packages/system.runtime.serialization.primitives/4.3.0/package.contents.sum)
-- [System.Threading.Tasks.Extensions 4.5.4](packages/system.threading.tasks.extensions/4.5.4/package.contents.sum)
-- [System.ValueTuple 4.5.0](packages/system.valuetuple/4.5.0/package.contents.sum)
-- [System.Xml.XmlDocument 4.3.0](packages/system.xml.xmldocument/4.3.0/package.contents.sum)
+- [Microsoft.Bcl.AsyncInterfaces 9.0.1](packages/microsoft.bcl.asyncinterfaces/9.0.1/files.sum)
+- [Microsoft.CSharp 4.3.0](packages/microsoft.csharp/4.3.0/files.sum)
+- [NETStandard.Library 1.6.1](packages/netstandard.library/1.6.1/files.sum)
+- [System.Buffers 4.5.1](packages/system.buffers/4.5.1/files.sum)
+- [System.ComponentModel.TypeConverter 4.3.0](packages/system.componentmodel.typeconverter/4.3.0/files.sum)
+- [System.Memory 4.5.5](packages/system.memory/4.5.5/files.sum)
+- [System.Runtime.CompilerServices.Unsafe 6.0.0](packages/system.runtime.compilerservices.unsafe/6.0.0/files.sum)
+- [System.Runtime.Serialization.Formatters 4.3.0](packages/system.runtime.serialization.formatters/4.3.0/files.sum)
+- [System.Runtime.Serialization.Primitives 4.3.0](packages/system.runtime.serialization.primitives/4.3.0/files.sum)
+- [System.Threading.Tasks.Extensions 4.5.4](packages/system.threading.tasks.extensions/4.5.4/files.sum)
+- [System.ValueTuple 4.5.0](packages/system.valuetuple/4.5.0/files.sum)
+- [System.Xml.XmlDocument 4.3.0](packages/system.xml.xmldocument/4.3.0/files.sum)
 
 ### Commands and results
 
@@ -709,7 +709,7 @@ for folder in packages/*/*; do
     v=$(basename "$folder")
     target="$id $v"
     archive="archives/$id.$v.nupkg"
-    contents="$folder/package.contents.sum"
+    contents="$folder/files.sum"
     extracted="checks/$id.$v"
     h2=$(sha2 < "$archive")
     h3=$(sha3 < "$archive")
@@ -749,15 +749,15 @@ for folder in packages/*/*; do
         echo "$target sha2-512:$h2"
         echo "$target sha3-512:$h3"
         echo "$target size:$bytes"
-        echo "$target/package.contents.sum sha2-512:$c2"
-        echo "$target/package.contents.sum sha3-512:$c3"
+        echo "$target/files.sum sha2-512:$c2"
+        echo "$target/files.sum sha3-512:$c3"
     } > "$extracted.facts"
     echo "size:$bytes sha2-512:$h2 sha3-512:$h3" > "$extracted.fields"
 done
 echo "$total entries verified with sha512sum, openssl dgst -sha3-512 and wc -c"
 
 # The actual dependency elements in both nuspecs use one line and bare x.y.z versions.
-for deps in packages/*/*/package.dependencies.sum; do
+for deps in packages/*/*/packages.sum; do
     id=$(basename "$(dirname "$(dirname "$deps")")")
     v=$(basename "$(dirname "$deps")")
     sed -nE 's/^ *<dependency id="([^"]+)" version="([0-9.]+)".*/\1.\2/p' \
@@ -779,10 +779,10 @@ while IFS=/ read -r id v; do
     pair=$(printf '%s %s' "$id" "$v" | sha2)
     echo "$name $pair $(cat "checks/$id.$v.fields")" >> checks/commons
 done < checks/graph
-compare checks/project project.sum
+compare checks/project packages.sum
 sort checks/commons | cmp - commons.txt
 sort -cu commons.txt
-echo "project.sum and commons.txt OK ($(wc -l < checks/graph) packages, including both identifier hashes per row)"
+echo "packages.sum and commons.txt OK ($(wc -l < checks/graph) packages, including both identifier hashes per row)"
 echo 'All files match byte for byte, with strictly increasing data lines.'
 ```
 
@@ -806,9 +806,9 @@ system.threading.tasks.extensions 4.5.4 | 31 entries OK | catalog SHA-512 and si
 system.valuetuple 4.5.0 | 38 entries OK | catalog SHA-512 and size OK | https://api.nuget.org/v3/catalog0/data/2018.12.18.00.44.46/system.valuetuple.4.5.0.json
 system.xml.xmldocument 4.3.0 | 33 entries OK | catalog SHA-512 and size OK | https://api.nuget.org/v3/catalog0/data/2026.04.10.00.18.29/system.xml.xmldocument.4.3.0.json
 517 entries verified with sha512sum, openssl dgst -sha3-512 and wc -c
-packages/newtonsoft.json/13.0.3/package.dependencies.sum OK (6 dependencies)
-packages/system.text.json/9.0.1/package.dependencies.sum OK (8 dependencies)
-project.sum and commons.txt OK (4 packages, including both identifier hashes per row)
+packages/newtonsoft.json/13.0.3/packages.sum OK (6 dependencies)
+packages/system.text.json/9.0.1/packages.sum OK (8 dependencies)
+packages.sum and commons.txt OK (4 packages, including both identifier hashes per row)
 All files match byte for byte, with strictly increasing data lines.
 ```
 
@@ -818,7 +818,7 @@ The verifier extracted Newtonsoft.Json 13.0.3 directly with `unzip`. The followi
 
 ```bash
 cd checks/newtonsoft.json.13.0.3
-sed -nE 's|^newtonsoft.json 13.0.3/(.*) sha2-512:([0-9a-f]+)$|\2  \1|p' ../../packages/newtonsoft.json/13.0.3/package.contents.sum | sha512sum -c
+sed -nE 's|^newtonsoft.json 13.0.3/(.*) sha2-512:([0-9a-f]+)$|\2  \1|p' ../../packages/newtonsoft.json/13.0.3/files.sum | sha512sum -c
 ```
 
 ```text

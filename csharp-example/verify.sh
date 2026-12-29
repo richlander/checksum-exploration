@@ -20,7 +20,7 @@ for folder in packages/*/*; do
     v=$(basename "$folder")
     target="$id $v"
     archive="archives/$id.$v.nupkg"
-    contents="$folder/package.contents.sum"
+    contents="$folder/files.sum"
     extracted="checks/$id.$v"
     h2=$(sha2 < "$archive")
     h3=$(sha3 < "$archive")
@@ -60,15 +60,15 @@ for folder in packages/*/*; do
         echo "$target sha2-512:$h2"
         echo "$target sha3-512:$h3"
         echo "$target size:$bytes"
-        echo "$target/package.contents.sum sha2-512:$c2"
-        echo "$target/package.contents.sum sha3-512:$c3"
+        echo "$target/files.sum sha2-512:$c2"
+        echo "$target/files.sum sha3-512:$c3"
     } > "$extracted.facts"
     echo "size:$bytes sha2-512:$h2 sha3-512:$h3" > "$extracted.fields"
 done
 echo "$total entries verified with sha512sum, openssl dgst -sha3-512 and wc -c"
 
 # The actual dependency elements in both nuspecs use one line and bare x.y.z versions.
-for deps in packages/*/*/package.dependencies.sum; do
+for deps in packages/*/*/packages.sum; do
     id=$(basename "$(dirname "$(dirname "$deps")")")
     v=$(basename "$(dirname "$deps")")
     sed -nE 's/^ *<dependency id="([^"]+)" version="([0-9.]+)".*/\1.\2/p' \
@@ -90,12 +90,12 @@ while IFS=/ read -r id v; do
     pair=$(printf '%s %s' "$id" "$v" | sha2)
     echo "$name $pair $(cat "checks/$id.$v.fields")" >> checks/commons
 done < checks/graph
-compare checks/project project.sum
+compare checks/project packages.sum
 sort checks/commons | cmp - commons.txt
 sort -cu commons.txt
-echo "project.sum and commons.txt OK ($(wc -l < checks/graph) packages, including both identifier hashes per row)"
+echo "packages.sum and commons.txt OK ($(wc -l < checks/graph) packages, including both identifier hashes per row)"
 echo 'All files match byte for byte, with strictly increasing data lines.'
 
 # Extraction example
 cd checks/newtonsoft.json.13.0.3
-sed -nE 's|^newtonsoft.json 13.0.3/(.*) sha2-512:([0-9a-f]+)$|\2  \1|p' ../../packages/newtonsoft.json/13.0.3/package.contents.sum | sha512sum -c
+sed -nE 's|^newtonsoft.json 13.0.3/(.*) sha2-512:([0-9a-f]+)$|\2  \1|p' ../../packages/newtonsoft.json/13.0.3/files.sum | sha512sum -c

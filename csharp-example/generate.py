@@ -90,7 +90,7 @@ def download(work, target):
         contents = serialize(lines)
         folder = work / package_dir(target)
         folder.mkdir(parents=True)
-        (folder / "package.contents.sum").write_bytes(contents)
+        (folder / "files.sum").write_bytes(contents)
         [spec] = [p for p in names if p.lower().endswith(".nuspec")]
         nuspec = z.read(spec)
         meta = ET.fromstring(nuspec).find("{*}metadata")
@@ -98,7 +98,7 @@ def download(work, target):
         if display.lower() != name or meta.findtext("{*}version").lower() != version:
             raise ValueError(f"Unexpected nuspec in {filename}")
     data = archive.read_bytes()
-    facts = hashes(target, data) + hashes(target + "/package.contents.sum", contents, size=False)
+    facts = hashes(target, data) + hashes(target + "/files.sum", contents, size=False)
     return dict(display=display, version=version, count=len(names), size=len(data),
                 encoded=[p for p in names if re.search(r"%[0-9a-fA-F]{2}", p)],
                 facts=facts, nuspec=nuspec)
@@ -115,7 +115,7 @@ def generate(work, graph):
             if target not in packages:
                 packages[target] = download(work, target)
             lines.extend(packages[target]["facts"])
-        (work / package_dir(root) / "package.dependencies.sum").write_bytes(serialize(lines))
+        (work / package_dir(root) / "packages.sum").write_bytes(serialize(lines))
     project, commons, inputs = [], [], []
     for target in graph:
         facts = packages[target]["facts"]
@@ -125,7 +125,7 @@ def generate(work, graph):
         fields = [facts[i].rsplit(" ", 1)[1] for i in (2, 0, 1)]
         commons.append(" ".join([first, second, *fields]))
         inputs.append((first, name, target))
-    (work / "project.sum").write_bytes(serialize(project))
+    (work / "packages.sum").write_bytes(serialize(project))
     (work / "commons.txt").write_bytes(serialize(commons, header=b""))
     return packages, sorted(inputs)
 
@@ -156,9 +156,9 @@ def report(work, graph, packages, inputs, results):
         rows.append("| {display} | {version} | {size} | {count} |".format(**info))
     add("\n".join(rows))
     add("## 2. Project checksum file")
-    add("Each contents digest covers the complete external `package.contents.sum`, "
+    add("Each contents digest covers the complete external `files.sum`, "
         "including its header and final LF. All checksum files use UTF-8 without a BOM and LF line endings.")
-    example("project.sum")
+    example("packages.sum")
     add("## 3. Direct references")
     add("Each dependency file combines all nuspec groups, including frameworks outside the "
         "project graph. A bare version gives the lower bound. Repeated ID and version pairs "
@@ -168,14 +168,14 @@ def report(work, graph, packages, inputs, results):
         add("#### Nuspec dependency groups")
         block(packages[target]["xml"], "xml")
         add("#### Dependency file")
-        example(package_dir(target) / "package.dependencies.sum")
+        example(package_dir(target) / "packages.sum")
         add("#### Contents file")
-        example(package_dir(target) / "package.contents.sum")
+        example(package_dir(target) / "files.sum")
     add("## 4. Other packages in the project graph")
     for target in graph:
         if target not in ROOTS:
             add(f"### {title(target)}")
-            example(package_dir(target) / "package.contents.sum")
+            example(package_dir(target) / "files.sum")
     add("## 5. Checksum commons")
     example("commons.txt")
     add("### Identifier inputs")
@@ -197,7 +197,7 @@ def report(work, graph, packages, inputs, results):
     add("### Supporting contents files")
     add("These files supply the remaining contents digests in the two dependency files. "
         "The packages occur only in dependency groups outside the project graph.")
-    add("\n".join(f"- [{title(t)}]({package_dir(t)}/package.contents.sum)"
+    add("\n".join(f"- [{title(t)}]({package_dir(t)}/files.sum)"
                   for t in sorted(packages.keys() - set(graph))))
     add("### Commands and results")
     add("Run [generate.py](generate.py) from this directory on Linux with Python 3, "
@@ -235,7 +235,7 @@ def main():
         result = run("bash", HERE / "verify.sh", cwd=work, stdout=subprocess.PIPE, text=True)
         print(result.stdout, end="")
         markdown = report(work, graph, packages, inputs, result.stdout)
-        for path in [*work.glob("packages/*/*/*.sum"), work / "commons.txt", work / "project.sum"]:
+        for path in [*work.glob("packages/*/*/*.sum"), work / "commons.txt", work / "packages.sum"]:
             dest = HERE / path.relative_to(work)
             dest.parent.mkdir(parents=True, exist_ok=True)
             shutil.copyfile(path, dest)
