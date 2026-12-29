@@ -17,6 +17,12 @@ Use these lowercase identifiers in `nuget-checksum-v1`.
 
 Both spellings appear together in [PHP’s list of hash algorithms](https://www.php.net/manual/en/function.hash-algos.php) and in the output of `openssl dgst -list`. Other conventions exist. For example, IANA spells SHA-512 `sha-512`.
 
+## Size and line order
+
+Every package target in `packages.sum` and every file target in `files.sum` must have exactly one `size` line. The size is the number of bytes covered by the digests. References to `/files.sum` in `packages.sum` carry only digests.
+
+Lines are grouped by target. Targets appear in UTF-8 byte order. Within each target, the `size` line comes first when required, followed by digest lines in byte order of their labels. Thus `sha3-512` precedes `sha512`.
+
 ## Regenerating the C# examples
 
 The [generator](csharp-example/generate.py) restores a temporary copy of the project, downloads archives directly from nuget.org and runs an [independent verifier](csharp-example/verify.sh). See the [verification section](csharp-example/checksum-examples.md#6-verification) for prerequisites, commands and results.

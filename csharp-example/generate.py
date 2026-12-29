@@ -50,17 +50,27 @@ def dependencies(nuspec):
     return fragment.group() + "\n", targets
 
 
-def hashes(target, data, size=True):
-    lines = [f"{target} size:{len(data)}"] if size else []
-    lines.append(f"{target} sha512:{hashlib.sha512(data).hexdigest()}")
-    lines.append(f"{target} sha3-512:{hashlib.sha3_512(data).hexdigest()}")
-    return lines
+def digests(target, data):
+    return [f"{target} sha512:{hashlib.sha512(data).hexdigest()}",
+            f"{target} sha3-512:{hashlib.sha3_512(data).hexdigest()}"]
 
 
-def serialize(lines, header=HEADER):
+def sized_target(target, data):
+    return [f"{target} size:{len(data)}", *digests(target, data)]
+
+
+def checksum_order(line):
+    target, field = line.rsplit(b" ", 1)
+    label = field.split(b":", 1)[0]
+    return target, label != b"size", label
+
+
+def serialize(lines, *, commons=False):
     if len(lines) != len(set(lines)):
         raise ValueError("Duplicate checksum line")
-    return header + b"".join(line.encode("utf-8") + b"\n" for line in lines)
+    encoded = (line.encode("utf-8") for line in lines)
+    ordered = sorted(encoded, key=None if commons else checksum_order)
+    return (b"" if commons else HEADER) + b"".join(line + b"\n" for line in ordered)
 
 
 def package_dir(target):
@@ -80,12 +90,12 @@ def download(work, target):
         if len(names) != len(set(names)):
             raise ValueError(f"Duplicate central directory name in {filename}")
         lines = []
-        for entry in sorted(entries, key=lambda e: e.orig_filename.encode("utf-8")):
+        for entry in entries:
             path = entry.orig_filename
             if (path != entry.filename or path.startswith("/") or ".." in path.split("/")
                     or any(c in path for c in "\n\r")):
                 raise ValueError(f"Unexpected entry name: {path!r}")
-            lines.extend(hashes(f"{target}/{path}", z.read(entry)))
+            lines.extend(sized_target(f"{target}/{path}", z.read(entry)))
         contents = serialize(lines)
         folder = work / package_dir(target)
         folder.mkdir(parents=True)
@@ -97,7 +107,7 @@ def download(work, target):
         if display.lower() != name or meta.findtext("{*}version").lower() != version:
             raise ValueError(f"Unexpected nuspec in {filename}")
     data = archive.read_bytes()
-    facts = hashes(target, data) + hashes(target + "/files.sum", contents, size=False)
+    facts = sized_target(target, data) + digests(target + "/files.sum", contents)
     return dict(display=display, version=version, count=len(names), size=len(data),
                 encoded=[p for p in names if re.search(r"%[0-9a-fA-F]{2}", p)],
                 facts=facts, nuspec=nuspec)
@@ -125,7 +135,7 @@ def generate(work, graph):
         commons.append(" ".join([first, second, *fields]))
         inputs.append((first, name, target))
     (work / "packages.sum").write_bytes(serialize(project))
-    (work / "commons.txt").write_bytes(serialize(sorted(commons), header=b""))
+    (work / "commons.txt").write_bytes(serialize(commons, commons=True))
     return packages, sorted(inputs)
 
 
@@ -155,10 +165,12 @@ def report(work, graph, packages, inputs, results):
         rows.append("| {display} | {version} | {size} | {count} |".format(**info))
     add("\n".join(rows))
     add("## 2. Project checksum file")
-    add("In `packages.sum`, sort package targets by UTF-8 byte order. For each package, "
-        "write its size first, then its archive digests, then its `files.sum` digests. "
-        "In `files.sum`, sort entry paths by UTF-8 byte order and write each entry’s size "
-        "before its digests. Where both digests appear, `sha512` precedes `sha3-512`.")
+    add("Every package target in `packages.sum` and every file target in `files.sum` must have "
+        "exactly one `size` line. The size is the number of bytes covered by the digests. "
+        "References to `/files.sum` in `packages.sum` carry only digests.")
+    add("Lines are grouped by target. Targets appear in UTF-8 byte order. Within each target, the "
+        "`size` line comes first when required, followed by digest lines in byte order of their "
+        "labels. Thus `sha3-512` precedes `sha512`.")
     add("Each contents digest covers the complete external `files.sum`, "
         "including its header and final LF. All checksum files use UTF-8 without a BOM and LF line endings.")
     example("packages.sum")
