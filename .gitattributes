@@ -1,0 +1,6 @@
+# Preserve the bytes used by the checksum examples on every checkout.
+*.sum text eol=lf
+/csharp-example/commons.txt text eol=lf
+/csharp-example/checksum-examples.md text eol=lf
+*.sh text eol=lf
+*.py text eol=lf
