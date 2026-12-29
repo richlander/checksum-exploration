@@ -1,0 +1,24 @@
+# Editors and local files
+.DS_Store
+.idea/
+.vs/
+*.suo
+*.user
+
+# Go build and test output
+/go-example/go-example
+/go-example/go-example.exe
+*.test
+*.prof
+coverage.out
+
+# .NET restore, builds and downloaded archives
+[Bb]in/
+[Oo]bj/
+*.nupkg
+*.snupkg
+
+# Python generator
+__pycache__/
+*.py[cod]
+.venv/
