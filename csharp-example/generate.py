@@ -51,17 +51,16 @@ def dependencies(nuspec):
 
 
 def hashes(target, data, size=True):
-    lines = [f"{target} sha2-512:{hashlib.sha512(data).hexdigest()}"]
+    lines = [f"{target} size:{len(data)}"] if size else []
+    lines.append(f"{target} sha2-512:{hashlib.sha512(data).hexdigest()}")
     lines.append(f"{target} sha3-512:{hashlib.sha3_512(data).hexdigest()}")
-    if size:
-        lines.append(f"{target} size:{len(data)}")
     return lines
 
 
 def serialize(lines, header=HEADER):
     if len(lines) != len(set(lines)):
         raise ValueError("Duplicate checksum line")
-    return header + b"".join(line + b"\n" for line in sorted(s.encode("utf-8") for s in lines))
+    return header + b"".join(line.encode("utf-8") + b"\n" for line in lines)
 
 
 def package_dir(target):
@@ -81,7 +80,7 @@ def download(work, target):
         if len(names) != len(set(names)):
             raise ValueError(f"Duplicate central directory name in {filename}")
         lines = []
-        for entry in entries:
+        for entry in sorted(entries, key=lambda e: e.orig_filename.encode("utf-8")):
             path = entry.orig_filename
             if (path != entry.filename or path.startswith("/") or ".." in path.split("/")
                     or any(c in path for c in "\n\r")):
@@ -119,14 +118,14 @@ def generate(work, graph):
     project, commons, inputs = [], [], []
     for target in graph:
         facts = packages[target]["facts"]
-        project.extend((facts[0], facts[2], facts[3]))
+        project.extend(line for line in facts if " sha3-512:" not in line)
         name = target.split()[0]
         first, second = [hashlib.sha512(s.encode("utf-8")).hexdigest() for s in (name, target)]
-        fields = [facts[i].rsplit(" ", 1)[1] for i in (2, 0, 1)]
+        fields = [line.rsplit(" ", 1)[1] for line in facts[:3]]
         commons.append(" ".join([first, second, *fields]))
         inputs.append((first, name, target))
     (work / "packages.sum").write_bytes(serialize(project))
-    (work / "commons.txt").write_bytes(serialize(commons, header=b""))
+    (work / "commons.txt").write_bytes(serialize(sorted(commons), header=b""))
     return packages, sorted(inputs)
 
 
@@ -156,6 +155,10 @@ def report(work, graph, packages, inputs, results):
         rows.append("| {display} | {version} | {size} | {count} |".format(**info))
     add("\n".join(rows))
     add("## 2. Project checksum file")
+    add("In `packages.sum`, sort package targets by UTF-8 byte order. For each package, "
+        "write its size first, then its archive digests, then its `files.sum` digests. "
+        "In `files.sum`, sort entry paths by UTF-8 byte order and write each entry’s size "
+        "before its digests. Where both digests appear, `sha2-512` precedes `sha3-512`.")
     add("Each contents digest covers the complete external `files.sum`, "
         "including its header and final LF. All checksum files use UTF-8 without a BOM and LF line endings.")
     example("packages.sum")
