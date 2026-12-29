@@ -46,8 +46,8 @@ for folder in packages/*/*; do
         digest3=$(sha3 < "$file")
         size=$(wc -c < "$file")
         echo "$target/$entry size:$size"
-        echo "$target/$entry sha3-512:$digest3"
         echo "$target/$entry sha512:$digest2"
+        echo "$target/$entry sha3-512:$digest3"
     done < checks/names > checks/entries
     compare checks/entries "$contents"
     count=$(wc -l < checks/names)
@@ -58,10 +58,10 @@ for folder in packages/*/*; do
     c3=$(sha3 < "$contents")
     {
         echo "$target size:$bytes"
-        echo "$target sha3-512:$h3"
         echo "$target sha512:$h2"
-        echo "$target/files.sum sha3-512:$c3"
+        echo "$target sha3-512:$h3"
         echo "$target/files.sum sha512:$c2"
+        echo "$target/files.sum sha3-512:$c3"
     } > "$extracted.facts"
     echo "size:$bytes sha512:$h2 sha3-512:$h3" > "$extracted.fields"
 done
@@ -72,7 +72,7 @@ for deps in packages/*/*/packages.sum; do
     id=$(basename "$(dirname "$(dirname "$deps")")")
     v=$(basename "$(dirname "$deps")")
     sed -nE 's/^ *<dependency id="([^"]+)" version="([0-9.]+)".*/\1 \2/p' \
-        checks/"$id.$v"/*.nuspec | tr '[:upper:]' '[:lower:]' | sort -u > checks/deps
+        checks/"$id.$v"/*.nuspec | tr '[:upper:]' '[:lower:]' | sort -t ' ' -k1,1 -k2,2 -u > checks/deps
     while read -r dep version; do
         cat "checks/$dep.$version.facts"
     done < checks/deps > checks/dependency
@@ -81,7 +81,7 @@ for deps in packages/*/*/packages.sum; do
 done
 
 jq -r '.libraries | to_entries[] | select(.value.type == "package") | .key | ascii_downcase' \
-    project/obj/project.assets.json | tr / " " | sort > checks/graph
+    project/obj/project.assets.json | tr / " " | sort -t ' ' -k1,1 -k2,2 > checks/graph
 : > checks/project
 : > checks/commons
 while read -r id v; do
@@ -94,7 +94,7 @@ compare checks/project packages.sum
 sort checks/commons | cmp - commons.txt
 sort -cu commons.txt
 echo "packages.sum and commons.txt OK ($(wc -l < checks/graph) packages, including both identifier hashes per row)"
-echo 'All files match byte for byte, including required sizes, target order and digest label order.'
+echo 'All files match byte for byte, including required sizes, target order and key order.'
 
 # Extraction example
 cd checks/newtonsoft.json.13.0.3

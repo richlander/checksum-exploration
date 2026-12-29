@@ -59,18 +59,58 @@ def sized_target(target, data):
     return [f"{target} size:{len(data)}", *digests(target, data)]
 
 
-def checksum_order(line):
-    target, field = line.rsplit(b" ", 1)
-    label = field.split(b":", 1)[0]
-    return target, label != b"size", label
+KEY_ORDER = {b"size": 0, b"sha512": 1, b"sha3-512": 2}
 
 
-def serialize(lines, *, commons=False):
-    if len(lines) != len(set(lines)):
-        raise ValueError("Duplicate checksum line")
-    encoded = (line.encode("utf-8") for line in lines)
-    ordered = sorted(encoded, key=None if commons else checksum_order)
-    return (b"" if commons else HEADER) + b"".join(line + b"\n" for line in ordered)
+def parse_line(line):
+    if b"\r" in line or b"\n" in line or line.startswith(b"#"):
+        raise ValueError(f"Invalid checksum line: {line!r}")
+    target, _, fact = line.rpartition(b" ")
+    name, _, rest = target.partition(b" ")
+    version, slash, path = rest.partition(b"/")
+    key, _, value = fact.partition(b":")
+    if (not name or not version or b" " in version or (slash and not path)
+            or not key or not value):
+        raise ValueError(f"Invalid checksum line: {line!r}")
+    # The empty path puts a package before its files for the same ID and version.
+    return (name, version, path), key, value
+
+
+def serialize(lines, *, filename):
+    if filename not in ("packages.sum", "files.sum"):
+        raise ValueError(filename)
+    groups = {}
+    for line in lines:
+        target, key, value = parse_line(line.encode("utf-8"))
+        facts = groups.setdefault(target, {})
+        if facts.setdefault(key, value) != value:
+            raise ValueError(f"Conflicting values for {target!r} and {key!r}")
+
+    output = bytearray(HEADER)
+    for (name, version, path), facts in sorted(groups.items()):
+        target = name + b" " + version + (b"/" + path if path else b"")
+        if filename == "files.sum" and not path:
+            raise ValueError(f"Expected a file target: {target!r}")
+        needs_size = filename == "files.sum" or not path
+        if needs_size and b"size" not in facts:
+            raise ValueError(f"Missing size for {target!r}")
+        if not needs_size and b"size" in facts:
+            raise ValueError(f"Unexpected size for {target!r}")
+        for key in sorted(facts, key=lambda k: (KEY_ORDER.get(k, len(KEY_ORDER)), k)):
+            output.extend(target + b" " + key + b":" + facts[key] + b"\n")
+    return bytes(output)
+
+
+def commons_row(target, facts):
+    name = target.split()[0]
+    first, second = [hashlib.sha512(s.encode("utf-8")).hexdigest() for s in (name, target)]
+    fields = {}
+    for line in facts:
+        owner, fact = line.rsplit(" ", 1)
+        if owner == target:
+            fields[fact.partition(":")[0]] = fact
+    row = " ".join((first, second, fields["size"], fields["sha512"], fields["sha3-512"]))
+    return row.encode("utf-8"), name, target
 
 
 def package_dir(target):
@@ -96,7 +136,7 @@ def download(work, target):
                     or any(c in path for c in "\n\r")):
                 raise ValueError(f"Unexpected entry name: {path!r}")
             lines.extend(sized_target(f"{target}/{path}", z.read(entry)))
-        contents = serialize(lines)
+        contents = serialize(lines, filename="files.sum")
         folder = work / package_dir(target)
         folder.mkdir(parents=True)
         (folder / "files.sum").write_bytes(contents)
@@ -124,19 +164,17 @@ def generate(work, graph):
             if target not in packages:
                 packages[target] = download(work, target)
             lines.extend(packages[target]["facts"])
-        (work / package_dir(root) / "packages.sum").write_bytes(serialize(lines))
-    project, commons, inputs = [], [], []
+        path = work / package_dir(root) / "packages.sum"
+        path.write_bytes(serialize(lines, filename=path.name))
+    project, commons = [], []
     for target in graph:
         facts = packages[target]["facts"]
         project.extend(line for line in facts if " sha3-512:" not in line)
-        name = target.split()[0]
-        first, second = [hashlib.sha512(s.encode("utf-8")).hexdigest() for s in (name, target)]
-        fields = [line.rsplit(" ", 1)[1] for line in facts[:3]]
-        commons.append(" ".join([first, second, *fields]))
-        inputs.append((first, name, target))
-    (work / "packages.sum").write_bytes(serialize(project))
-    (work / "commons.txt").write_bytes(serialize(commons, commons=True))
-    return packages, sorted(inputs)
+        commons.append(commons_row(target, facts))
+    (work / "packages.sum").write_bytes(serialize(project, filename="packages.sum"))
+    commons.sort()
+    (work / "commons.txt").write_bytes(b"".join(row + b"\n" for row, _, _ in commons))
+    return packages, commons
 
 
 def report(work, graph, packages, inputs, results):
@@ -165,12 +203,13 @@ def report(work, graph, packages, inputs, results):
         rows.append("| {display} | {version} | {size} | {count} |".format(**info))
     add("\n".join(rows))
     add("## 2. Project checksum file")
-    add("Every package target in `packages.sum` and every file target in `files.sum` must have "
-        "exactly one `size` line. The size is the number of bytes covered by the digests. "
-        "References to `/files.sum` in `packages.sum` carry only digests.")
-    add("Lines are grouped by target. Targets appear in UTF-8 byte order. Within each target, the "
-        "`size` line comes first when required, followed by digest lines in byte order of their "
-        "labels. Thus `sha3-512` precedes `sha512`.")
+    add("Group lines by target. Compare the ID, version and path separately in UTF-8 byte "
+        "order. A prefix comes first. Versions compare as strings, so `10.0.0` precedes "
+        "`9.0.0`. The package precedes its files for each ID and version.")
+    add("Within each target, write `size`, then `sha512`, then `sha3-512`, then other keys "
+        "in byte order. Package targets in `packages.sum` and file targets in `files.sum` "
+        "require a size. File targets in `packages.sum` carry only digests. Remove identical "
+        "duplicates and reject conflicting values for the same target and key.")
     add("Each contents digest covers the complete external `files.sum`, "
         "including its header and final LF. All checksum files use UTF-8 without a BOM and LF line endings.")
     example("packages.sum")
@@ -192,6 +231,8 @@ def report(work, graph, packages, inputs, results):
             add(f"### {title(target)}")
             example(package_dir(target) / "files.sum")
     add("## 5. Checksum commons")
+    add("Each row contains the name digest, name-and-version digest, `size`, `sha512` and "
+        "`sha3-512`, in that order. Whole rows are in byte order.")
     example("commons.txt")
     add("### Identifier inputs")
     add("Each row corresponds to the same numbered commons row. Hash exactly the UTF-8 text "
