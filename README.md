@@ -16,7 +16,7 @@ Line 1 is exactly `# nuget-checksum/v1`. The leading `#` sorts before every pack
 
 The version suffix `/v1` replaces `-v1`. It follows the convention used by [age](https://age-encryption.org/v1), [in-toto](https://github.com/in-toto/attestation/blob/main/spec/v1/statement.md), [SLSA](https://slsa.dev/spec/v1.1/provenance) and [Sigsum](https://git.glasklar.is/sigsum/project/documentation/-/blob/log.md-release-v1.0.0/log.md). The slash separates the version cleanly from a hyphenated name. Both `:` and `@` already have other meanings in these formats.
 
-The header is constant. It contains no column counts, dates or other data. Lines can have different field counts. Writers can merge or concatenate records and keep one copy of the header without recalculating it.
+`packages.sum` and `files.sum` use a constant header so independent changes are easy to merge. Package and file targets can have different numbers of space-separated fields, and paths can contain spaces. A single field count cannot describe every line. The header carries no counts, dates or other data. Writers can merge or concatenate records, keep one unchanged header and apply the [line order and duplicate rules](#line-order).
 
 Write UTF-8 without a byte order mark. End every line with LF, including the last. Write no blank lines or comments after the header.
 
@@ -60,7 +60,7 @@ Machines are the main readers. Comparing bytes keeps the rule simple enough to i
 
 ## Checksum commons
 
-Commons files keep the [counted header](https://github.com/richlander/nuget-checksum-commons/blob/fe0b32ed2a454191043e65b4bd95623433268def86c86574f6756548d90f6d1d/FORMAT.md#file-rule). The fields are the type with its `/v1` suffix, the number of header columns including the type and both counts, the number of columns per data row, and the header data. A day file uses `nuget-commons-day/v1 5 5 YYYY-MM-DD ROW_COUNT`. The last two fields give the UTC day and number of package rows.
+The `nuget-commons` files are published tables with a fixed number of columns per data row. Their [counted header](https://github.com/richlander/nuget-checksum-commons/blob/fe0b32ed2a454191043e65b4bd95623433268def86c86574f6756548d90f6d1d/FORMAT.md#file-rule) lets readers validate the structure of a complete file. The fields are the type with its `/v1` suffix, the number of header columns including the type and both counts, the number of columns per data row, and the header data. A day file uses `nuget-commons-day/v1 5 5 YYYY-MM-DD ROW_COUNT`. The last two fields give the UTC day and number of package rows.
 
 A package row puts two identifiers before the three facts in this fixed order.
 
