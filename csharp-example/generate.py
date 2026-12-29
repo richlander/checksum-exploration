@@ -52,7 +52,7 @@ def dependencies(nuspec):
 
 def hashes(target, data, size=True):
     lines = [f"{target} size:{len(data)}"] if size else []
-    lines.append(f"{target} sha2-512:{hashlib.sha512(data).hexdigest()}")
+    lines.append(f"{target} sha512:{hashlib.sha512(data).hexdigest()}")
     lines.append(f"{target} sha3-512:{hashlib.sha3_512(data).hexdigest()}")
     return lines
 
@@ -158,7 +158,7 @@ def report(work, graph, packages, inputs, results):
     add("In `packages.sum`, sort package targets by UTF-8 byte order. For each package, "
         "write its size first, then its archive digests, then its `files.sum` digests. "
         "In `files.sum`, sort entry paths by UTF-8 byte order and write each entry’s size "
-        "before its digests. Where both digests appear, `sha2-512` precedes `sha3-512`.")
+        "before its digests. Where both digests appear, `sha512` precedes `sha3-512`.")
     add("Each contents digest covers the complete external `files.sum`, "
         "including its header and final LF. All checksum files use UTF-8 without a BOM and LF line endings.")
     example("packages.sum")

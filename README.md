@@ -17,8 +17,6 @@ Use these lowercase identifiers in `nuget-checksum-v1`.
 
 Both spellings appear together in [PHP’s list of hash algorithms](https://www.php.net/manual/en/function.hash-algos.php) and in the output of `openssl dgst -list`. Other conventions exist. For example, IANA spells SHA-512 `sha-512`.
 
-The current C# examples use the earlier spelling `sha2-512`. [OpenSSL](https://docs.openssl.org/3.5/man7/EVP_MD-SHA2/#identities) recognizes `SHA2-512` and `SHA512` as names for the same algorithm. Changing the spelling in `files.sum` changes the bytes of that file, so its digest in `packages.sum` must be recomputed.
-
 ## Regenerating the C# examples
 
 The [generator](csharp-example/generate.py) restores a temporary copy of the project, downloads archives directly from nuget.org and runs an [independent verifier](csharp-example/verify.sh). See the [verification section](csharp-example/checksum-examples.md#6-verification) for prerequisites, commands and results.

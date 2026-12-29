@@ -46,7 +46,7 @@ for folder in packages/*/*; do
         digest3=$(sha3 < "$file")
         size=$(wc -c < "$file")
         echo "$target/$entry size:$size"
-        echo "$target/$entry sha2-512:$digest2"
+        echo "$target/$entry sha512:$digest2"
         echo "$target/$entry sha3-512:$digest3"
     done < checks/names > checks/entries
     compare checks/entries "$contents"
@@ -58,12 +58,12 @@ for folder in packages/*/*; do
     c3=$(sha3 < "$contents")
     {
         echo "$target size:$bytes"
-        echo "$target sha2-512:$h2"
+        echo "$target sha512:$h2"
         echo "$target sha3-512:$h3"
-        echo "$target/files.sum sha2-512:$c2"
+        echo "$target/files.sum sha512:$c2"
         echo "$target/files.sum sha3-512:$c3"
     } > "$extracted.facts"
-    echo "size:$bytes sha2-512:$h2 sha3-512:$h3" > "$extracted.fields"
+    echo "size:$bytes sha512:$h2 sha3-512:$h3" > "$extracted.fields"
 done
 echo "$total entries verified with sha512sum, openssl dgst -sha3-512 and wc -c"
 
@@ -98,4 +98,4 @@ echo 'All files match byte for byte, including group order and size-first fields
 
 # Extraction example
 cd checks/newtonsoft.json.13.0.3
-sed -nE 's|^newtonsoft.json 13.0.3/(.*) sha2-512:([0-9a-f]+)$|\2  \1|p' ../../packages/newtonsoft.json/13.0.3/files.sum | sha512sum -c
+sed -nE 's|^newtonsoft.json 13.0.3/(.*) sha512:([0-9a-f]+)$|\2  \1|p' ../../packages/newtonsoft.json/13.0.3/files.sum | sha512sum -c
