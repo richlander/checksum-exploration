@@ -8,7 +8,7 @@ The consumer’s `packages.sum` covers the input versions. The package directori
 
 The tool writes each archive once with `CompressionLevel.Optimal`, fixed entry order and fixed timestamps. It generates both checksum files twice and checks that their bytes agree for the same inputs. If a dependency archive changes, its size or digest can change the parent’s `dependencies.sum` and therefore its `files.sum`.
 
-All sizes are in bytes. Published and repacked sizes cover the entire archive. Each checksum column gives the uncompressed file size followed by its compressed ZIP payload size, excluding headers. The total size change also reflects signature removal, optional packaging files and recompression. The tail starts at the local header for `files.sum` and includes the central directory and end record.
+All sizes are in bytes. Published and repacked sizes cover the entire archive. Each checksum column gives the uncompressed file size followed by its compressed ZIP payload size, excluding headers. The total size change also reflects signature removal, optional packaging files and recompression. The Tail column measures the bytes from the local header for `files.sum` through the end of the archive, including the central directory and end record. The client derives this number after the request.
 
 ## Archive variation across runtimes
 
@@ -59,18 +59,20 @@ Mixed-case nuspec names occur in 4 input packages and 98 in the complete graph. 
 
 ## Runs
 
-Variant names give the OPC choice, nuspec choice and percent choice in order. Each suffix request must return HTTP 206 and contain the full list and ZIP directory. Library requests fetch one entry including its local header. The client decompresses the list and the library before checking the library’s size and both hashes. Packages without a DLL under lib have no library request.
+Variant names give the OPC choice, nuspec choice and percent choice in order. The first request always sends `Range: bytes=-65536`. A hit means the HTTP 206 response contained the entire central directory and `files.sum`, including its local header. Smaller packages arrive in full. The checker reads the final 22 bytes as the ZIP end record, rejects archive comments and verifies both file list digests. It reuses downloaded bytes when checking a library.
 
-| Variant | Matching checksum pairs | Suffixes | Libraries | Relationships changed | Checksum verifier and SDK |
-|---|---:|---:|---:|---:|---|
-| [keep-rename-decode](keep-rename-decode/packages.sum) | 98 | 98 | 65 | 98 | Verifier passed. Restored 4 exact archives. Identical root files in cache: files.sum 4, dependencies.sum 4. Lowercase nuspecs 4. |
-| [keep-rename-keep](keep-rename-keep/packages.sum) | 98 | 98 | 65 | 98 | Verifier passed. Restored 4 exact archives. Identical root files in cache: files.sum 4, dependencies.sum 4. Lowercase nuspecs 4. |
-| [keep-keep-decode](keep-keep-decode/packages.sum) | 98 | 98 | 65 | 0 | Verifier passed. Restored 4 exact archives. Identical root files in cache: files.sum 4, dependencies.sum 4. Lowercase nuspecs 4. |
-| [keep-keep-keep](keep-keep-keep/packages.sum) | 98 | 98 | 65 | 0 | Verifier passed. Restored 4 exact archives. Identical root files in cache: files.sum 4, dependencies.sum 4. Lowercase nuspecs 4. |
-| [drop-rename-decode](drop-rename-decode/packages.sum) | 98 | 98 | 65 | 0 | Verifier passed. Restored 4 exact archives. Identical root files in cache: files.sum 4, dependencies.sum 4. Lowercase nuspecs 4. |
-| [drop-rename-keep](drop-rename-keep/packages.sum) | 98 | 98 | 65 | 0 | Verifier passed. Restored 4 exact archives. Identical root files in cache: files.sum 4, dependencies.sum 4. Lowercase nuspecs 4. |
-| [drop-keep-decode](drop-keep-decode/packages.sum) | 98 | 98 | 65 | 0 | Verifier passed. Restored 4 exact archives. Identical root files in cache: files.sum 4, dependencies.sum 4. Lowercase nuspecs 4. |
-| [drop-keep-keep](drop-keep-keep/packages.sum) | 98 | 98 | 65 | 0 | Verifier passed. Restored 4 exact archives. Identical root files in cache: files.sum 4, dependencies.sum 4. Lowercase nuspecs 4. |
+| Variant | Matching checksum pairs | 64 KiB hits | Largest tail (bytes) | Libraries | Relationships changed | Checksum verifier and SDK |
+|---|---:|---:|---:|---:|---:|---|
+| [keep-rename-decode](keep-rename-decode/packages.sum) | 98 | 98/98 | 13493 | 65 | 98 | Verifier passed. Restored 4 exact archives. Identical root files in cache: files.sum 4, dependencies.sum 4. Lowercase nuspecs 4. |
+| [keep-rename-keep](keep-rename-keep/packages.sum) | 98 | 98/98 | 13496 | 65 | 98 | Verifier passed. Restored 4 exact archives. Identical root files in cache: files.sum 4, dependencies.sum 4. Lowercase nuspecs 4. |
+| [keep-keep-decode](keep-keep-decode/packages.sum) | 98 | 98/98 | 13502 | 65 | 0 | Verifier passed. Restored 4 exact archives. Identical root files in cache: files.sum 4, dependencies.sum 4. Lowercase nuspecs 4. |
+| [keep-keep-keep](keep-keep-keep/packages.sum) | 98 | 98/98 | 13500 | 65 | 0 | Verifier passed. Restored 4 exact archives. Identical root files in cache: files.sum 4, dependencies.sum 4. Lowercase nuspecs 4. |
+| [drop-rename-decode](drop-rename-decode/packages.sum) | 98 | 98/98 | 12672 | 65 | 0 | Verifier passed. Restored 4 exact archives. Identical root files in cache: files.sum 4, dependencies.sum 4. Lowercase nuspecs 4. |
+| [drop-rename-keep](drop-rename-keep/packages.sum) | 98 | 98/98 | 12672 | 65 | 0 | Verifier passed. Restored 4 exact archives. Identical root files in cache: files.sum 4, dependencies.sum 4. Lowercase nuspecs 4. |
+| [drop-keep-decode](drop-keep-decode/packages.sum) | 98 | 98/98 | 12667 | 65 | 0 | Verifier passed. Restored 4 exact archives. Identical root files in cache: files.sum 4, dependencies.sum 4. Lowercase nuspecs 4. |
+| [drop-keep-keep](drop-keep-keep/packages.sum) | 98 | 98/98 | 12672 | 65 | 0 | Verifier passed. Restored 4 exact archives. Identical root files in cache: files.sum 4, dependencies.sum 4. Lowercase nuspecs 4. |
+
+The first 64 KiB request covered both items for **98 of 98 packages** in every tested variant. The largest tail was **13502 bytes** for `system.text.json 9.0.1` in `keep-keep-decode`.
 
 ## Original paths containing percent signs
 

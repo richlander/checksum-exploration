@@ -85,6 +85,8 @@ Checksum-style publication also requires portable names. The proposal rejects na
 
 **In-package.** For a checksum-style package, `pack` writes `dependencies.sum` first. It computes `files.sum` from the original files and adds it last at the archive root. On upload, the registry requires an exact match between the listed paths and the archive’s file entries except for `files.sum` itself. This list records what the publisher expected and the registry observed.
 
+A checksum-style archive has no ZIP archive comment. Its end-of-central-directory record occupies the final 22 bytes. A client requests the last 64 KiB with `Range: bytes=-65536`, reads the end record and central directory, then locates `files.sum` by its local header offset. If the response contains only part of the list, the client requests the missing bytes. The client needs no recorded tail length. The [repack report](repacked/REPORT.md#runs) measures how often one request suffices.
+
 **Detached.** For an embedded-signature-style package, the list records only what was observed. It includes packaging files such as `.signature.p7s`, `[Content_Types].xml`, `_rels/.rels` and `.psmdcp` files. Anyone with the complete archive can recompute the same bytes using the same rules.
 
 The registry computes the list for every package of either style and records its digests in the [log](#log-record). The registry does not serve a separate copy. The proposed `nuget-files-sum-commons` repository publishes lists for both styles. A client checks the list from that repository against the log before using it, even for a partial download.
@@ -97,7 +99,6 @@ The format uses these fields from each package version’s transparency log reco
 - Package size.
 - Package digest, as SHA2-512 and SHA3-512.
 - `files.sum` digest, as SHA2-512 and SHA3-512.
-- Length of the archive tail. This is the number of bytes from the start of the local file header for `files.sum` to the end of the archive. It covers `files.sum`, the central directory and the end-of-central-directory records, including the zip64 ones. One suffix-range request of that length returns all of it. The length is -1 for an embedded-signature-style package, which has no `files.sum` in its archive.
 
 ### Completeness on disk
 

@@ -357,6 +357,28 @@ class RepackTests(unittest.TestCase):
             with self.subTest(variant=variant):
                 self.check_variant(root / variant, report)
 
+    def test_suffix_measurements(self):
+        report = (HERE.parent / "repacked/REPORT.md").read_text()
+        variants = re.findall(r"^\| \[(.*?)\]\([^)]+/packages.sum\) \| (\d+) \| (\d+)/(\d+) \| (\d+) \|", report, re.M)
+        self.assertEqual(len(variants), 8)
+        all_tails = []
+        for name, pairs, hits, total, largest in variants:
+            section = report.split("## " + name + "\n", 1)[1].split("\n## ", 1)[0]
+            tails = [(int(columns[6]), columns[1].strip(), name)
+                     for line in section.splitlines() if line.startswith("| ")
+                     for columns in [line.split("|")] if columns[6].strip().isdigit()]
+            self.assertEqual(len(tails), 98)
+            self.assertEqual(int(pairs), int(total))
+            self.assertEqual(int(total), len(tails))
+            self.assertEqual(int(hits), sum(tail <= 65536 for tail, _, _ in tails))
+            self.assertEqual(int(largest), max(tail for tail, _, _ in tails))
+            all_tails.extend(tails)
+        largest = max(tail for tail, _, _ in all_tails)
+        hits = 98 - len({package for tail, package, _ in all_tails if tail > 65536})
+        self.assertIn(f"**{hits} of 98 packages**", report)
+        self.assertTrue(any(f"**{largest} bytes** for `{package}` in `{name}`" in report
+                            for tail, package, name in all_tails if tail == largest))
+
     def check_packing_order(self, report, project, lists):
         def targets(data):
             return {line.rsplit(" ", 1)[0] for line in data.decode().splitlines() if " size:" in line}

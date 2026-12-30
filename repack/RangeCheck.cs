@@ -10,9 +10,11 @@ using Microsoft.Extensions.Logging;
 using static ZipFormat;
 
 record Slice(string Path, int Start, int Bytes);
+record RangeResult(int Tail, bool Fits, Slice? Library);
 
 sealed class RangeCheck : IAsyncDisposable
 {
+    public const int SuffixBytes = 64 * 1024;
     readonly WebApplication app;
     readonly HttpClient client = new(new HttpClientHandler { UseProxy = false, AllowAutoRedirect = false });
     byte[] archive = [];
@@ -39,10 +41,10 @@ sealed class RangeCheck : IAsyncDisposable
         await app.DisposeAsync();
     }
 
-    async Task<byte[]> Fetch(int start, int count, bool suffix)
+    async Task<byte[]> Fetch(int start, int count, bool suffix = false)
     {
         using var request = new HttpRequestMessage(HttpMethod.Get, "/test.nupkg");
-        request.Headers.Range = suffix ? new RangeHeaderValue(null, count) : new(start, start + count - 1);
+        request.Headers.Range = suffix ? new RangeHeaderValue(null, SuffixBytes) : new(start, start + count - 1);
         using var response = await client.SendAsync(request);
         var range = response.Content.Headers.ContentRange;
         byte[] bytes = await response.Content.ReadAsByteArrayAsync();
@@ -54,9 +56,7 @@ sealed class RangeCheck : IAsyncDisposable
 
     static string Name(byte[] tail, int pos) => Encoding.UTF8.GetString(tail, pos + 46, U16(tail, pos + 28));
 
-    // The response starts at the local header. Only the suffix also contains
-    // the directory, so limit the decompressor to this entry's payload.
-    static byte[] Extract(byte[] response, int end, byte[] tail, int directoryEntry)
+    static byte[] Extract(byte[] response, byte[] tail, int directoryEntry)
     {
         string name = Name(tail, directoryEntry);
         int method = U16(tail, directoryEntry + 10);
@@ -65,9 +65,9 @@ sealed class RangeCheck : IAsyncDisposable
         int header = 30 + U16(response, 26) + U16(response, 28);
         if (I32(response, 0) != 0x04034b50 || U16(response, 8) != method ||
             I32(response, 18) != compressed || I32(response, 22) != size ||
-            compressed != end - header || Encoding.UTF8.GetString(response, 30, U16(response, 26)) != name)
+            compressed != response.Length - header || Encoding.UTF8.GetString(response, 30, U16(response, 26)) != name)
             throw new InvalidDataException($"Bad local header for {name}");
-        if (method == 0 && compressed == size) return response[header..end];
+        if (method == 0 && compressed == size) return response[header..];
         if (method != 8) throw new InvalidDataException($"Invalid compression for {name}");
         using var payload = new MemoryStream(response, header, compressed, writable: false);
         using var deflate = new DeflateStream(payload, CompressionMode.Decompress);
@@ -77,30 +77,54 @@ sealed class RangeCheck : IAsyncDisposable
         return data;
     }
 
-    public async Task<Slice?> Test(string target, Packed p)
+    public async Task<RangeResult> Test(string target, Packed p)
     {
         archive = p.Archive;
-        int start = archive.Length - p.Tail;
-        byte[] tail = await Fetch(start, p.Tail, true);
-        int[] cd = CentralDirectory(tail, start).ToArray();
-        if (Name(tail, cd[^1]) != "files.sum" || I32(tail, cd[^1] + 42) != start)
-            throw new InvalidDataException($"Bad files.sum tail for {target}");
-        var files = Extract(tail, cd[0], tail, cd[^1]);
+        int size = archive.Length;
+        int firstStart = Math.Max(0, size - SuffixBytes);
+        int start = firstStart;
+        byte[] suffix = await Fetch(start, size - start, suffix: true);
+
+        // Reuse any bytes that arrived in the first response. If a range straddles
+        // its start, fetch only the missing prefix of that range.
+        async Task<byte[]> Entry(int offset, int end)
+        {
+            if (offset < 0 || end <= offset || end > size)
+                throw new InvalidDataException($"Invalid ZIP entry range for {target}");
+            if (offset >= start) return suffix[(offset - start)..(end - start)];
+            var prefix = await Fetch(offset, Math.Min(end, start) - offset);
+            if (end <= start) return prefix;
+            return [.. prefix, .. suffix.AsSpan(0, end - start)];
+        }
+
+        int directory = DirectoryOffset(suffix);
+        if (directory < start)
+        {
+            suffix = await Entry(directory, size);
+            start = directory;
+        }
+        int[] cd = CentralDirectory(suffix, start).ToArray();
+        if (cd.Length == 0 || Name(suffix, cd[^1]) != "files.sum")
+            throw new InvalidDataException($"Expected files.sum last for {target}");
+        int listStart = I32(suffix, cd[^1] + 42);
+        bool fits = listStart >= firstStart;
+        var files = Extract(await Entry(listStart, directory), suffix, cd[^1]);
         if (Checksums.Sha(files) != Checksums.Sha(p.Files) || Checksums.Sha3(files) != Checksums.Sha3(p.Files))
             throw new InvalidDataException("Wrong files.sum digest");
 
-        // Choose a library using only the central directory received over HTTP.
-        int index = Array.FindIndex(cd, pos => Name(tail, pos).StartsWith("lib/", StringComparison.Ordinal) &&
-                                               Name(tail, pos).EndsWith(".dll", StringComparison.OrdinalIgnoreCase));
-        if (index < 0) return null;
-        string name = Name(tail, cd[index]);
-        int offset = I32(tail, cd[index] + 42);
-        int length = I32(tail, cd[index + 1] + 42) - offset;
-        if (length + tail.Length >= archive.Length) throw new InvalidDataException("Expected a partial download");
-        byte[] local = await Fetch(offset, length, false);
-        var library = Extract(local, local.Length, tail, cd[index]);
-        if (!Encoding.UTF8.GetString(files).Contains(Checksums.Facts(target + "/" + name, library), StringComparison.Ordinal))
-            throw new InvalidDataException($"Library mismatch for {target}/{name}");
-        return new(name, offset, length);
+        int index = Array.FindIndex(cd, pos => Name(suffix, pos).StartsWith("lib/", StringComparison.Ordinal) &&
+                                               Name(suffix, pos).EndsWith(".dll", StringComparison.OrdinalIgnoreCase));
+        Slice? slice = null;
+        if (index >= 0)
+        {
+            string name = Name(suffix, cd[index]);
+            int offset = I32(suffix, cd[index] + 42);
+            int end = I32(suffix, cd[index + 1] + 42);
+            var library = Extract(await Entry(offset, end), suffix, cd[index]);
+            if (!Encoding.UTF8.GetString(files).Contains(Checksums.Facts(target + "/" + name, library), StringComparison.Ordinal))
+                throw new InvalidDataException($"Library mismatch for {target}/{name}");
+            slice = new(name, offset, end - offset);
+        }
+        return new(size - listStart, fits, slice);
     }
 }

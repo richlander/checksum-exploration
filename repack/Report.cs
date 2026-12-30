@@ -1,13 +1,14 @@
 using System.Text;
 
 record Row(Package Package, int Size, int Files, int Dependencies,
-           long CompressedFiles, long CompressedDependencies, int Tail, bool Updated, Slice? Slice);
+           long CompressedFiles, long CompressedDependencies, bool Updated, RangeResult Ranges);
 
 class Report
 {
     readonly StringBuilder summary = new();
     readonly StringBuilder details = new();
     readonly Graph graph;
+    readonly List<(string Variant, Row Row)> measurements = new();
 
     public Report(Graph graph)
     {
@@ -26,7 +27,7 @@ class Report
             .AppendLine()
             .AppendLine("The tool writes each archive once with `CompressionLevel.Optimal`, fixed entry order and fixed timestamps. It generates both checksum files twice and checks that their bytes agree for the same inputs. If a dependency archive changes, its size or digest can change the parent’s `dependencies.sum` and therefore its `files.sum`.")
             .AppendLine()
-            .AppendLine("All sizes are in bytes. Published and repacked sizes cover the entire archive. Each checksum column gives the uncompressed file size followed by its compressed ZIP payload size, excluding headers. The total size change also reflects signature removal, optional packaging files and recompression. The tail starts at the local header for `files.sum` and includes the central directory and end record.")
+            .AppendLine("All sizes are in bytes. Published and repacked sizes cover the entire archive. Each checksum column gives the uncompressed file size followed by its compressed ZIP payload size, excluding headers. The total size change also reflects signature removal, optional packaging files and recompression. The Tail column measures the bytes from the local header for `files.sum` through the end of the archive, including the central directory and end record. The client derives this number after the request.")
             .AppendLine()
             .Append(ArchiveComparison())
             .AppendLine("## Packing order with complete dependency lists")
@@ -49,10 +50,10 @@ class Report
             .AppendLine()
             .AppendLine("## Runs")
             .AppendLine()
-            .AppendLine("Variant names give the OPC choice, nuspec choice and percent choice in order. Each suffix request must return HTTP 206 and contain the full list and ZIP directory. Library requests fetch one entry including its local header. The client decompresses the list and the library before checking the library’s size and both hashes. Packages without a DLL under lib have no library request.")
+            .AppendLine("Variant names give the OPC choice, nuspec choice and percent choice in order. The first request always sends `Range: bytes=-65536`. A hit means the HTTP 206 response contained the entire central directory and `files.sum`, including its local header. Smaller packages arrive in full. The checker reads the final 22 bytes as the ZIP end record, rejects archive comments and verifies both file list digests. It reuses downloaded bytes when checking a library.")
             .AppendLine()
-            .AppendLine("| Variant | Matching checksum pairs | Suffixes | Libraries | Relationships changed | Checksum verifier and SDK |")
-            .AppendLine("|---|---:|---:|---:|---:|---|");
+            .AppendLine("| Variant | Matching checksum pairs | 64 KiB hits | Largest tail (bytes) | Libraries | Relationships changed | Checksum verifier and SDK |")
+            .AppendLine("|---|---:|---:|---:|---:|---:|---|");
         if (escaped.Count > 0)
         {
             details.AppendLine("## Original paths containing percent signs").AppendLine();
@@ -117,7 +118,8 @@ class Report
     public void Add(Options options, List<Row> rows, string status)
     {
         Console.WriteLine(status);
-        summary.AppendLine($"| [{options.Label}]({options.Label}/packages.sum) | {rows.Count} | {rows.Count} | {rows.Count(r => r.Slice != null)} | {rows.Count(r => r.Updated)} | {status} |");
+        measurements.AddRange(rows.Select(row => (options.Label, row)));
+        summary.AppendLine($"| [{options.Label}]({options.Label}/packages.sum) | {rows.Count} | {rows.Count(r => r.Ranges.Fits)}/{rows.Count} | {rows.Max(r => r.Ranges.Tail)} | {rows.Count(r => r.Ranges.Library != null)} | {rows.Count(r => r.Updated)} | {status} |");
         details.AppendLine($"## {options.Label}").AppendLine()
             .AppendLine("| Package | Published | Repacked | files.sum (raw / ZIP) | dependencies.sum (raw / ZIP) | Tail | Library range (inclusive) |")
             .AppendLine("|---|---:|---:|---:|---:|---:|---|");
@@ -126,11 +128,20 @@ class Report
         {
             var p = row.Package;
             var path = $"{options.Label}/packages/{p.Target.Replace(' ', '/')}";
-            string range = row.Slice is Slice s ? $"{s.Path} ({s.Start}–{s.Start + s.Bytes - 1})" : "None";
-            details.AppendLine($"| {p.Target} | {p.Bytes.Length} | {row.Size} | [{row.Files}]({path}/files.sum) / {row.CompressedFiles} | [{row.Dependencies}]({path}/dependencies.sum) / {row.CompressedDependencies} | {row.Tail} | {range} |");
+            string range = row.Ranges.Library is Slice s ? $"{s.Path} ({s.Start}–{s.Start + s.Bytes - 1})" : "None";
+            details.AppendLine($"| {p.Target} | {p.Bytes.Length} | {row.Size} | [{row.Files}]({path}/files.sum) / {row.CompressedFiles} | [{row.Dependencies}]({path}/dependencies.sum) / {row.CompressedDependencies} | {row.Ranges.Tail} | {range} |");
         }
         details.AppendLine();
     }
 
-    public override string ToString() => (summary.ToString() + "\n" + details).ReplaceLineEndings("\n").TrimEnd() + "\n";
+    public override string ToString()
+    {
+        var groups = measurements.GroupBy(m => m.Row.Package.Target);
+        int hits = groups.Count(group => group.All(m => m.Row.Ranges.Fits));
+        var largest = measurements.MaxBy(m => m.Row.Ranges.Tail);
+        string result = $"The first 64 KiB request covered both items for **{hits} of {graph.Order.Count} packages** " +
+            $"in every tested variant. The largest tail was **{largest.Row.Ranges.Tail} bytes** " +
+            $"for `{largest.Row.Package.Target}` in `{largest.Variant}`.";
+        return (summary.ToString() + "\n" + result + "\n\n" + details).ReplaceLineEndings("\n").TrimEnd() + "\n";
+    }
 }

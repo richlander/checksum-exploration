@@ -64,7 +64,7 @@ try
         foreach (var p in graph.Order)
         {
             var packed = ZipFormat.Pack(p, options, observations);
-            var slice = await server.Test(p.Target, packed);
+            var ranges = await server.Test(p.Target, packed);
             observations.Add(p.Target, Checksums.PackageFacts(p.Target, packed.Archive, packed.Files, true));
             if (roots.ContainsKey(p.Target))
                 project.Add(p.Target, Checksums.PackageFacts(p.Target, packed.Archive, packed.Files, false));
@@ -73,8 +73,8 @@ try
             File.WriteAllBytes(Path.Combine(path, "dependencies.sum"), packed.Dependencies);
             File.WriteAllBytes(Path.Combine(feed, Package.FileName(p.Target)), packed.Archive);
             rows.Add(new(p, packed.Archive.Length, packed.Files.Length, packed.Dependencies.Length,
-                         packed.CompressedFiles, packed.CompressedDependencies, packed.Tail,
-                         packed.RelUpdated, slice));
+                         packed.CompressedFiles, packed.CompressedDependencies,
+                         packed.RelUpdated, ranges));
         }
         File.WriteAllBytes(Path.Combine(sums, "packages.sum"), Checksums.List(graph.Roots.Select(t => project[t])));
         string status = example ? await Client.Check(temp, feed, sums, graph.Roots) : "Not requested";

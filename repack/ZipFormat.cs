@@ -9,7 +9,7 @@ record Options(bool Opc, bool Rename, bool Decode)
     public string Label => $"{(Opc ? "keep" : "drop")}-{(Rename ? "rename" : "keep")}-{(Decode ? "decode" : "keep")}";
 }
 
-record Packed(byte[] Archive, byte[] Files, byte[] Dependencies, int Tail, bool RelUpdated,
+record Packed(byte[] Archive, byte[] Files, byte[] Dependencies, bool RelUpdated,
               long CompressedFiles, long CompressedDependencies);
 
 static class ZipFormat
@@ -92,7 +92,6 @@ static class ZipFormat
         output.Add("dependencies.sum", dependencies);
         var files = Files(p.Target, output);
         using var buffer = new MemoryStream();
-        int start;
         using (var zip = new ZipArchive(buffer, ZipArchiveMode.Create, true, Encoding.UTF8))
         {
             void Add(string name, byte[] data)
@@ -103,10 +102,10 @@ static class ZipFormat
                 writer.Write(data);
             }
             foreach (var name in output.Keys.Order(Checksums.ByBytes)) Add(name, output[name]);
-            start = checked((int)buffer.Position);
             Add("files.sum", files);
         }
         var bytes = buffer.ToArray();
+        DirectoryOffset(bytes); // Check the comment rule on every checksum-style output.
         // Use the same dependency observations for both passes. Rebuild the file
         // list from the finished archive so the second pass sees the extracted bytes.
         using var packed = new ZipArchive(new MemoryStream(bytes));
@@ -117,7 +116,7 @@ static class ZipFormat
         if (!files.AsSpan().SequenceEqual(Files(p.Target, entries)) ||
             !files.AsSpan().SequenceEqual(entries["files.sum"]))
             throw new InvalidDataException($"files.sum differs for {p.Target}");
-        return new(bytes, files, dependencies, bytes.Length - start, updated,
+        return new(bytes, files, dependencies, updated,
                    packed.GetEntry("files.sum")!.CompressedLength,
                    packed.GetEntry("dependencies.sum")!.CompressedLength);
     }
@@ -125,13 +124,21 @@ static class ZipFormat
     public static int U16(byte[] bytes, int pos) => BinaryPrimitives.ReadUInt16LittleEndian(bytes.AsSpan(pos));
     public static int I32(byte[] bytes, int pos) => BinaryPrimitives.ReadInt32LittleEndian(bytes.AsSpan(pos));
 
-    // Generated archives use classic ZIP, no comments or data descriptors.
+    // The end record of a comment-free classic ZIP occupies the final 22 bytes.
+    public static int DirectoryOffset(byte[] bytes)
+    {
+        int end = bytes.Length - 22;
+        if (end < 0 || I32(bytes, end) != 0x06054b50 || U16(bytes, end + 20) != 0)
+            throw new InvalidDataException("Expected a ZIP end record with no archive comment");
+        if (U16(bytes, end + 10) == 65535 || I32(bytes, end + 16) < 0)
+            throw new InvalidDataException("Expected classic ZIP");
+        return I32(bytes, end + 16);
+    }
+
     public static IEnumerable<int> CentralDirectory(byte[] bytes, int baseOffset)
     {
         int end = bytes.Length - 22;
-        if (I32(bytes, end) != 0x06054b50 || U16(bytes, end + 8) == 65535)
-            throw new InvalidDataException("Expected classic ZIP without a comment");
-        int pos = I32(bytes, end + 16) - baseOffset;
+        int pos = DirectoryOffset(bytes) - baseOffset;
         if (pos < 0 || pos + I32(bytes, end + 12) != end) throw new InvalidDataException("Bad directory extent");
         for (int n = U16(bytes, end + 10); n > 0; n--)
         {

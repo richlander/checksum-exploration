@@ -7,6 +7,8 @@
   </PropertyGroup>
   <ItemGroup>
     <Compile Remove="measure/**/*.cs" />
+    <Compile Remove="tests/**/*.cs" />
+    <InternalsVisibleTo Include="RangeTests" />
     <EmbeddedResource Include="measure/results.tsv" LogicalName="comparison.tsv" />
     <FrameworkReference Include="Microsoft.AspNetCore.App" />
     <Reference Include="NuGet.Versioning" HintPath="$(MSBuildBinPath)/NuGet.Versioning.dll" />

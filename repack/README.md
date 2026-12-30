@@ -58,10 +58,13 @@ The [size tables](../repacked/REPORT.md#runs) show each checksum file’s raw si
 
 ## What the checks establish
 
-- Each run requests exactly the suffix starting at the local header for `files.sum`. It checks the HTTP 206 response and byte range, reads the end record and central directory, decompresses `files.sum` and checks both list digests against the values computed at pack time. No published log authenticates a test build.
-- When a package has a DLL under `lib/`, a second range request fetches the first such entry, including its local header. The checker uses only directory offsets from the suffix. It decompresses the library and verifies its size and both digests against the downloaded list.
+- The tool checks that the ZIP end record occupies the final 22 bytes and declares a zero-length archive comment. The first request always sends `Range: bytes=-65536`. The server returns the whole archive if it is smaller. The checker validates HTTP 206 and the response range, then reads the directory offset from the end record and the `files.sum` offset from the directory.
+- A hit means that the first response included the whole directory and `files.sum` with its local header. The checker fetches only the missing prefix if the list starts earlier. If the directory itself starts earlier, the checker first fetches its missing bytes to discover the list offset. It verifies both list digests against the values computed at pack time. The [Tail column](../repacked/REPORT.md#runs) is a measurement derived from the returned offsets.
+- When a package has a DLL under `lib/`, the checker validates the first such entry. It reuses bytes already in the response and requests only the remaining bytes. It decompresses the library and verifies its size and both digests against the downloaded list.
 - `--check-example` is for the example project graph. It runs [verify.sh](../csharp-example/verify.sh) in repack mode. The verifier reads both lists from the ZIP, compares them with the saved copies and independently rebuilds the checksums. Its nuspec parser covers the single-line bare versions in this graph. The catalog checks apply to the published originals only.
 - An isolated prerequisite restore obtains any missing .NET 8 targeting and host packs. The test restore has only the local feed and a fresh packages folder. The tool compares the restored graph, cached archives and root checksum files with the repack. It removes the scratch folders afterward. Successful extraction by today’s SDK says nothing about future checksum enforcement.
+
+Run `dotnet run --project repack/tests` to check the 65,536-byte boundary, missing bytes from the list or directory, and rejection of ZIP archive comments. These tests use in-memory ZIP fixtures and a loopback HTTP server.
 
 ## Measuring archive variation
 
