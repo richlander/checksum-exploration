@@ -21,10 +21,22 @@ class Report
             .AppendLine()
             .AppendLine($"This run used .NET {Environment.Version}. The input has {roots.Count} package versions. Following every nuspec group at its inclusive lower bound adds {graph.Order.Count - roots.Count} more. All {graph.Order.Count} published sizes and SHA-512 digests matched the NuGet catalog. The repacks have no catalog or transparency log records.")
             .AppendLine()
-            .AppendLine($"The {edges} distinct parent and dependency pairs took {graph.Layers.Count} rounds, starting with the leaves. The round sizes were {string.Join(", ", graph.Layers)}. No cycle or missing lower bound blocked this run. Each parent records the finished repack of each child. A different child digest changes the parent’s dependencies.sum, then files.sum, then the archive.")
-            .AppendLine()
             .AppendLine("The consumer packages.sum covers only the input versions. The package directories include all lower bounds. Every row below gives byte counts. Tail counts start at the files.sum local header and include the central directory and end record.")
             .AppendLine()
+            .AppendLine("## Packing order with complete dependency lists")
+            .AppendLine()
+            .AppendLine($"The experiment changed every archive. Recording all {edges} dependency relationships in `dependencies.sum` required {graph.Layers.Count} successive rounds. A parent needs the final bytes of each dependency before it can write its own list. That list changes the parent’s `files.sum` and archive digest in turn.")
+            .AppendLine()
+            .AppendLine("A round groups packages that could be packed in parallel. The first round contains packages with no dependencies. Each later package becomes ready one round after its last dependency. These rounds measure dependency depth. They do not measure elapsed time or repeated attempts.")
+            .AppendLine()
+            .AppendLine("The [sibling package rule](https://gist.github.com/richlander/0e3a0abdbff6d03faa5c96824a4024e4#sibling-packages) avoids imposing this order on a release. Published digests are already available. When a sibling’s digest is unavailable, `pack` leaves out that entry and warns. The file itself is still required.")
+            .AppendLine()
+            .AppendLine("Each package in the chain below depends on the one in the preceding row. The last column shows when the original input packages become ready.")
+            .AppendLine()
+            .AppendLine("| Round | Packages ready | One longest chain | Input packages ready |")
+            .AppendLine("|---:|---:|---|---|");
+        AppendPackingOrder();
+        summary.AppendLine()
             .AppendLine("## Input rules")
             .AppendLine()
             .AppendLine($"Mixed-case nuspec names occur in {roots.Count(p => p.Nuspec != p.Nuspec.ToLowerInvariant())} input packages and {mixed} in the complete graph. Percent signs occur in {roots.Count(p => p.Escapes.Length != 0)} input packages and {escaped.Count} in the complete graph, across {escaped.Sum(p => p.Escapes.Length)} paths. Keeping either violation is an intentional negative test. An explicit rename updates the manifest target when relationships are retained. Dropping OPC removes the relationship itself.")
@@ -42,6 +54,26 @@ class Report
                 foreach (string path in p.Escapes)
                     details.AppendLine($"- `{p.Target}/{path}`");
             details.AppendLine();
+        }
+    }
+
+    void AppendPackingOrder()
+    {
+        var rounds = new Dictionary<string, int>();
+        foreach (var package in graph.Order)
+            rounds[package.Target] = 1 + package.Dependencies.Select(t => rounds[t]).DefaultIfEmpty().Max();
+
+        // Follow a deepest dependency backwards. Pick the first target in byte order on ties.
+        var packages = graph.Order.ToDictionary(p => p.Target);
+        var chain = new string[graph.Layers.Count];
+        chain[^1] = graph.Order.First(p => rounds[p.Target] == chain.Length).Target;
+        for (int i = chain.Length - 1; i > 0; i--)
+            chain[i - 1] = packages[chain[i]].Dependencies.First(t => rounds[t] == i);
+
+        for (int i = 0; i < chain.Length; i++)
+        {
+            var inputs = graph.Roots.Where(t => rounds[t] == i + 1);
+            summary.AppendLine($"| {i + 1} | {graph.Layers[i]} | {chain[i]} | {string.Join(", ", inputs)} |");
         }
     }
 

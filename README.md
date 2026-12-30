@@ -58,15 +58,16 @@ The fixed lowercase names are `packages.sum`, `dependencies.sum` and `files.sum`
 
 For a full download, restore hashes the embedded `files.sum` or computes the list from the published archive. For a partial download it can take the digest from the log. On a logged feed, restore checks new entries against the log record and then uses the recorded values on subsequent restores. Extra entries may stay in the file.
 
-**Package dependencies.** At the root of a checksum-style package, `dependencies.sum` has one entry for each dependency across all nuspec dependency groups, at the lower bound of its version range. For each dependency, include `size`, `sha512` and `sha3-512` for the package and both digests for its `files.sum`. Deduplicate by ID and version. Omit target frameworks.
+**Package dependencies.** Every checksum-style package must contain `dependencies.sum` at its root. The file records the dependencies whose digests were available at pack time. A missing dependency entry is allowed. Each entry that appears must be complete.
 
-- Every dependency in a checksum-style package needs an inclusive lower bound. A dependency without one cannot have an entry.
-- The file has entries for nuspec dependencies and no others.
-- `pack` looks for digests in `packages.sum` or the log. When a digest is unavailable, `pack` omits that dependency and warns. The package remains valid. This can happen when a sibling is being built in the same release. See [Sibling packages](https://gist.github.com/richlander/0e3a0abdbff6d03faa5c96824a4024e4#sibling-packages).
-- If no entries remain, the file contains only the header.
+- Consider only direct dependencies from the union of all nuspec groups. Every dependency needs an inclusive lower bound. Use that version, deduplicate by ID and version, and omit target frameworks.
+- `pack` looks for the digests in `packages.sum` or the log. If it cannot find them, it omits the whole entry and warns. The package remains valid. If no entries remain, write only the header.
+- For each recorded dependency, write `size`, `sha512` and `sha3-512` for the package and both digests for its `files.sum`.
 - Restore checks each restored package against the entries for that version in its dependents’ `dependencies.sum` files. A mismatch is an error. If two dependents disagree about the same package version, restore fails even when it selected another version. Where no observation exists, `packages.sum` and the log cover the version.
 
-The [published examples](csharp-example/checksum-examples.md#3-direct-references) use every lower bound available today. A shared source commit cannot establish what was available at pack time. The [local repacks](repacked/REPORT.md) build those versions first and record the resulting bytes.
+A sibling built in the same release may have no published digest yet. Requiring that digest would force the sibling to finish packing first. The [repacking experiment](repacked/REPORT.md#packing-order-with-complete-dependency-lists) illustrates the cost. Replacing all 98 archives and recording all 569 dependency relationships produced a chain of **17 packing rounds**. Published dependencies with known digests add no such wait. The proposal allows [sibling omissions](https://gist.github.com/richlander/0e3a0abdbff6d03faa5c96824a4024e4#sibling-packages) and describes how [staging](https://gist.github.com/richlander/0e3a0abdbff6d03faa5c96824a4024e4#releases) can cover a release after the build.
+
+The [published examples](csharp-example/checksum-examples.md#3-direct-references) use the lower bounds available today. A shared source commit cannot establish which digests were available at pack time.
 
 **Package contents.** In `files.sum`, write `size`, `sha512` and `sha3-512` for every file except the root `files.sum` itself. That includes `dependencies.sum`. Omit directory entries.
 

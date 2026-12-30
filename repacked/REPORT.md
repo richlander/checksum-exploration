@@ -4,9 +4,37 @@ These are private test builds. The IDs and versions belong to published packages
 
 This run used .NET 11.0.1. The input has 4 package versions. Following every nuspec group at its inclusive lower bound adds 94 more. All 98 published sizes and SHA-512 digests matched the NuGet catalog. The repacks have no catalog or transparency log records.
 
-The 569 distinct parent and dependency pairs took 17 rounds, starting with the leaves. The round sizes were 14, 6, 16, 7, 5, 5, 16, 7, 6, 4, 2, 1, 1, 4, 1, 2, 1. No cycle or missing lower bound blocked this run. Each parent records the finished repack of each child. A different child digest changes the parent’s dependencies.sum, then files.sum, then the archive.
-
 The consumer packages.sum covers only the input versions. The package directories include all lower bounds. Every row below gives byte counts. Tail counts start at the files.sum local header and include the central directory and end record.
+
+## Packing order with complete dependency lists
+
+The experiment changed every archive. Recording all 569 dependency relationships in `dependencies.sum` required 17 successive rounds. A parent needs the final bytes of each dependency before it can write its own list. That list changes the parent’s `files.sum` and archive digest in turn.
+
+A round groups packages that could be packed in parallel. The first round contains packages with no dependencies. Each later package becomes ready one round after its last dependency. These rounds measure dependency depth. They do not measure elapsed time or repeated attempts.
+
+The [sibling package rule](https://gist.github.com/richlander/0e3a0abdbff6d03faa5c96824a4024e4#sibling-packages) avoids imposing this order on a release. Published digests are already available. When a sibling’s digest is unavailable, `pack` leaves out that entry and warns. The file itself is still required.
+
+Each package in the chain below depends on the one in the preceding row. The last column shows when the original input packages become ready.
+
+| Round | Packages ready | One longest chain | Input packages ready |
+|---:|---:|---|---|
+| 1 | 14 | microsoft.netcore.platforms 1.1.0 |  |
+| 2 | 6 | system.runtime 4.3.0 |  |
+| 3 | 16 | system.text.encoding 4.3.0 |  |
+| 4 | 7 | system.io 4.3.0 |  |
+| 5 | 5 | system.reflection 4.3.0 |  |
+| 6 | 5 | system.resources.resourcemanager 4.3.0 |  |
+| 7 | 16 | system.collections.concurrent 4.3.0 |  |
+| 8 | 7 | system.security.cryptography.encoding 4.3.0 |  |
+| 9 | 6 | system.security.cryptography.algorithms 4.3.0 |  |
+| 10 | 4 | system.security.cryptography.cng 4.3.0 |  |
+| 11 | 2 | system.security.cryptography.x509certificates 4.3.0 |  |
+| 12 | 1 | system.net.http 4.3.0 |  |
+| 13 | 1 | netstandard.library 1.6.1 |  |
+| 14 | 4 | system.numerics.vectors 4.4.0 | newtonsoft.json 13.0.3 |
+| 15 | 1 | system.memory 4.5.5 |  |
+| 16 | 2 | system.io.pipelines 9.0.1 | system.io.pipelines 9.0.1, system.text.encodings.web 9.0.1 |
+| 17 | 1 | system.text.json 9.0.1 | system.text.json 9.0.1 |
 
 ## Input rules
 

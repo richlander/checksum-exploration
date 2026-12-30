@@ -1,4 +1,5 @@
 """Offline tests for the proposed checksum format."""
+from graphlib import TopologicalSorter
 import hashlib
 from io import BytesIO
 from pathlib import Path
@@ -102,6 +103,19 @@ class ChecksumOrderTests(unittest.TestCase):
                     read(self.body(partial, second), filename=filename)
         with self.assertRaisesRegex(ValueError, "unexpected facts"):
             read(self.body(self.complete(DEPENDENCIES, "x")), filename=PROJECT)
+
+    def test_unavailable_dependency_can_be_omitted_as_a_unit(self):
+        # Remove one sibling's entire entry from the complete example, then
+        # put just one of its facts back. Only the first form is valid.
+        path = HERE / "packages/system.text.json/9.0.1" / DEPENDENCIES
+        lines = path.read_bytes().splitlines(keepends=True)
+        sibling = b"system.io.pipelines 9.0.1"
+        omitted = [line for line in lines if line.startswith(sibling)]
+        self.assertEqual(len(omitted), 5)
+        subset = b"".join(line for line in lines if line not in omitted)
+        self.assertEqual(read(subset, filename=DEPENDENCIES), subset)
+        with self.assertRaisesRegex(ValueError, "Incomplete entry"):
+            read(b"".join(line for line in lines if line not in omitted[1:]), filename=DEPENDENCIES)
 
     def test_readme_scrambled_file_paths(self):
         raw = (HERE.parent / "README.md").read_bytes()
@@ -307,6 +321,35 @@ class RepackTests(unittest.TestCase):
             with self.subTest(variant=variant):
                 self.check_variant(root / variant, report)
 
+    def check_packing_order(self, report, project, lists):
+        def targets(data):
+            return {line.rsplit(" ", 1)[0] for line in data.decode().splitlines() if " size:" in line}
+
+        # Derive the graph independently from the archived observations.
+        deps = {" ".join(Path(path).parts[-3:-1]): targets(raw)
+                for path, raw in lists.items() if path != PROJECT}
+        graph = TopologicalSorter(deps)
+        graph.prepare()
+        inputs = targets(project)
+        # With the other 94 digests already known, only two edges impose an order.
+        self.assertEqual({(p, d) for p in inputs for d in deps[p] & inputs}, {
+            ("system.text.json 9.0.1", "system.io.pipelines 9.0.1"),
+            ("system.text.json 9.0.1", "system.text.encodings.web 9.0.1"),
+        })
+        rows = re.findall(r"^\| (\d+) \| (\d+) \| ([^|]+) \| ([^|]*) \|$", report, re.M)
+        self.assertEqual(len(rows), 17)
+        previous = None
+        for index, (number, width, package, roots) in enumerate(rows, 1):
+            ready = graph.get_ready()
+            self.assertEqual((int(number), int(width)), (index, len(ready)))
+            self.assertEqual(roots, ", ".join(sorted(inputs.intersection(ready))))
+            self.assertIn(package, ready)
+            if previous:
+                self.assertIn(previous, deps[package])
+            previous = package
+            graph.done(*ready)
+        self.assertFalse(graph.is_active())
+
     def check_variant(self, folder, report):
         opc, spec, percent = folder.name.split("-")
         project = (folder / PROJECT).read_bytes()
@@ -339,6 +382,7 @@ class RepackTests(unittest.TestCase):
             sizes[target] = len(data), len(raw)
         self.assertEqual(len(sizes), 98)
         self.assertEqual(counts, [43, 87, 569] if percent == "keep" else [0, 0, 569])
+        self.check_packing_order(report, project, lists)
         shared_facts(lists)
         observed = set()
         for data in lists.values():
