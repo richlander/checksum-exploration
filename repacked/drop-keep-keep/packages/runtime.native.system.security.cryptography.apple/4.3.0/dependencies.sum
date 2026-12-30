@@ -1,0 +1,6 @@
+# nuget-checksum/v1
+runtime.osx.10.10-x64.runtime.native.system.security.cryptography.apple 4.3.0 size:30549
+runtime.osx.10.10-x64.runtime.native.system.security.cryptography.apple 4.3.0 sha3-512:1a4980757df58a8bc7083e0c12177049363de8b4258686cc2f24e24eb3cb3e43246b107bc9d23d3659f8c5f46760971b6333f65c1a5be4951b9a2eed2ced55be
+runtime.osx.10.10-x64.runtime.native.system.security.cryptography.apple 4.3.0 sha512:8ae7fea46cde470a97a0281881ed3b9524c2af1f05b3c332030bcb4085d4fc740b83830e5862efe2898fca14c815a33b2abb7a61e51220a368d725ff395b5a92
+runtime.osx.10.10-x64.runtime.native.system.security.cryptography.apple 4.3.0/files.sum sha3-512:52a6b3793a2597eb48a8ee7d997c13b9329c5fb7f148f27a0d586dd265018070e8405c39a69044ace0098182178fdb05ff8c97bf7b3983d0a98d895162c3de60
+runtime.osx.10.10-x64.runtime.native.system.security.cryptography.apple 4.3.0/files.sum sha512:f3831d3d76a39a6e342d19ed6f9b001abbeab9e02775f389916ea7d3e935c3fe17089463daefd5382aa8f125a2b302d15f0964c6423a62f2e626944667d875c3

@@ -1,14 +1,28 @@
 # Dependency checksum examples
 
+The [NuGet Package Integrity Proposal](https://gist.github.com/richlander/0e3a0abdbff6d03faa5c96824a4024e4) explains the design. This repository defines the byte format and gives complete examples. The [C# repacker](repack/README.md) builds local test packages. Its [report](repacked/REPORT.md) compares eight sets of choices for the same inputs.
+
 | Project | Manifest | Checksums |
 |---|---|---|
 | Go | [go.mod](go-example/go.mod) | [go.sum](go-example/go.sum) |
 | Rust | [Cargo.toml](rust-example/Cargo.toml) | [Cargo.lock](rust-example/Cargo.lock) |
+| Python | [six 1.17.0 wheel](https://pypi.org/project/six/1.17.0/) | [RECORD](python-example/six-1.17.0.dist-info/RECORD) |
 | C# | [Example.csproj](csharp-example/Example.csproj) | [Complete NuGet examples and verification](csharp-example/checksum-examples.md) |
 
 ## NuGet checksum format
 
-This proposal follows [Go’s `go.sum`](https://go.dev/ref/mod#go-sum-files) by putting the target first so readers can scan package names and versions. Go hashes the names and contents of the files in a module. Here, the package digest covers the published `.nupkg` archive byte for byte. A stored `files.sum` records individual file digests in place of a tree hash.
+This format follows [Go’s `go.sum`](https://go.dev/ref/mod#go-sum-files) by putting the target first so readers can scan package names and versions.
+
+`files.sum` is the primary integrity system, matching Go. It lists every file in a package with its size and digests, and the digest of that list identifies the content of the package. Go’s `h1` hash is also a digest of a list of per-file digests. `files.sum` works with and without the package archive. A client can check a complete archive, part of an archive, an extracted package or a single deployed file against it.
+
+The package size and digest are an envelope check for the archive, in transit and at rest. They cover the published `.nupkg` byte for byte, so a client can reject a bad download with one hash before it opens the archive. They only apply to that exact archive. Go records no digest of its module zip.
+
+A [Python wheel](https://packaging.python.org/en/latest/specifications/binary-distribution-format/) has a similar file list called `RECORD`. It records paths, hashes and sizes, leaving its own hash and size empty. The wheel format provides no external digest of the list itself. The [six example](#python-wheel-record) shows the distinction between checking the archive and checking that list.
+
+Two terms from the proposal describe packages.
+
+- An **embedded-signature-style** package uses the NuGet package format as of 2026. Its signatures are written into the archive, and it contains no checksum files.
+- A **checksum-style** package carries `dependencies.sum` and `files.sum` and has no embedded signature. The registry never modifies the archive.
 
 ### Header and text
 
@@ -16,7 +30,7 @@ Line 1 is exactly `# nuget-checksum/v1`. The leading `#` sorts before every pack
 
 The version suffix `/v1` replaces `-v1`. It follows the convention used by [age](https://age-encryption.org/v1), [in-toto](https://github.com/in-toto/attestation/blob/main/spec/v1/statement.md), [SLSA](https://slsa.dev/spec/v1.1/provenance) and [Sigsum](https://git.glasklar.is/sigsum/project/documentation/-/blob/log.md-release-v1.0.0/log.md). The slash separates the version cleanly from a hyphenated name. Both `:` and `@` already have other meanings in these formats.
 
-`packages.sum` and `files.sum` use a constant header so independent changes are easy to merge. Package and file targets can have different numbers of space-separated fields, and paths can contain spaces. A single field count cannot describe every line. The header carries no counts, dates or other data. Writers can merge or concatenate records, keep one unchanged header and apply the [line order and duplicate rules](#line-order).
+`packages.sum`, `dependencies.sum` and `files.sum` use a constant header so independent changes are easy to merge. Package and file targets can have different numbers of space-separated fields, and paths can contain spaces. A single field count cannot describe every line. The header carries no counts, dates or other data. Writers can merge or concatenate records, keep one unchanged header and apply the [line order](#line-order) and the [reader and writer rules](#readers-and-writers).
 
 Write UTF-8 without a byte order mark. End every line with LF, including the last. Write no blank lines or comments after the header.
 
@@ -36,15 +50,25 @@ The two digest keys below use 128 lowercase hexadecimal characters each. For a f
 
 ### File names and required facts
 
-The fixed lowercase names are `packages.sum` and `files.sum`. The following facts are required. File targets in `packages.sum` carry only digests.
+The fixed lowercase names are `packages.sum`, `dependencies.sum` and `files.sum`. A consumer keeps `packages.sum`. A checksum-style package carries `dependencies.sum` and `files.sum` at its root. The two package lists have different names because they have different [reader and writer rules](#readers-and-writers). The following facts are required. File targets in `packages.sum` and `dependencies.sum` carry only digests.
 
-**Project or repository.** The consumer’s `packages.sum` lists the resolved packages. For each package, write its `size` and `sha512`. When the client holds either form of `files.sum`, also write a `sha512` line for `<id> <version>/files.sum`. Otherwise write only the two package lines.
+**Consumer packages.** Restore writes each version it used, including transitive dependencies, to `packages.sum`. Every entry requires three lines. They give the package `size`, the package `sha512` and the `sha512` of `<id> <version>/files.sum`. An archive digest alone cannot verify extracted files.
 
-A client that downloads a complete archive can compute `files.sum` locally and record its digest. This lets the client check stored files from older packages without relying on anyone else’s evidence.
+**Placement.** The checksum file sits beside the file that specifies the version. That is the project file by default. Central package management places it beside `Directory.Packages.props`. A `VersionOverride` puts that version back beside the project. Restore records the version it actually saw where that version was specified. A central version that is always overridden gets no entry. The SDK supplies checksums for versions it specifies implicitly.
 
-**Package dependencies.** At the root of a package, `packages.sum` lists its dependencies. For each dependency, include `size`, `sha512` and `sha3-512` for the package and both digests for its `files.sum`. Take the union of all nuspec dependency groups, using the lower bound of each version range. Deduplicate by ID and version. Omit target frameworks. A package without dependencies has only the header in this file.
+For a full download, restore hashes the embedded `files.sum` or computes the list from the published archive. For a partial download it can take the digest from the log. On a logged feed, restore checks new entries against the log record and then uses the recorded values on subsequent restores. Extra entries may stay in the file.
 
-**Package contents.** Write `size`, `sha512` and `sha3-512` for every file except the root `files.sum` itself. Omit directory entries.
+**Package dependencies.** At the root of a checksum-style package, `dependencies.sum` has one entry for each dependency across all nuspec dependency groups, at the lower bound of its version range. For each dependency, include `size`, `sha512` and `sha3-512` for the package and both digests for its `files.sum`. Deduplicate by ID and version. Omit target frameworks.
+
+- Every dependency in a checksum-style package needs an inclusive lower bound. A dependency without one cannot have an entry.
+- The file has entries for nuspec dependencies and no others.
+- `pack` looks for digests in `packages.sum` or the log. When a digest is unavailable, `pack` omits that dependency and warns. The package remains valid. This can happen when a sibling is being built in the same release. See [Sibling packages](https://gist.github.com/richlander/0e3a0abdbff6d03faa5c96824a4024e4#sibling-packages).
+- If no entries remain, the file contains only the header.
+- Restore checks each restored package against the entries for that version in its dependents’ `dependencies.sum` files. A mismatch is an error. If two dependents disagree about the same package version, restore fails even when it selected another version. Where no observation exists, `packages.sum` and the log cover the version.
+
+The [published examples](csharp-example/checksum-examples.md#3-direct-references) use every lower bound available today. A shared source commit cannot establish what was available at pack time. The [local repacks](repacked/REPORT.md) build those versions first and record the resulting bytes.
+
+**Package contents.** In `files.sum`, write `size`, `sha512` and `sha3-512` for every file except the root `files.sum` itself. That includes `dependencies.sum`. Omit directory entries.
 
 ### Paths and lookup
 
@@ -52,25 +76,39 @@ Copy each archive entry name exactly into `files.sum`. Preserve case and separat
 
 For comparison during lookup, treat ASCII `A` through `Z` as equal to `a` through `z`. Leave all other characters unchanged. Two distinct paths that compare equal under this rule make the entire `files.sum` invalid. A package that depends on case alone to distinguish files is suspect because some operating systems treat those files as one.
 
-Readers use this same comparison when looking up a stored path. A valid list gives at most one match. A client can therefore find a nuspec saved under a lowercase name without a special rule for nuspecs. Use the original spelling for serialization and ordering.
+Readers use this same comparison for stored paths. It gives at most one match and finds a nuspec that today’s client saved in lowercase. Lookup therefore needs no nuspec exception. Use the original spelling for serialization and ordering. The [lowercase requirement for publication](#open-questions) remains unresolved.
+
+Checksum-style publication also requires portable names. The proposal rejects names containing `%` because current clients decode percent escapes on extraction. That restriction does not change how a detached list records an existing archive.
 
 ### Two forms of files.sum
 
-**In-package.** When packing a new-style package, the pack tool writes `files.sum` from the original files and places it last in the archive, at the root. The list includes the package’s own `packages.sum`. The package has no embedded signature. The log record contains the digest of `files.sum`.
+**In-package.** For a checksum-style package, `pack` writes `dependencies.sum` first. It computes `files.sum` from the original files and adds it last at the archive root. On upload, the registry requires an exact match between the listed paths and the archive’s file entries except for `files.sum` itself. This list records what the publisher expected and the registry observed.
 
-At publication, the registry checks that the archive’s file entry names exactly match the listed paths, with `files.sum` itself the only unlisted file. This is the only point where an exact match is required. The in-package form records both what the publisher expected and what the registry observed.
+**Detached.** For an embedded-signature-style package, the list records only what was observed. It includes packaging files such as `.signature.p7s`, `[Content_Types].xml`, `_rels/.rels` and `.psmdcp` files. Anyone with the complete archive can recompute the same bytes using the same rules.
 
-**Detached.** Packages published before this format have no embedded `files.sum`. The registry or anyone else with the published archive can compute one, sign it and tie it to the package’s log entry as detached evidence. It records only what that party observed.
+The registry computes the list for every package of either style and records its digests in the [log](#log-record). The registry does not serve a separate copy. The proposed `nuget-files-sum-commons` repository publishes lists for both styles. A client checks the list from that repository against the log before using it, even for a partial download.
 
-Both forms follow the same rules. The detached list includes the packaging files as seen, including `.signature.p7s`, `[Content_Types].xml`, `_rels/.rels` and `.psmdcp` files. The archive determines the bytes of the list, so independent parties get identical results. Anyone with the complete `.nupkg` can recompute the list and check it without trusting the signer. A client with only part of the archive must trust the signer of the detached evidence.
+### Log record
+
+The format uses these fields from each package version’s transparency log record.
+
+- Package ID and version.
+- Package size.
+- Package digest, as SHA2-512 and SHA3-512.
+- `files.sum` digest, as SHA2-512 and SHA3-512.
+- Length of the archive tail. This is the number of bytes from the start of the local file header for `files.sum` to the end of the archive. It covers `files.sum`, the central directory and the end-of-central-directory records, including the zip64 ones. One suffix-range request of that length returns all of it. The length is -1 for an embedded-signature-style package, which has no `files.sum` in its archive.
 
 ### Completeness on disk
 
-A listed file may be absent on disk. Partial downloads deliberately leave files out. For each file a client wants to use as package content, the client must find its path in `files.sum` and verify its size and all its digests. A mismatch disqualifies that file.
+A listed file may be absent on disk. Partial downloads deliberately leave files out. A client uses a file as package content only if its path is listed and the size and required digests match. An unlisted file cannot supply package content. The client checks the list itself against its recorded digest.
 
-Never use an unlisted file as package content. This rule also handles files a client writes into the package folder. They need no exception list.
+`pack` and upload check both algorithms. The proposal allows a consumer to check SHA2-512 alone. The [worked example](#global-packages-folder) checks both and distinguishes absent paths from case differences and mismatched bytes.
 
-See the [worked example from the global packages folder](#global-packages-folder) to see how to distinguish missing files from case differences and content mismatches.
+### Cache layout
+
+In the proposed cache, `newtonsoft.json/13.0.3` holds only content from the package. For a checksum-style package that includes both checksum files. Registry metadata goes in `newtonsoft.json/metadata/13.0.3`. It includes the log record and proof, and the generated `files.sum` for an embedded-signature-style package. The client validates cached log records before using them.
+
+The cache retains the published archive for use as a mirror. Today’s client puts the archive, `.nupkg.metadata` and `.nupkg.sha512` in the package directory and lowercases the nuspec name. The [global packages folder](#global-packages-folder) shows that existing behavior.
 
 ### Line order
 
@@ -82,9 +120,15 @@ Keep all lines for each package version together. Byte order compares UTF-8 byte
 4. Compare paths in byte order.
 5. Group each target’s lines together. Put `size` first wherever it occurs, then order all other keys by their bytes. This places `sha3-512` before `sha512`.
 
-Keep at most one line per target and key. Remove identical duplicates. Different values for the same target and key make the file invalid.
-
 Machines are the main readers. Comparing bytes keeps the rule simple enough to implement in any language without a reference implementation. For people scanning the file, a short `size` line among long digests marks the start of each item.
+
+### Readers and writers
+
+A writer of any of the three files writes the lines in the order above, with one line per target and key.
+
+A reader of the consumer’s `packages.sum` accepts the lines in any order and accepts identical duplicate lines. This is what makes “take both” merges work. When two branches add lines to the file, keeping both sides of the conflict gives a file that restore can read, and the next write sorts it and drops the repeats. Two different values for the same target and key make the file invalid.
+
+A reader checks the [required facts](#file-names-and-required-facts) for each entry. A reader of `dependencies.sum` or `files.sum` requires sorted lines with no duplicates. The bytes are hashed, so there must be one canonical form. The [ordering test case](#ordering-test-case) shows the difference.
 
 ## Checksum commons
 
@@ -101,32 +145,39 @@ Both identifiers are SHA-512 digests of UTF-8 text without a trailing newline. T
 ## Open questions
 
 - How should a reader interpret an archive entry name that lacks the UTF-8 flag?
-- Once a package ID has a new-style version, must every later version use the new style?
-- What name and structure should the evidence entry carrying a detached `files.sum` have?
-- Should consumers maintain one `packages.sum` per project or per repository?
-- Does any published package already contain `packages.sum` or `files.sum` at its root?
+- Once a package ID has a checksum-style version, must every later version be checksum-style?
+- Does any published package already contain `packages.sum`, `dependencies.sum` or `files.sum` at its root?
+- Should checksum-style publication require a lowercase nuspec name as the proposal says, or should ASCII case-insensitive lookup suffice without a nuspec rule?
+- Should checksum-style packages keep the Open Packaging Conventions files? If a nuspec is renamed, how should the manifest relationship change?
+- Should repacking reject percent escapes or translate them before writing a portable archive? The proposal rules out keeping them in a checksum-style package.
+- How can older clients share the proposed cache while relying on the three files they store in the package directory today?
+- How should `pack` obtain SHA3-512 if it finds only SHA2-512 in `packages.sum` and has neither the full dependency nor a log record?
 
 ## Regeneration and checks
 
-From the repository root, run `python3 csharp-example/generate.py` on Linux to restore the project into NuGet’s global packages folder, download fresh archives separately from nuget.org, run the [independent verifier](csharp-example/verify.sh) and refresh both Markdown files. The [verification report](csharp-example/checksum-examples.md#6-verification) lists prerequisites, commands and results. Run `python3 -m unittest discover -s csharp-example` for the offline checks.
+From the repository root, run `python3 csharp-example/generate.py` on Linux to restore the project into a temporary global packages folder, download fresh archives separately from nuget.org, download one wheel from PyPI, run the [independent verifier](csharp-example/verify.sh) and refresh both Markdown files. The [verification report](csharp-example/checksum-examples.md#6-verification) lists prerequisites, commands and results. Run `python3 -m unittest discover -s csharp-example` for the offline checks.
 
 <!-- BEGIN generated examples -->
 
 ## Ordering test case
 
-These invented targets use real sizes and digests from unrelated inputs. The test exercises ordering and duplicate removal with a subset of facts. It omits some required digests to keep the example short.
+These invented targets use real sizes and digests from unrelated inputs. The scrambled input is out of order and repeats one line. A reader accepts it as the body of a consumer’s `packages.sum`, and a writer produces the expected result from it. The same lines are invalid in `dependencies.sum` or `files.sum`, where a reader accepts only the sorted form with no duplicates. Each package has its three required lines.
 
 ### Scrambled input
 
 ```text
 newtonsoft.json.bson 9.0.0 size:223531
-newtonsoft.json 9.0.0 sha512:30c440b34652c8af000557a50286b75579dd5311bf5b9da24e8e572f46a311a747cd46b7e0279607010f34e2c5ee8393041b536366c0770aea8a97c101e2d91a
-newtonsoft.json 9.0.0-preview.1 size:2441966
-newtonsoft.json 9.0.0/docs/B.md sha512:c10132de14eb362d99c518a9150cf5da6b833fbdb5448e05dc6a28790d84b1204ff5a1c388f5ca50ff7a3e6b13852a4ea207772dd3ea9fabb7b42f3fc723be74
+newtonsoft.json 9.0.0 sha512:99b252bc77d1c5f5f7b51fd4ea7d5653e9961d7b3061cf9207f8643a9c7cc9965eebc84d6467f2989bb4723b1a244915cc232a78f894e8b748ca882a7c89fb92
+newtonsoft.json.bson 9.0.0/files.sum sha512:dc7d5051608f13566e17426b176a8beae3749ce07dc914be6880823a5b6c7cd5fef2a8b665760d0d395cbc541197557c2daee5d2166b67125242222c4f19a4a4
 newtonsoft.json 10.0.0 size:1876612
-newtonsoft.json 9.0.0 sha3-512:8f3f2204f922b1081563df0c0204822010c7cdb3ed32587b39f3b28c09a497b984155bd68aa22cf2a5050dc5fc3b63ec90a64cf968389b4c8d41a28648826a98
-newtonsoft.json 9.0.0/docs/A file.md sha512:b25e04f59a2b01df173321ffc79f77f49b70032757d04ef84b6d85674fd5cd5dded584f8eb8d3d3a02b6838777d114ecd46d38551e44efb0e08647baea9af4a3
-newtonsoft.json 9.0.0 size:462324
+newtonsoft.json 9.0.0-preview.1 sha512:7f72944ebec565fc9e0624e610e919a2e6fd75af467cbb11fa8237aacb13f5f835cabede762823b5634f88764987c7171a193dd9113e34180d659f6aef3dcad4
+newtonsoft.json 10.0.0/files.sum sha512:ac661844c55d28a694a070b68c2dc21edf654a3327b531cd4e01d51bfb9437a77a59e4893f9e8cf2d94bb1cb08502da6043dd8857a63ecaff0a661e7cbd094ee
+newtonsoft.json 9.0.0/files.sum sha512:bccda38ffef65814191cfe3d0ab05a67b9f24a4d780cb4c0aa2330c009b41859a855efd44eff5f7037bec642a30bafb5ed7d18aaaea97c3a0aaef773480e922c
+newtonsoft.json.bson 9.0.0 sha512:59f0fcd3a5f9b80d249b07b2669ff2774bad1c34e630fcbd7723599325c73204a6e2ed449aa3cd18f015c63dc342a086c2b4970792bda9c2e4a0d202e24924fc
+newtonsoft.json 10.0.0 sha512:8c4707c5f64f3a34e14faa0f8a2ec3cb10b4d785f8fe3aefdcb3eb1d89d5cf7905f58bbd1f56a5c0fc24ffdc355d66505b2cef88c3a8b20b2ea8585f7f92d16c
+newtonsoft.json 9.0.0-preview.1/files.sum sha512:42639b7c675e6bd1e7c32c93beae2953ffd7c16d17a081b540d96b3699212497f598d93a4392b85a6b36d247ab0f1a59fee812071b376b770e1a2c642801db77
+newtonsoft.json 9.0.0 size:2441966
+newtonsoft.json 9.0.0-preview.1 size:293375
 newtonsoft.json 10.0.0 size:1876612
 ```
 
@@ -135,13 +186,43 @@ newtonsoft.json 10.0.0 size:1876612
 ```text
 # nuget-checksum/v1
 newtonsoft.json 10.0.0 size:1876612
-newtonsoft.json 9.0.0 size:462324
-newtonsoft.json 9.0.0 sha3-512:8f3f2204f922b1081563df0c0204822010c7cdb3ed32587b39f3b28c09a497b984155bd68aa22cf2a5050dc5fc3b63ec90a64cf968389b4c8d41a28648826a98
-newtonsoft.json 9.0.0 sha512:30c440b34652c8af000557a50286b75579dd5311bf5b9da24e8e572f46a311a747cd46b7e0279607010f34e2c5ee8393041b536366c0770aea8a97c101e2d91a
-newtonsoft.json 9.0.0/docs/A file.md sha512:b25e04f59a2b01df173321ffc79f77f49b70032757d04ef84b6d85674fd5cd5dded584f8eb8d3d3a02b6838777d114ecd46d38551e44efb0e08647baea9af4a3
-newtonsoft.json 9.0.0/docs/B.md sha512:c10132de14eb362d99c518a9150cf5da6b833fbdb5448e05dc6a28790d84b1204ff5a1c388f5ca50ff7a3e6b13852a4ea207772dd3ea9fabb7b42f3fc723be74
-newtonsoft.json 9.0.0-preview.1 size:2441966
+newtonsoft.json 10.0.0 sha512:8c4707c5f64f3a34e14faa0f8a2ec3cb10b4d785f8fe3aefdcb3eb1d89d5cf7905f58bbd1f56a5c0fc24ffdc355d66505b2cef88c3a8b20b2ea8585f7f92d16c
+newtonsoft.json 10.0.0/files.sum sha512:ac661844c55d28a694a070b68c2dc21edf654a3327b531cd4e01d51bfb9437a77a59e4893f9e8cf2d94bb1cb08502da6043dd8857a63ecaff0a661e7cbd094ee
+newtonsoft.json 9.0.0 size:2441966
+newtonsoft.json 9.0.0 sha512:99b252bc77d1c5f5f7b51fd4ea7d5653e9961d7b3061cf9207f8643a9c7cc9965eebc84d6467f2989bb4723b1a244915cc232a78f894e8b748ca882a7c89fb92
+newtonsoft.json 9.0.0/files.sum sha512:bccda38ffef65814191cfe3d0ab05a67b9f24a4d780cb4c0aa2330c009b41859a855efd44eff5f7037bec642a30bafb5ed7d18aaaea97c3a0aaef773480e922c
+newtonsoft.json 9.0.0-preview.1 size:293375
+newtonsoft.json 9.0.0-preview.1 sha512:7f72944ebec565fc9e0624e610e919a2e6fd75af467cbb11fa8237aacb13f5f835cabede762823b5634f88764987c7171a193dd9113e34180d659f6aef3dcad4
+newtonsoft.json 9.0.0-preview.1/files.sum sha512:42639b7c675e6bd1e7c32c93beae2953ffd7c16d17a081b540d96b3699212497f598d93a4392b85a6b36d247ab0f1a59fee812071b376b770e1a2c642801db77
 newtonsoft.json.bson 9.0.0 size:223531
+newtonsoft.json.bson 9.0.0 sha512:59f0fcd3a5f9b80d249b07b2669ff2774bad1c34e630fcbd7723599325c73204a6e2ed449aa3cd18f015c63dc342a086c2b4970792bda9c2e4a0d202e24924fc
+newtonsoft.json.bson 9.0.0/files.sum sha512:dc7d5051608f13566e17426b176a8beae3749ce07dc914be6880823a5b6c7cd5fef2a8b665760d0d395cbc541197557c2daee5d2166b67125242222c4f19a4a4
+```
+
+### Ordering file paths and keys
+
+These invented paths reuse two real files. A strict reader rejects the scrambled input below. A writer puts the shorter path first and sorts both sets of digest keys after the size.
+
+```text
+# nuget-checksum/v1
+newtonsoft.json 13.0.3/docs/A file.md sha512:c10132de14eb362d99c518a9150cf5da6b833fbdb5448e05dc6a28790d84b1204ff5a1c388f5ca50ff7a3e6b13852a4ea207772dd3ea9fabb7b42f3fc723be74
+newtonsoft.json 13.0.3/docs/A file.md sha3-512:7e396aa3b581569bfa04a2f0b45a5a4dd45a21bef9ebe113001b4362c884b5fb8f19eb2182c5a582de8837164a291a5c46aeb0ac6dca8eac8648c7738963a3a2
+newtonsoft.json 13.0.3/docs/A file.md size:1963
+newtonsoft.json 13.0.3/docs/A file sha512:b25e04f59a2b01df173321ffc79f77f49b70032757d04ef84b6d85674fd5cd5dded584f8eb8d3d3a02b6838777d114ecd46d38551e44efb0e08647baea9af4a3
+newtonsoft.json 13.0.3/docs/A file sha3-512:e83b382b64228c0b7f3311033879ff76278d2bd877fb38b083701d64aa51942f3b274c8a5a9df819977358ca8dea63009e676f823c66a26054742b3c664f1981
+newtonsoft.json 13.0.3/docs/A file size:1104
+```
+
+The expected file follows.
+
+```text
+# nuget-checksum/v1
+newtonsoft.json 13.0.3/docs/A file size:1104
+newtonsoft.json 13.0.3/docs/A file sha3-512:e83b382b64228c0b7f3311033879ff76278d2bd877fb38b083701d64aa51942f3b274c8a5a9df819977358ca8dea63009e676f823c66a26054742b3c664f1981
+newtonsoft.json 13.0.3/docs/A file sha512:b25e04f59a2b01df173321ffc79f77f49b70032757d04ef84b6d85674fd5cd5dded584f8eb8d3d3a02b6838777d114ecd46d38551e44efb0e08647baea9af4a3
+newtonsoft.json 13.0.3/docs/A file.md size:1963
+newtonsoft.json 13.0.3/docs/A file.md sha3-512:7e396aa3b581569bfa04a2f0b45a5a4dd45a21bef9ebe113001b4362c884b5fb8f19eb2182c5a582de8837164a291a5c46aeb0ac6dca8eac8648c7738963a3a2
+newtonsoft.json 13.0.3/docs/A file.md sha512:c10132de14eb362d99c518a9150cf5da6b833fbdb5448e05dc6a28790d84b1204ff5a1c388f5ca50ff7a3e6b13852a4ea207772dd3ea9fabb7b42f3fc723be74
 ```
 
 ### Invalid files.sum with an ASCII case collision
@@ -164,7 +245,7 @@ In the real list, only `Newtonsoft.Json.nuspec` appears. The lookup for the stor
 
 ## Global packages folder
 
-These checks ran on a case-sensitive Linux file system. The lists came from the published archives. The compared files came from the global packages folder reported by `dotnet nuget locals global-packages --list`.
+These checks ran on a case-sensitive Linux file system. The lists came from the published archives. The compared files came from the global packages folder reported by `dotnet nuget locals global-packages --list`. The SDK restored into a temporary global packages folder, using today’s layout. Compare the proposed [cache layout](#cache-layout).
 
 Run this command from the repository root to check the recorded names exactly.
 
@@ -189,7 +270,7 @@ Of 24 paths in [`files.sum`](csharp-example/packages/newtonsoft.json/13.0.3/file
 | 17–19 | `_rels/.rels` | Absent |
 | 68–70 | `package/services/metadata/core-properties/d209b95bc94842f88c554aec290ef888.psmdcp` | Absent |
 
-The client excludes `.nupkg.metadata`, `newtonsoft.json.13.0.3.nupkg`, `newtonsoft.json.13.0.3.nupkg.sha512` from package content because they are unlisted.
+Today’s client also keeps `.nupkg.metadata`, `newtonsoft.json.13.0.3.nupkg`, `newtonsoft.json.13.0.3.nupkg.sha512` in the package directory. They are unlisted, so a reader does not use them as package content. In the proposed cache layout, a package directory holds only content from the package.
 
 <details>
 <summary>All 20 exact-name matches that passed</summary>
@@ -230,7 +311,7 @@ Of 65 paths in [`files.sum`](csharp-example/packages/system.text.json/9.0.1/file
 | 23–25 | `_rels/.rels` | Absent |
 | 191–193 | `package/services/metadata/core-properties/acd6a948984d479bb74825de181933c7.psmdcp` | Absent |
 
-The client excludes `.nupkg.metadata`, `system.text.json.9.0.1.nupkg`, `system.text.json.9.0.1.nupkg.sha512` from package content because they are unlisted.
+Today’s client also keeps `.nupkg.metadata`, `system.text.json.9.0.1.nupkg`, `system.text.json.9.0.1.nupkg.sha512` in the package directory. They are unlisted, so a reader does not use them as package content. In the proposed cache layout, a package directory holds only content from the package.
 
 <details>
 <summary>All 61 exact-name matches that passed</summary>
@@ -305,7 +386,9 @@ A failed open by `sha512sum` means it could not read the recorded path. It says 
 
 ## Complete examples
 
-The [net8.0 project](csharp-example/Example.csproj) holds locally computed lists for all four packages. Newtonsoft.Json 13.0.3 and System.Text.Json 9.0.1 predate this format. Their [detached lists](csharp-example/checksum-examples.md#3-direct-references) show the unsigned list bytes before anyone signs or logs evidence. No published package uses the new style yet, so there is no real in-package example.
+The [net8.0 project](csharp-example/Example.csproj) restores four packages. Newtonsoft.Json 13.0.3 and System.Text.Json 9.0.1 are embedded-signature-style packages, so their archives contain neither `dependencies.sum` nor `files.sum`. The `dependencies.sum` below is the list reconstructed from all published lower bounds. The [detached lists](csharp-example/checksum-examples.md#3-direct-references) are the `files.sum` files that the registry computes for existing packages. All of them were computed here from the published archives. No log exists yet, so there is no log record to compare them with. The [test repacks](repacked/REPORT.md) contain both lists. They have no published counterparts.
+
+The `csharp-example/packages` folder stores these examples by package ID and version. It does not follow the [cache layout](#cache-layout).
 
 ### Project packages.sum
 
@@ -327,9 +410,9 @@ system.text.json 9.0.1 sha512:8c4707c5f64f3a34e14faa0f8a2ec3cb10b4d785f8fe3aefdc
 system.text.json 9.0.1/files.sum sha512:ac661844c55d28a694a070b68c2dc21edf654a3327b531cd4e01d51bfb9437a77a59e4893f9e8cf2d94bb1cb08502da6043dd8857a63ecaff0a661e7cbd094ee
 ```
 
-### Newtonsoft.Json 13.0.3 packages.sum
+### Newtonsoft.Json 13.0.3 dependencies.sum
 
-[`csharp-example/packages/newtonsoft.json/13.0.3/packages.sum`](csharp-example/packages/newtonsoft.json/13.0.3/packages.sum)
+[`csharp-example/packages/newtonsoft.json/13.0.3/dependencies.sum`](csharp-example/packages/newtonsoft.json/13.0.3/dependencies.sum)
 
 ```text
 # nuget-checksum/v1
@@ -447,7 +530,7 @@ newtonsoft.json 13.0.3/packageIcon.png sha512:427a4967f8888c2c8f18ed82046b51d260
 
 ### Check a full ZIP extraction
 
-Extract Newtonsoft.Json 13.0.3 with `unzip`, copy the external `files.sum` into the extracted directory and run this command there. The two spaces between the digest and path produce the input format for `sha512sum`.
+Extract Newtonsoft.Json 13.0.3 with `unzip`, copy the detached `files.sum` into the extracted directory and run this command there. The two spaces between the digest and path produce the input format for `sha512sum`.
 
 ```sh
 sed -nE 's|^newtonsoft.json 13.0.3/(.*) sha512:([0-9a-f]+)$|\2  \1|p' files.sum | sha512sum -c
@@ -494,6 +577,23 @@ nuget-commons-day/v1 5 5 2025-01-14 4
 4483b0e9e802d620604220fc98f55f905856facef4cdb429aa27cb543e50e610c888b37db961bcc317279cd3f4cdda9e91ca3eba9e6e810631bacd26242af7b5 4d056b483f459409ce22eac9c6e34de9ebc137cfd41aa8c211b249db890110aa6733cf9877d3b634736f4102f888e796f619f8e3de3b5f90ca11ae2482a5ca2a size:293375 sha512:7f72944ebec565fc9e0624e610e919a2e6fd75af467cbb11fa8237aacb13f5f835cabede762823b5634f88764987c7171a193dd9113e34180d659f6aef3dcad4 sha3-512:970c2b542300b5e77cfc58f5c077fbf7362d8157c4f8c7cb5d577ac83e66fd8dd6730af92b4b436a5c5fa74949965a45c7a4d2d4551551ad201c71772af92ac2
 a722b14b0e56a838c06959827020a64b4c6d2137f3e8fa924746e70d385c031df5fe103deb440b5169ff2ff0b6453078a74c934349de5c84cd8d9b049cf860dd aa396ac7f40786f4f96db741d33d66bdd096be89fb54b0ea1bc25cbc9c582d222a36cfcfa1004c0a97efdb60348cc387c13ad532667d171914236a1105fcd4d8 size:1876612 sha512:8c4707c5f64f3a34e14faa0f8a2ec3cb10b4d785f8fe3aefdcb3eb1d89d5cf7905f58bbd1f56a5c0fc24ffdc355d66505b2cef88c3a8b20b2ea8585f7f92d16c sha3-512:425e4c01b85da504888954ad77ed509d952fa838051ead1213fdbdeee3451d79f7fb756ad0f516900972da2aceadc5b8d474562c049a22d48adbccfe73fbd450
 aeda8b5e000de9417bafb9cfeb09af9729dda5175ecf86c4459bc631a50e6c98aab345b8f09ab22c6781830bddae4ce350b92046025ecbd6234a02f66e1232b6 ddae34be402019ba727c42bab3a343eb98f52df7432857b28489f4b412ce2d752962a55a7d664e4312f2457028525f6bed40165a8bceacaae406d6db9009cdac size:223531 sha512:59f0fcd3a5f9b80d249b07b2669ff2774bad1c34e630fcbd7723599325c73204a6e2ed449aa3cd18f015c63dc342a086c2b4970792bda9c2e4a0d202e24924fc sha3-512:113fc03d277595ce5140bdd0a5daf430902b6894db86f80f1954560262be9d17965e067a08c4553779f4864ed7ff5ad532b3a7888b3611b55dd1680c980ac452
+```
+
+## Python wheel RECORD
+
+`six-1.17.0-py2.py3-none-any.whl` is the wheel for six 1.17.0 from PyPI. Its `RECORD` file has one row for every file in the wheel. A row holds the path, a SHA-256 digest in URL-safe base64 without padding, and the size in bytes. The row for `six-1.17.0.dist-info/RECORD` has an empty digest and size, in the same way that `files.sum` leaves itself out. The other 5 rows matched the files in the wheel, and the wheel has no file without a row.
+
+The SHA-256 of the wheel is `4721f391ed90541fddacab5acf947aa0d3dc7d27b2e1e8eda2be8970586c3274`, which matched the value from the PyPI JSON API. PyPI publishes that archive digest. It does not give a separate digest for the list in that response.
+
+[`python-example/six-1.17.0.dist-info/RECORD`](python-example/six-1.17.0.dist-info/RECORD)
+
+```text
+six.py,sha256=xRyR9wPT1LNpbJI8tf7CE-BeddkhU5O--sfy-mo5BN8,34703
+six-1.17.0.dist-info/LICENSE,sha256=Q3W6IOK5xsTnytKUCmKP2Q6VzD1Q7pKq51VxXYuh-9A,1066
+six-1.17.0.dist-info/METADATA,sha256=ViBCB4wnUlSfbYp8htvF3XCAiKe-bYBnLsewcQC3JGg,1658
+six-1.17.0.dist-info/WHEEL,sha256=pxeNX5JdtCe58PUSYP9upmc7jdRPgvT0Gm9kb1SHlVw,109
+six-1.17.0.dist-info/top_level.txt,sha256=_iVH_iYEtEXnD8nYGQYpYFUvkUW9sEO1GYbkeKSAais,4
+six-1.17.0.dist-info/RECORD,,
 ```
 
 <!-- END generated examples -->

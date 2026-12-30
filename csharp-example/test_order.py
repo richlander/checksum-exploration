@@ -8,8 +8,9 @@ from tempfile import TemporaryDirectory
 from zipfile import ZipFile
 import unittest
 
-from generate import (HERE, archive_contents, commons_row, digests, project_lines,
-                      serialize, sized_target)
+from generate import (DEPENDENCIES, FILES, HEADER, HERE, PROJECT, archive_contents, commons_row,
+                      digests, lower_bound, project_lines, read, serialize, shared_facts,
+                      sized_target)
 from global_packages import check_folder, path_index, path_key, read_entries
 
 
@@ -49,12 +50,101 @@ class ChecksumOrderTests(unittest.TestCase):
             with self.subTest(key=key), self.assertRaisesRegex(ValueError, "Conflicting"):
                 serialize([f"a 1.0.0 {key}:1", f"a 1.0.0 {key}:2"], filename="packages.sum")
 
+    @staticmethod
+    def complete(filename, name, data=b""):
+        """Return the sorted lines of one complete entry."""
+        if filename == FILES:
+            lines = sized_target("a 1.0.0/" + name, data)
+        else:
+            target = name + " 1.0.0"
+            lines = sized_target(target, data) + digests(target + "/files.sum", data)
+            if filename == PROJECT:
+                lines = project_lines(lines)
+        return serialize(lines, filename=filename).decode().splitlines()[1:]
+
+    @staticmethod
+    def body(*entries):
+        return HEADER + "".join(line + "\n" for entry in entries for line in entry).encode()
+
+    def test_reader_and_writer_rules(self):
+        for filename in (PROJECT, DEPENDENCIES, FILES):
+            first, second = self.complete(filename, "x"), self.complete(filename, "y", b"1")
+            written = self.body(first, second)
+            with self.subTest(filename=filename):
+                self.assertEqual(read(written, filename=filename), written)
+                self.assertEqual(read(HEADER, filename=filename), HEADER)
+                # A "take both" merge leaves both sides of a conflict hunk in the file.
+                for merged in (self.body(second, first), self.body(first, first, second),
+                               self.body(first, second, first, second),
+                               self.body(first[::-1], second)):
+                    if filename == PROJECT:
+                        self.assertEqual(read(merged, filename=filename), written)
+                    else:
+                        with self.assertRaisesRegex(ValueError, "must be sorted"):
+                            read(merged, filename=filename)
+                with self.assertRaisesRegex(ValueError, "Conflicting"):
+                    read(self.body(first, [first[0].replace("size:0", "size:3")], second),
+                         filename=filename)
+                for data in (written[1:], written[:-1], written + b"\n", b""):
+                    with self.assertRaises(ValueError):
+                        read(data, filename=filename)
+        with self.assertRaises(ValueError):
+            serialize([], filename="other.sum")
+
+    def test_reader_requires_complete_entries(self):
+        for filename, count in ((PROJECT, 3), (DEPENDENCIES, 5), (FILES, 3)):
+            first, second = self.complete(filename, "x"), self.complete(filename, "y", b"1")
+            self.assertEqual(len(first), count)
+            for missing in range(count):
+                partial = first[:missing] + first[missing + 1:]
+                with self.subTest(filename=filename, missing=first[missing]), \
+                        self.assertRaisesRegex(ValueError, "Incomplete entry|Missing size"):
+                    read(self.body(partial, second), filename=filename)
+        with self.assertRaisesRegex(ValueError, "unexpected facts"):
+            read(self.body(self.complete(DEPENDENCIES, "x")), filename=PROJECT)
+
+    def test_readme_scrambled_file_paths(self):
+        raw = (HERE.parent / "README.md").read_bytes()
+        section = raw.split(b"### Ordering file paths and keys", 1)[1].split(b"### Invalid", 1)[0]
+        scrambled, expected = re.findall(rb"```text\n(.*?)```", section, re.S)
+        with self.assertRaisesRegex(ValueError, "must be sorted"):
+            read(scrambled, filename=FILES)
+        self.assertEqual(read(expected, filename=FILES), expected)
+        self.assertEqual(expected.splitlines()[1:], list(reversed(scrambled.splitlines()[1:])))
+        self.assertIn(b"/docs/A file size:", expected.splitlines()[1])
+        self.assertIn(b"/docs/A file.md size:", expected.splitlines()[4])
+
+    def test_inclusive_lower_bounds(self):
+        for text in ("1.2.3", "[1.2.3]", "[1.2.3, 2.0.0)", "[1.2.3,)"):
+            self.assertEqual(lower_bound(text), "1.2.3")
+        for text in ("(1.2.3,)", "(1.2.3, 2.0.0]", "(,2.0.0]", "[,2.0.0]", ""):
+            with self.subTest(text=text), self.assertRaisesRegex(ValueError, "No inclusive lower bound"):
+                lower_bound(text)
+
+    def test_files_that_share_a_fact_must_agree(self):
+        stored = {str(path.relative_to(HERE)): path.read_bytes()
+                  for path in [HERE / PROJECT, *(HERE / "packages").glob("*/*/" + DEPENDENCIES)]}
+        self.assertEqual(len(stored), 3)
+        shared = shared_facts(stored)
+        # Two restored packages are also dependencies of System.Text.Json in these examples.
+        self.assertEqual(sorted(shared), sorted(
+            (target + suffix, key)
+            for target in ("system.io.pipelines 9.0.1", "system.text.encodings.web 9.0.1")
+            for suffix, key in (("", "size"), ("", "sha512"), ("/files.sum", "sha512"))))
+        self.assertTrue(all(PROJECT in files and len(files) == 2 for files in shared.values()))
+        files = {"x/" + DEPENDENCIES: self.body(self.complete(DEPENDENCIES, "a")),
+                 "y/" + DEPENDENCIES: self.body(self.complete(DEPENDENCIES, "a", b"1"))}
+        with self.assertRaisesRegex(ValueError, "disagree on a 1.0.0 size"):
+            shared_facts(files)
+
     def test_size_rules(self):
-        for filename, target in (("packages.sum", "a 1.0.0"), ("files.sum", "a 1.0.0/x")):
+        for filename, target in ((PROJECT, "a 1.0.0"), (DEPENDENCIES, "a 1.0.0"),
+                                 (FILES, "a 1.0.0/x")):
             with self.subTest(filename=filename), self.assertRaisesRegex(ValueError, "Missing size"):
                 serialize(digests(target, b""), filename=filename)
-        with self.assertRaisesRegex(ValueError, "Unexpected size"):
-            serialize(sized_target("a 1.0.0/files.sum", b""), filename="packages.sum")
+        for filename in (PROJECT, DEPENDENCIES):
+            with self.subTest(filename=filename), self.assertRaisesRegex(ValueError, "Unexpected size"):
+                serialize(sized_target("a 1.0.0/files.sum", b""), filename=filename)
 
     def test_value_limits(self):
         self.assert_order(["a 1.0.0 size:0", "b 1.0.0 size:9223372036854775807"])
@@ -87,9 +177,15 @@ class ChecksumOrderTests(unittest.TestCase):
             raw = path.read_bytes()
             lines = raw.decode("utf-8").splitlines()[1:]
             self.assertEqual(serialize(reversed(lines), filename=path.name), raw, str(path))
+            self.assertEqual(read(raw, filename=path.name), raw, str(path))
+
+    def test_in_package_file_names(self):
+        stored = sorted({path.name for path in (HERE / "packages").glob("*/*/*")})
+        self.assertEqual(stored, [DEPENDENCIES, FILES])
+        self.assertEqual(len(list((HERE / "packages").glob("*/*/" + DEPENDENCIES))), 2)
 
     def test_contents_references(self):
-        for path in [HERE / "packages.sum", *(HERE / "packages").glob("*/*/packages.sum")]:
+        for path in [HERE / PROJECT, *(HERE / "packages").glob("*/*/" + DEPENDENCIES)]:
             checks = 0
             for line in path.read_bytes().splitlines()[1:]:
                 target, fact = line.rsplit(b" ", 1)
@@ -111,7 +207,12 @@ class ChecksumOrderTests(unittest.TestCase):
             rb"### (?:Scrambled input|Expected result)\n\n```text\n(.*?)```", readme, re.S)
         lines = scrambled.decode().splitlines()
         self.assertEqual(len(set(lines)), len(lines) - 1)
-        self.assertEqual(serialize(lines, filename="packages.sum"), expected)
+        self.assertEqual(serialize(lines, filename=PROJECT), expected)
+        body = HEADER + scrambled
+        self.assertEqual(read(body, filename=PROJECT), expected)
+        for filename in (DEPENDENCIES, FILES):
+            with self.subTest(filename=filename), self.assertRaises(ValueError):
+                read(body, filename=filename)
 
     def check_blocks(self, path, count):
         markdown = path.read_bytes()
@@ -122,7 +223,7 @@ class ChecksumOrderTests(unittest.TestCase):
             self.assertEqual(block, (path.parent / name.decode()).read_bytes(), name)
 
     def test_embedded_files(self):
-        self.check_blocks(HERE.parent / "README.md", 4)
+        self.check_blocks(HERE.parent / "README.md", 5)
         self.check_blocks(HERE / "checksum-examples.md", 8)
 
 
@@ -130,12 +231,12 @@ class FileListTests(unittest.TestCase):
     def test_paths_are_preserved(self):
         paths = ["lib/Name%2BPart", "lib/Name+Part", "lib/É", "lib/é", "lib/e\u0301"]
         with ZipFile(BytesIO(), "w") as archive:
-            for path in ["lib/", *paths, "files.sum", "packages.sum"]:
+            for path in ["lib/", *paths, FILES, DEPENDENCIES]:
                 archive.writestr(path, b"")
             output = archive_contents(archive, "pkg 1.0.0")
         names = [line.rsplit(" ", 1)[0].split("/", 1)[1]
                  for line in output.decode().splitlines() if " size:" in line]
-        self.assertEqual(names, sorted(paths + ["packages.sum"]))
+        self.assertEqual(names, sorted(paths + [DEPENDENCIES]))
         self.assertNotEqual(path_key("Straße"), path_key("STRASSE"))
 
     def test_readme_case_collision(self):
@@ -151,11 +252,17 @@ class FileListTests(unittest.TestCase):
         self.assertEqual(index[path_key("newtonsoft.json.nuspec")], "Newtonsoft.Json.nuspec")
         self.assertNotIn(path_key(".nupkg.metadata"), index)
 
-    def test_optional_project_reference(self):
+    def test_required_project_lines(self):
         target = "a 1.0.0"
         facts = sized_target(target, b"") + digests(target + "/files.sum", b"")
-        self.assertEqual(list(project_lines(facts, has_contents=False)), facts[:2])
-        self.assertEqual(list(project_lines(facts, has_contents=True)), facts[:2] + [facts[3]])
+        self.assertEqual(project_lines(facts), facts[:2] + [facts[3]])
+        lines = (HERE / PROJECT).read_text().splitlines()[1:]
+        self.assertEqual(len(lines) % 3, 0)
+        for size, package, contents in zip(lines[::3], lines[1::3], lines[2::3]):
+            target = size.rsplit(" ", 1)[0]
+            self.assertRegex(size, " size:[0-9]+$")
+            self.assertTrue(package.startswith(target + " sha512:"))
+            self.assertTrue(contents.startswith(target + "/files.sum sha512:"))
 
     @unittest.skipUnless(sys.platform == "linux", "uses Linux checksum tools and case-sensitive paths")
     def test_partial_folder(self):
@@ -186,6 +293,71 @@ class FileListTests(unittest.TestCase):
             section = example.split("/".join(target.split()) + "/files.sum)", 1)[1].split("### ", 1)[0]
             rows = re.findall(r"^\| (\d+)–(\d+) \| `([^`]+)` \|", section, re.M)
             self.assertCountEqual(rows, expected)
+
+
+class RepackTests(unittest.TestCase):
+    def test_matrix(self):
+        root = HERE.parent / "repacked"
+        report = (root / "REPORT.md").read_text()
+        variants = {f"{opc}-{spec}-{percent}"
+                    for opc in ("keep", "drop") for spec in ("keep", "rename")
+                    for percent in ("keep", "decode")}
+        self.assertEqual({p.name for p in root.iterdir() if p.is_dir()}, variants)
+        for variant in sorted(variants):
+            with self.subTest(variant=variant):
+                self.check_variant(root / variant, report)
+
+    def check_variant(self, folder, report):
+        opc, spec, percent = folder.name.split("-")
+        project = (folder / PROJECT).read_bytes()
+        self.assertEqual(read(project, filename=PROJECT), project)
+        self.assertEqual(project.count(b" size:"), 4)
+        lists = {PROJECT: project}
+        counts = [0, 0, 0]
+        sizes = {}
+        for path in (folder / "packages").glob("*/*/" + FILES):
+            target = " ".join(path.parts[-3:-1])
+            data = path.read_bytes()
+            self.assertEqual(read(data, filename=FILES), data)
+            entries = read_entries(path, target)
+            self.assertNotIn(".signature.p7s", entries)
+            self.assertNotIn(FILES, entries)
+            self.assertIn(DEPENDENCIES, entries)
+            self.assertEqual("[Content_Types].xml" in entries, opc == "keep")
+            self.assertEqual("_rels/.rels" in entries, opc == "keep")
+            self.assertEqual(sum(p.endswith(".psmdcp") for p in entries), int(opc == "keep"))
+            [nuspec] = [p for p in entries if p.endswith(".nuspec")]
+            self.assertEqual(nuspec == nuspec.lower(), spec == "rename")
+            counts[0] += any("%" in p for p in entries)
+            counts[1] += sum("%" in p for p in entries)
+            deps = path.with_name(DEPENDENCIES)
+            lists[str(deps)] = raw = deps.read_bytes()
+            counts[2] += raw.count(b" size:")
+            self.assertEqual(entries[DEPENDENCIES]["size"][1], str(len(raw)))
+            for key, digest in (("sha512", hashlib.sha512), ("sha3-512", hashlib.sha3_512)):
+                self.assertEqual(entries[DEPENDENCIES][key][1], digest(raw).hexdigest())
+            sizes[target] = len(data), len(raw)
+        self.assertEqual(len(sizes), 98)
+        self.assertEqual(counts, [43, 87, 569] if percent == "keep" else [0, 0, 569])
+        shared_facts(lists)
+        observed = set()
+        for data in lists.values():
+            for line in data.decode().splitlines()[1:]:
+                target, fact = line.rsplit(" ", 1)
+                if not target.endswith("/files.sum"):
+                    continue
+                package = target.split("/")[0]
+                raw = (folder / "packages" / target.replace(" ", "/", 1)).read_bytes()
+                key, value = fact.split(":")
+                digest = {"sha512": hashlib.sha512, "sha3-512": hashlib.sha3_512}[key]
+                self.assertEqual(value, digest(raw).hexdigest())
+                observed.add(package)
+        self.assertEqual(observed, set(sizes))
+        section = report.split("## " + folder.name + "\n", 1)[1].split("\n## ", 1)[0]
+        rows = re.findall(r"^\| ([^|]+) \| \d+ \| (\d+) \| \[(\d+)\].*? \| \[(\d+)\]", section, re.M)
+        self.assertEqual({t: (int(f), int(d)) for t, _, f, d in rows}, sizes)
+        for t, size, _, _ in rows:
+            self.assertTrue(any(f"{t} size:{size}\n".encode() in raw for raw in lists.values()))
 
 
 if __name__ == "__main__":

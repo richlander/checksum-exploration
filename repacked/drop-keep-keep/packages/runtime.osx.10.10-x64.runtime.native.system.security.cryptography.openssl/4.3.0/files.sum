@@ -1,0 +1,16 @@
+# nuget-checksum/v1
+runtime.osx.10.10-x64.runtime.native.system.security.cryptography.openssl 4.3.0/ThirdPartyNotices.txt size:1587
+runtime.osx.10.10-x64.runtime.native.system.security.cryptography.openssl 4.3.0/ThirdPartyNotices.txt sha3-512:219a844b476745fcc60998f799cac85afa02fc44879df9d0a99fe6be051c71f626443b1fdb1ce2b5f014d46d8806da3646814ac753318b38e55f43e567550fa8
+runtime.osx.10.10-x64.runtime.native.system.security.cryptography.openssl 4.3.0/ThirdPartyNotices.txt sha512:b53e7afce0abcb1363c0c0e2c0a80a0f25c76ec96f8c738c6e8be0b333a3a0a02c4b78c6c9b2fd9b6cc4c87a1abdf50cd671cfe8b2c452e5472c366fba607a23
+runtime.osx.10.10-x64.runtime.native.system.security.cryptography.openssl 4.3.0/dependencies.sum size:20
+runtime.osx.10.10-x64.runtime.native.system.security.cryptography.openssl 4.3.0/dependencies.sum sha3-512:3cef6e8f92e03fd682127c6ef416b0d42e6558c77f9911df71bec6b904d1b2037f85e5864097a7f8a37976f9cf7d3ef94405a079b4f9c7f8640fbf0acb6ea039
+runtime.osx.10.10-x64.runtime.native.system.security.cryptography.openssl 4.3.0/dependencies.sum sha512:958f05d8f9e5e3916646c5143659ae1325d5d4c28069bd955c1a7eab265a65e15f60b915f2b7fa26005902b89f8b2a714f088bdafe69ed9b77bd8c0bfd85d918
+runtime.osx.10.10-x64.runtime.native.system.security.cryptography.openssl 4.3.0/dotnet_library_license.txt size:9323
+runtime.osx.10.10-x64.runtime.native.system.security.cryptography.openssl 4.3.0/dotnet_library_license.txt sha3-512:19fae32b8ce82006c2868d700bd7553b23556aa684a14c8ceeafd1f9f9fc56b3c5888a699e320220ebe42dceb091ba246344570c2ce9fd99cfe31b4344f25f01
+runtime.osx.10.10-x64.runtime.native.system.security.cryptography.openssl 4.3.0/dotnet_library_license.txt sha512:127cae8bd035bd9203738603135ca2643494b945e4964ec5e93e76db22258e96fb2147c78d56cc2034e46a60a9071c6798aa59936cc7336e3f90b49ff5252253
+runtime.osx.10.10-x64.runtime.native.system.security.cryptography.openssl 4.3.0/runtime.osx.10.10-x64.runtime.native.System.Security.Cryptography.OpenSsl.nuspec size:1109
+runtime.osx.10.10-x64.runtime.native.system.security.cryptography.openssl 4.3.0/runtime.osx.10.10-x64.runtime.native.System.Security.Cryptography.OpenSsl.nuspec sha3-512:2f165145465878f288479a3014b5ac124d8f711dfc99df5afceac8447a7b0469865048c2f03a8ea86bd0eb6e1526140f95589a199c1109b5290365f12bc66c46
+runtime.osx.10.10-x64.runtime.native.system.security.cryptography.openssl 4.3.0/runtime.osx.10.10-x64.runtime.native.System.Security.Cryptography.OpenSsl.nuspec sha512:f3a414d249dd3144fdc143476fd7baf60f15e63e482ba6e381622b9a89fa9c0b34ed5beeaad0557682ed777591f602791cb46f91c055a4f1041dfa6b6de2bbbd
+runtime.osx.10.10-x64.runtime.native.system.security.cryptography.openssl 4.3.0/runtimes/osx.10.10-x64/native/System.Security.Cryptography.Native.OpenSsl.dylib size:61604
+runtime.osx.10.10-x64.runtime.native.system.security.cryptography.openssl 4.3.0/runtimes/osx.10.10-x64/native/System.Security.Cryptography.Native.OpenSsl.dylib sha3-512:903dc3f3b86229d35ab4580a66d9d5600e96cb1324a5d8e2172b806530771f8fe2bd61efd47c224d14dbd1dbdc731b74b0e1beee7a66d3c3967d9fd61cccbf29
+runtime.osx.10.10-x64.runtime.native.system.security.cryptography.openssl 4.3.0/runtimes/osx.10.10-x64/native/System.Security.Cryptography.Native.OpenSsl.dylib sha512:80f452264b663c54d44116704b015071a177c95d210bfdfcef1210a56c0e730904075a473f09b9058c8161693049822e0e243db2c725c190ffe017def85450b0

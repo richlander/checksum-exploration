@@ -1,7 +1,10 @@
 #!/usr/bin/env python3
 """Regenerate the nuget-checksum/v1 examples in a fresh workspace on Linux."""
+import base64
+import csv
 import hashlib
 import json
+import os
 from pathlib import Path
 import re
 import shutil
@@ -15,7 +18,10 @@ from global_packages import path_index, path_key, worked_example
 HERE = Path(__file__).resolve().parent
 ROOTS = ("system.text.json 9.0.1", "newtonsoft.json 13.0.3")
 HEADER = b"# nuget-checksum/v1\n"
+# The consumer’s working file, then the two files that pack writes into a package.
+PROJECT, DEPENDENCIES, FILES = "packages.sum", "dependencies.sum", "files.sum"
 SOURCE = "https://api.nuget.org/v3/index.json"
+WHEEL = "six 1.17.0"
 
 
 def run(*args, **kwargs):
@@ -27,19 +33,32 @@ def restore(work):
     project.mkdir()
     for filename in ("Example.csproj", "Program.cs"):
         shutil.copyfile(HERE / filename, project / filename)
-    run("dotnet", "restore", "--no-http-cache", "--source", SOURCE, cwd=project)
+    env = dict(os.environ, NUGET_PACKAGES=str(work / "global-packages"))
+    run("dotnet", "restore", "--no-http-cache", "--source", SOURCE, cwd=project, env=env)
     assets = json.loads((project / "obj/project.assets.json").read_bytes())
     graph = sorted(key.lower().replace("/", " ") for key, info in assets["libraries"].items()
                    if info["type"] == "package")
     if not set(ROOTS).issubset(graph):
         raise ValueError(graph)
-    run("dotnet", "build", "--no-restore", cwd=project)
+    run("dotnet", "build", "--no-restore", cwd=project, env=env)
     location = run("dotnet", "nuget", "locals", "global-packages", "--list",
-                   cwd=project, stdout=subprocess.PIPE, text=True)
+                   cwd=project, env=env, stdout=subprocess.PIPE, text=True)
     cache = Path(location.stdout.strip().split(": ", 1)[1])
     if cache not in map(Path, assets["packageFolders"]):
         raise ValueError(f"Restore did not use the global packages folder: {cache}")
     return graph, cache
+
+
+def lower_bound(version_range):
+    """Return the inclusive lower bound that a dependencies.sum entry records."""
+    text = version_range.strip()
+    lower = text.lstrip("[").split(",")[0].rstrip("]").strip()
+    if text.startswith("(") or not lower:
+        raise ValueError(f"No inclusive lower bound: {version_range!r}")
+    # These two nuspecs only use already normalized stable, three-part versions.
+    if not re.fullmatch(r"(?:0|[1-9][0-9]*)(?:\.(?:0|[1-9][0-9]*)){2}", lower):
+        raise ValueError(f"Unexpected lower bound: {version_range!r}")
+    return lower
 
 
 def dependencies(nuspec):
@@ -48,12 +67,8 @@ def dependencies(nuspec):
     fragment = re.search(r"^ *<dependencies>.*?</dependencies>", xml, re.M | re.S)
     targets = set()
     for dep in ET.fromstring(xml).findall(".//{*}dependencies//{*}dependency"):
-        lower = dep.attrib["version"].lstrip("[(").split(",")[0].rstrip("]").strip()
-        # These two nuspecs only use already normalized stable, three-part versions.
-        if not re.fullmatch(r"(?:0|[1-9][0-9]*)(?:\.(?:0|[1-9][0-9]*)){2}", lower):
-            raise ValueError(f"Unexpected lower bound: {lower}")
-        targets.add(dep.attrib["id"].lower() + " " + lower)
-    return fragment.group() + "\n", targets
+        targets.add(dep.attrib["id"].lower() + " " + lower_bound(dep.attrib.get("version", "")))
+    return (fragment.group() + "\n" if fragment else ""), targets
 
 
 def digests(target, data):
@@ -85,7 +100,8 @@ def parse_line(line):
 
 
 def serialize(lines, *, filename):
-    if filename not in ("packages.sum", "files.sum"):
+    """Write the one sorted form of a file, with one line per target and key."""
+    if filename not in (PROJECT, DEPENDENCIES, FILES):
         raise ValueError(filename)
     groups = {}
     for line in lines:
@@ -94,16 +110,16 @@ def serialize(lines, *, filename):
         if facts.setdefault(key, value) != value:
             raise ValueError(f"Conflicting values for {target!r} and {key!r}")
 
-    if filename == "files.sum":
+    if filename == FILES:
         path_index(path.decode("utf-8") for _, _, path in groups)
     output = bytearray(HEADER)
     for (name, version, path), facts in sorted(groups.items()):
         target = name + b" " + version + (b"/" + path if path else b"")
-        if filename == "files.sum" and not path:
+        if filename == FILES and not path:
             raise ValueError(f"Expected a file target: {target!r}")
-        if filename == "files.sum" and (path == b"files.sum" or path.endswith(b"/")):
+        if filename == FILES and (path == b"files.sum" or path.endswith(b"/")):
             raise ValueError(f"Cannot list {path!r} in files.sum")
-        needs_size = filename == "files.sum" or not path
+        needs_size = filename == FILES or not path
         if needs_size and b"size" not in facts:
             raise ValueError(f"Missing size for {target!r}")
         if not needs_size and b"size" in facts:
@@ -111,6 +127,59 @@ def serialize(lines, *, filename):
         for key in sorted(facts, key=lambda k: (k != b"size", k)):
             output.extend(target + b" " + key + b":" + facts[key] + b"\n")
     return bytes(output)
+
+
+# The lines that every package entry needs, as a path within the package and a key.
+REQUIRED = {
+    PROJECT: ((b"", b"size"), (b"", b"sha512"), (b"files.sum", b"sha512")),
+    DEPENDENCIES: ((b"", b"size"), (b"", b"sha3-512"), (b"", b"sha512"),
+                   (b"files.sum", b"sha3-512"), (b"files.sum", b"sha512")),
+}
+REQUIRED_FILE_KEYS = (b"size", b"sha3-512", b"sha512")
+
+
+def read(data, *, filename):
+    """Read a checksum file under the rules for its name and return its sorted form.
+
+    packages.sum accepts any order and identical duplicate lines. The two in-package
+    files accept only the bytes that a writer produces, because those bytes are hashed.
+    Every entry in any of the three files needs all of its required lines.
+    """
+    if not data.startswith(HEADER) or not data.endswith(b"\n"):
+        raise ValueError(f"Invalid header or final line in {filename}")
+    written = serialize(data[len(HEADER):-1].decode("utf-8").split("\n")
+                        if len(data) > len(HEADER) else [], filename=filename)
+    if filename != PROJECT and written != data:
+        raise ValueError(f"{filename} must be sorted with one line per target and key")
+    groups = {}
+    for line in written[len(HEADER):].splitlines():
+        (name, version, path), key, _ = parse_line(line)
+        if filename == FILES:
+            groups.setdefault((name, version, path), set()).add(key)
+        else:
+            groups.setdefault((name, version), set()).add((path, key))
+    required = set(REQUIRED_FILE_KEYS if filename == FILES else REQUIRED[filename])
+    for target, facts in groups.items():
+        if facts != required:
+            raise ValueError(f"Incomplete entry or unexpected facts in {filename}: {target!r}")
+    if filename == FILES and len({target[:2] for target in groups}) > 1:
+        raise ValueError("Expected files from one package version")
+    return written
+
+
+def shared_facts(files):
+    """Return the facts that more than one checksum file records, after checking they agree."""
+    seen, shared = {}, {}
+    for name, data in files.items():
+        for line in read(data, filename=Path(name).name).decode("utf-8").splitlines()[1:]:
+            target, _, fact = line.rpartition(" ")
+            key, _, value = fact.partition(":")
+            first, expected = seen.setdefault((target, key), (name, value))
+            if value != expected:
+                raise ValueError(f"{name} and {first} disagree on {target} {key}")
+            if first != name:
+                shared.setdefault((target, key), {first}).add(name)
+    return shared
 
 
 def commons_row(target, facts):
@@ -142,13 +211,9 @@ def archive_contents(archive, target):
     return serialize(lines, filename="files.sum")
 
 
-def project_lines(facts, *, has_contents):
-    for line in facts:
-        target, fact = line.rsplit(" ", 1)
-        if fact.startswith("sha3-512:"):
-            continue
-        if has_contents or "/" not in target:
-            yield line
+def project_lines(facts):
+    """Keep the three required lines for a package: size, sha512 and the files.sum sha512."""
+    return [line for line in facts if not line.rsplit(" ", 1)[1].startswith("sha3-512:")]
 
 
 def download(work, target):
@@ -173,11 +238,47 @@ def download(work, target):
         display = meta.findtext("{*}id")
         if display.lower() != name or meta.findtext("{*}version").lower() != version:
             raise ValueError(f"Unexpected nuspec in {filename}")
+        repository = meta.find("{*}repository")
+        commit = None if repository is None else repository.get("commit")
     data = archive.read_bytes()
     facts = sized_target(target, data) + digests(target + "/files.sum", contents)
     return dict(display=display, version=version, count=len(names), size=len(data),
                 encoded=[p for p in names if re.search(r"%[0-9a-fA-F]{2}", p)],
-                facts=facts, nuspec=nuspec)
+                facts=facts, nuspec=nuspec, commit=commit)
+
+
+def wheel(work):
+    """Download a real wheel and check every row of its RECORD against the archive."""
+    name, version = WHEEL.split()
+    result = run("curl", "-fsSL", "--retry", "3", "--compressed",
+                 f"https://pypi.org/pypi/{name}/{version}/json", stdout=subprocess.PIPE)
+    [file] = [u for u in json.loads(result.stdout)["urls"] if u["packagetype"] == "bdist_wheel"]
+    archive = work / "archives" / file["filename"]
+    print(f"Downloading {file['url']}", flush=True)
+    run("curl", "-fsSL", "--retry", "3", "-o", archive, file["url"])
+    data = archive.read_bytes()
+    sha256 = hashlib.sha256(data).hexdigest()
+    if sha256 != file["digests"]["sha256"]:
+        raise ValueError(f"PyPI digest mismatch for {archive.name}")
+    relative = Path("python-example", f"{name}-{version}.dist-info", "RECORD")
+    own = Path(*relative.parts[1:]).as_posix()
+    with ZipFile(archive) as z:
+        record = z.read(own)
+        if b"\r" in record or not record.endswith(b"\n"):
+            raise ValueError("Unexpected line endings in RECORD")
+        rows = list(csv.reader(record.decode("utf-8").splitlines()))
+        if sorted(row[0] for row in rows) != sorted(
+                entry.filename for entry in z.infolist() if not entry.is_dir()):
+            raise ValueError("RECORD does not list exactly the files in the wheel")
+        for path, digest, size in rows:
+            content = z.read(path)
+            encoded = base64.urlsafe_b64encode(hashlib.sha256(content).digest()).rstrip(b"=")
+            expected = ("", "") if path == own else ("sha256=" + encoded.decode(), str(len(content)))
+            if (digest, size) != expected:
+                raise ValueError(f"RECORD mismatch for {path}")
+    (work / relative).parent.mkdir(parents=True)
+    (work / relative).write_bytes(record)
+    return dict(filename=archive.name, sha256=sha256, rows=len(rows), record=relative, own=own)
 
 
 def catalog_day(target):
@@ -206,23 +307,35 @@ def generate(work, graph):
             if target not in packages:
                 packages[target] = download(work, target)
             lines.extend(packages[target]["facts"])
-        path = work / package_dir(root) / "packages.sum"
+        path = work / package_dir(root) / DEPENDENCIES
         path.write_bytes(serialize(lines, filename=path.name))
     project, commons = [], []
     for target in graph:
         facts = packages[target]["facts"]
-        held = (work / package_dir(target) / "files.sum").is_file()
-        project.extend(project_lines(facts, has_contents=held))
+        project.extend(project_lines(facts))
         commons.append(commons_row(target, facts))
-    (work / "packages.sum").write_bytes(serialize(project, filename="packages.sum"))
+    (work / PROJECT).write_bytes(serialize(project, filename=PROJECT))
+    shared = shared_facts({name: (work / name).read_bytes() for name in
+                           [PROJECT, *(str(package_dir(root) / DEPENDENCIES) for root in ROOTS)]})
     commons.sort()
     day = max(catalog_day(t) for t in graph)
     header = f"nuget-commons-day/v1 5 5 {day} {len(commons)}\n".encode()
     (work / "commons.txt").write_bytes(header + b"".join(row + b"\n" for row, _, _ in commons))
-    return packages, commons
+    return packages, commons, shared
 
 
-def report(work, graph, packages, inputs, results):
+def names(items):
+    items = list(items)
+    return items[0] if len(items) == 1 else ", ".join(items[:-1]) + " and " + items[-1]
+
+
+def same_commit(packages, root):
+    """List the dependencies whose nuspec names the same repository commit as the root."""
+    commit = packages[root]["commit"]
+    return [t for t in sorted(packages[root]["deps"]) if commit and packages[t]["commit"] == commit]
+
+
+def report(work, graph, packages, inputs, results, shared):
     sections = ["# nuget-checksum/v1 examples", "## 1. Project graph"]
     add = sections.append
 
@@ -251,29 +364,88 @@ def report(work, graph, packages, inputs, results):
     add("The [format decisions](../README.md#line-order) put `size` first and compare other "
         "keys in byte order, so `sha3-512` precedes `sha512` when both appear. A `files.sum` "
         "digest covers its header and final LF along with all the intervening bytes.")
-    add("This client computed a detached `files.sum` for every package from the full "
-        "archive. For a package whose list the client does not hold, only the package "
-        "`size` and `sha512` lines appear.")
-    example("packages.sum")
+    add("Each package has three lines, and all three are required. They are the package "
+        "`size`, the package `sha512` and the `sha512` of its `files.sum`. This client "
+        "generated `files.sum` for every package from the full archive, which is what restore "
+        "does for an embedded-signature-style package that it downloads in full. No log exists "
+        "yet, so nothing validated these values against a log record.")
+    example(PROJECT)
     add("## 3. Direct references")
-    add("Newtonsoft.Json and System.Text.Json predate the format. The lists below show "
-        "the detached form computed from the published archives. They are unsigned examples "
-        "of the list bytes. The dependency lists are also computed examples. "
-        "No published package uses the new style yet, so the spec has no real in-package "
-        "example. See the [two forms and their claims](../README.md#two-forms-of-filessum).")
-    add("Each dependency file combines all nuspec groups, including frameworks outside the "
-        "project graph. A bare version gives the lower bound. Repeated ID and version pairs "
-        "appear once. The XML excerpts preserve the original indentation and use LF line endings.")
+    add("Newtonsoft.Json and System.Text.Json are embedded-signature-style packages. Neither "
+        "archive contains `dependencies.sum` or `files.sum`. Each `dependencies.sum` below is "
+        "a reconstruction using all currently published lower bounds, computed here "
+        "from the nuspec. Each `files.sum` is the detached list that the registry computes for "
+        "an existing package, computed here from the published archive. The [local repacks]"
+        "(../repacked/REPORT.md) demonstrate the in-package form with different archive bytes. "
+        "See the [two forms of "
+        "`files.sum`](../README.md#two-forms-of-filessum).")
+    add("Each dependency file has one entry for each dependency across all nuspec groups, "
+        "including frameworks outside the project graph. A bare version is an inclusive lower "
+        "bound, and every dependency in these two nuspecs has one. Repeated ID and version "
+        "pairs appear once. The XML excerpts preserve the original indentation and use LF "
+        "line endings.")
     for target in ROOTS:
         add(f"### {title(target)}")
         add("#### Nuspec dependency groups")
         block(packages[target]["xml"], "xml")
         add("#### Dependency file")
-        example(package_dir(target) / "packages.sum")
+        count = len(packages[target]["deps"])
+        commit = packages[target]["commit"]
+        siblings = same_commit(packages, target)
+        note = ("`pack` leaves a dependency out when it cannot find a digest for it in "
+                "`packages.sum` or the log, which is the usual case for a package built in the "
+                f"same release. Every dependency of {title(target)} is published now, so this "
+                f"file lists all {count} dependencies from the nuspec. ")
+        if siblings:
+            note += (f"{names(map(title, siblings))} name the same repository commit in their "
+                     f"nuspecs as {title(target)} (`{commit}`). A common commit suggests a "
+                     "shared release. It cannot tell us whether the digests were available "
+                     "when the package was built.")
+        elif commit:
+            note += (f"None of them names the repository commit in the {title(target)} "
+                     f"nuspec (`{commit}`), so nothing here points to a dependency from the "
+                     "same release.")
+        else:
+            note += (f"The {title(target)} nuspec names no repository commit, so these "
+                     "examples have no evidence either way.")
+        add(note)
+        example(package_dir(target) / DEPENDENCIES)
         add(f"#### Detached files.sum for {title(target)}")
-        example(package_dir(target) / "files.sum")
+        example(package_dir(target) / FILES)
+    add("### Facts shared between files")
+    add("Restore checks each restored package against the `dependencies.sum` of the packages "
+        "that depend on it. The generator makes the same comparison across `packages.sum` and "
+        "both dependency files.")
+    both = [fact for fact, files in shared.items() if PROJECT not in files]
+    for root in ROOTS:
+        found = sorted({target for (target, _), files in shared.items()
+                        if str(package_dir(root) / DEPENDENCIES) in files and "/" not in target})
+        facts = sorted(key for (target, key), files in shared.items()
+                       if str(package_dir(root) / DEPENDENCIES) in files
+                       and PROJECT in files and target.split("/")[0] in found)
+        if not found:
+            add(f"No package in the project graph has an entry in the dependency file for "
+                f"{title(root)}.")
+            continue
+        if facts != sorted(["sha512", "sha512", "size"] * len(found)):
+            raise ValueError(f"Unexpected shared facts for {root}: {facts}")
+        text = (f"{names(map(title, found))} {'are' if len(found) > 1 else 'is'} in the project "
+                f"graph and in the dependency file for {title(root)}. All {len(facts)} facts "
+                "that the dependency file shares with `packages.sum` match. They are the "
+                "package `size`, the package `sha512` and the `sha512` of `files.sum` for each "
+                "package.")
+        if set(found) & set(same_commit(packages, root)):
+            text += (" The same-commit note above applies to "
+                     f"{names(title(t) for t in found if t in same_commit(packages, root))}. "
+                     f"If `pack` had left those entries out, {title(root)} would give restore "
+                     "nothing to compare, and `packages.sum` and the log would cover those "
+                     "packages.")
+        add(text)
+    add("No package version appears in both dependency files, so these examples do not exercise "
+        "the rule that two `dependencies.sum` files must agree." if not both else
+        f"The two dependency files share {len(both)} facts, and all of them match.")
     add("## 4. Other packages in the project graph")
-    add("These packages also predate the format. Both lists are detached.")
+    add("These packages are also embedded-signature-style. Both lists are detached.")
     for target in graph:
         if target not in ROOTS:
             add(f"### {title(target)}")
@@ -311,6 +483,8 @@ def report(work, graph, packages, inputs, results):
     add("Run [generate.py](generate.py) from this directory on Linux with Python 3, "
         "the .NET SDK, curl, Bash, jq, Info-ZIP, coreutils, sed and OpenSSL. "
         "The script restores in a temporary directory and downloads all archives separately. "
+        "It also downloads one Python wheel from PyPI for the [`RECORD` example]"
+        "(../README.md#python-wheel-record). "
         "It runs [verify.sh](verify.sh) in that directory before publishing any examples.")
     block("python3 generate.py\n", "sh")
     add("The verifier extracts complete archives so that shell patterns cannot affect "
@@ -344,29 +518,32 @@ def ordering_example(work):
             result[target, fact.partition(":")[0]] = fact
         return result
 
-    project = facts("packages.sum")
-    dependency = facts(package_dir(ROOTS[1]) / "packages.sum")
-    entries = facts(package_dir(ROOTS[1]) / "files.sum")
-    source = "microsoft.csharp 4.3.0"
-    base = "newtonsoft.json 9.0.0"
-    ordered = [
-        "newtonsoft.json 10.0.0 " + project[ROOTS[0], "size"],
-        base + " " + dependency[source, "size"],
-        base + " " + dependency[source, "sha3-512"],
-        base + " " + dependency[source, "sha512"],
-        base + "/docs/A file.md " + entries[ROOTS[1] + "/LICENSE.md", "sha512"],
-        base + "/docs/B.md " + entries[ROOTS[1] + "/README.md", "sha512"],
-        base + "-preview.1 " + project[ROOTS[1], "size"],
-        "newtonsoft.json.bson 9.0.0 " + project["system.io.pipelines 9.0.1", "size"],
-    ]
-    scrambled = [ordered[i] for i in (7, 3, 6, 5, 0, 2, 4, 1, 0)]
+    project = facts(PROJECT)
+    # Each invented target takes the three required lines of one real package.
+    invented = {"newtonsoft.json 10.0.0": "system.text.json 9.0.1",
+                "newtonsoft.json 9.0.0": "newtonsoft.json 13.0.3",
+                "newtonsoft.json 9.0.0-preview.1": "system.text.encodings.web 9.0.1",
+                "newtonsoft.json.bson 9.0.0": "system.io.pipelines 9.0.1"}
+    ordered = []
+    for target, source in invented.items():
+        ordered += [target + " " + project[source, "size"],
+                    target + " " + project[source, "sha512"],
+                    target + "/files.sum " + project[source + "/files.sum", "sha512"]]
+    scrambled = [ordered[i] for i in (9, 4, 11, 0, 7, 2, 5, 10, 1, 8, 3, 6, 0)]
     expected = HEADER + ("\n".join(ordered) + "\n").encode()
-    if serialize(scrambled, filename="packages.sum") != expected:
+    body = HEADER + ("\n".join(scrambled) + "\n").encode()
+    if read(body, filename=PROJECT) != expected:
         raise ValueError("README ordering example failed")
+    for filename in (DEPENDENCIES, FILES):
+        try:
+            read(body, filename=filename)
+        except ValueError:
+            continue
+        raise ValueError(f"The scrambled lines must be invalid as {filename}")
     return "\n".join(scrambled) + "\n", expected.decode()
 
 
-def readme(work, results, count, cache, packages):
+def readme(work, results, count, cache, packages, python):
     """Refresh only the marked block, keeping the format decisions in README.md."""
     path = HERE.parent / "README.md"
     begin = "<!-- BEGIN generated examples -->"
@@ -387,13 +564,28 @@ def readme(work, results, count, cache, packages):
 
     sections.append("## Ordering test case")
     sections.append("These invented targets use real sizes and digests from unrelated inputs. "
-                    "The test exercises ordering and duplicate removal with a subset of facts. "
-                    "It omits some required digests to keep the example short.")
+                    "The scrambled input is out of order and repeats one line. A reader accepts "
+                    "it as the body of a consumer’s `packages.sum`, and a writer produces the "
+                    "expected result from it. The same lines are invalid in `dependencies.sum` "
+                    "or `files.sum`, where a reader accepts only the sorted form with no "
+                    "duplicates. Each package has its three required lines.")
     scrambled, expected = ordering_example(work)
     sections.append("### Scrambled input")
     block(scrambled)
     sections.append("### Expected result")
     block(expected)
+    sections.append("### Ordering file paths and keys")
+    sections.append("These invented paths reuse two real files. A strict reader rejects "
+                    "the scrambled input below. A writer puts the shorter path first and "
+                    "sorts both sets of digest keys after the size.")
+    entries = (work / package_dir(ROOTS[1]) / FILES).read_text().splitlines()[1:]
+    ordered = []
+    for name, path in (("LICENSE.md", "docs/A file"), ("README.md", "docs/A file.md")):
+        ordered.extend(line.replace("/" + name + " ", "/" + path + " ") for line in entries
+                       if line.startswith(ROOTS[1] + "/" + name + " "))
+    block(HEADER.decode() + "\n".join(reversed(ordered)) + "\n")
+    sections.append("The expected file follows.")
+    block(serialize(ordered, filename=FILES).decode())
     sections.append("### Invalid files.sum with an ASCII case collision")
     sections.append("This invented example gives two paths the same bytes from the "
                     "Newtonsoft.Json nuspec. The paths differ only by ASCII case. A reader "
@@ -417,18 +609,24 @@ def readme(work, results, count, cache, packages):
                for t in reversed(ROOTS)]
     sections.append(worked_example(work, cache, targets))
     sections.append("## Complete examples")
-    sections.append("The [net8.0 project](csharp-example/Example.csproj) holds locally "
-                    "computed lists for all four packages. Newtonsoft.Json 13.0.3 and "
-                    "System.Text.Json 9.0.1 predate this format. Their [detached lists]"
-                    "(csharp-example/checksum-examples.md#3-direct-references) show the unsigned "
-                    "list bytes before anyone signs or logs evidence. No published package "
-                    "uses the new style yet, so there is no real in-package example.")
-    example("Project packages.sum", "packages.sum")
+    sections.append("The [net8.0 project](csharp-example/Example.csproj) restores four "
+                    "packages. Newtonsoft.Json 13.0.3 and System.Text.Json 9.0.1 are "
+                    "embedded-signature-style packages, so their archives contain neither "
+                    "`dependencies.sum` nor `files.sum`. The `dependencies.sum` below is the "
+                    "list reconstructed from all published lower bounds. The "
+                    "[detached lists](csharp-example/checksum-examples.md#3-direct-references) "
+                    "are the `files.sum` files that the registry computes for existing packages. "
+                    "All of them were computed here from the published archives. No log exists "
+                    "yet, so there is no log record to compare them with. The [test repacks]"
+                    "(repacked/REPORT.md) contain both lists. They have no published counterparts.")
+    sections.append("The `csharp-example/packages` folder stores these examples by package ID "
+                    "and version. It does not follow the [cache layout](#cache-layout).")
+    example("Project packages.sum", PROJECT)
     folder = package_dir(ROOTS[1])
-    example("Newtonsoft.Json 13.0.3 packages.sum", folder / "packages.sum")
-    example("Newtonsoft.Json 13.0.3 detached files.sum", folder / "files.sum")
+    example("Newtonsoft.Json 13.0.3 dependencies.sum", folder / DEPENDENCIES)
+    example("Newtonsoft.Json 13.0.3 detached files.sum", folder / FILES)
     sections.append("### Check a full ZIP extraction")
-    sections.append("Extract Newtonsoft.Json 13.0.3 with `unzip`, copy the external `files.sum` "
+    sections.append("Extract Newtonsoft.Json 13.0.3 with `unzip`, copy the detached `files.sum` "
                     "into the extracted directory and run this command there. The two spaces "
                     "between the digest and path produce the input format for `sha512sum`.")
     [command] = [line for line in (HERE / "verify.sh").read_text().splitlines()
@@ -443,6 +641,18 @@ def readme(work, results, count, cache, packages):
                     "are listed in data-row order.")
     sections.append("[`csharp-example/commons.txt`](csharp-example/commons.txt)")
     block((work / "commons.txt").read_bytes().decode("utf-8"))
+    sections.append("## Python wheel RECORD")
+    sections.append(f"`{python['filename']}` is the wheel for {WHEEL} from PyPI. Its `RECORD` file "
+                    "has one row for every file in the wheel. A row holds the path, a SHA-256 "
+                    "digest in URL-safe base64 without padding, and the size in bytes. The row "
+                    f"for `{python['own']}` has an empty digest and size, in the same way that "
+                    f"`files.sum` leaves itself out. The other {python['rows'] - 1} rows matched "
+                    "the files in the wheel, and the wheel has no file without a row.")
+    sections.append(f"The SHA-256 of the wheel is `{python['sha256']}`, which matched the value "
+                    "from the PyPI JSON API. PyPI publishes that archive digest. It does not "
+                    "give a separate digest for the list in that response.")
+    sections.append(f"[`{python['record'].as_posix()}`]({python['record'].as_posix()})")
+    block((work / python["record"]).read_bytes().decode("utf-8"))
     return (before + begin + "\n\n" + "\n\n".join(sections) + "\n\n" + end + after).encode()
 
 
@@ -450,15 +660,20 @@ def main():
     with tempfile.TemporaryDirectory(prefix="nuget-checksum-") as tmp:
         work = Path(tmp)
         graph, cache = restore(work)
-        packages, inputs = generate(work, graph)
+        packages, inputs, shared = generate(work, graph)
+        python = wheel(work)
         result = run("bash", HERE / "verify.sh", cwd=work, stdout=subprocess.PIPE, text=True)
         print(result.stdout, end="")
-        markdown = report(work, graph, packages, inputs, result.stdout)
-        overview = readme(work, result.stdout, packages[ROOTS[1]]["count"], cache, packages)
+        markdown = report(work, graph, packages, inputs, result.stdout, shared)
+        overview = readme(work, result.stdout, packages[ROOTS[1]]["count"], cache, packages,
+                          python)
         for path in [*work.glob("packages/*/*/*.sum"), work / "commons.txt", work / "packages.sum"]:
             dest = HERE / path.relative_to(work)
             dest.parent.mkdir(parents=True, exist_ok=True)
             shutil.copyfile(path, dest)
+        dest = HERE.parent / python["record"]
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(work / python["record"], dest)
         (HERE / "checksum-examples.md").write_bytes(markdown)
         (HERE.parent / "README.md").write_bytes(overview)
 

@@ -22,7 +22,10 @@ def path_index(paths):
 def read_entries(manifest, target):
     """Read the three facts and retain their line numbers for the worked example."""
     entries = {}
-    lines = manifest.read_text(encoding="utf-8").splitlines()
+    raw = manifest.read_bytes()
+    if b"\r" in raw or not raw.endswith(b"\n"):
+        raise ValueError(f"Invalid line endings in {manifest}")
+    lines = raw.decode("utf-8").split("\n")[:-1]
     if lines[:1] != ["# nuget-checksum/v1"]:
         raise ValueError(manifest)
     for number, line in enumerate(lines[1:], 2):
@@ -32,8 +35,12 @@ def read_entries(manifest, target):
             raise ValueError(owner)
         key, value = fact.split(":", 1)
         facts = entries.setdefault(path, {})
-        if facts.setdefault(key, (number, value))[1] != value:
-            raise ValueError(f"Conflicting {key} for {path!r}")
+        if key in facts:
+            raise ValueError(f"Duplicate {key} for {path!r}")
+        facts[key] = number, value
+    ordered = [(path, key) for path in sorted(entries) for key in ("size", "sha3-512", "sha512")]
+    if any(entries[path].get(key, (None,))[0] != i for i, (path, key) in enumerate(ordered, 2)) or len(lines) != 1 + len(ordered):
+        raise ValueError(f"Unsorted or incomplete file list in {manifest}")
     return entries
 
 
@@ -93,7 +100,9 @@ def worked_example(work, cache, targets):
     sections = ["## Global packages folder",
                 "These checks ran on a case-sensitive Linux file system. "
                 "The lists came from the published archives. The compared files came from "
-                "the global packages folder reported by `dotnet nuget locals global-packages --list`.",
+                "the global packages folder reported by `dotnet nuget locals global-packages --list`. "
+                "The SDK restored into a temporary global packages folder, using today’s layout. Compare the proposed "
+                "[cache layout](#cache-layout).",
                 "Run this command from the repository root to check the recorded names exactly.",
                 "```sh\n" + r"""cache=$(dotnet nuget locals global-packages --list | sed 's/^global-packages: //')
 for package in newtonsoft.json/13.0.3 system.text.json/9.0.1; do
@@ -124,8 +133,10 @@ done
             "\n".join(f"| {n} | `{p}` | " +
                       ("Absent" if actual is None else f"Passed as `{actual}`") + " |"
                       for n, p, actual in changed + absent),
-            "The client excludes " + ", ".join(f"`{p}`" for p in extras) +
-            " from package content because they are unlisted.",
+            "Today’s client also keeps " + ", ".join(f"`{p}`" for p in extras) +
+            " in the package directory. They are unlisted, so a reader does not use them as "
+            "package content. In the proposed cache layout, a package directory holds only "
+            "content from the package.",
             f"<details>\n<summary>All {len(exact)} exact-name matches that passed</summary>\n\n"
             "| Lines | Recorded and stored path |\n|---|---|\n" +
             "\n".join(f"| {n} | `{p}` |" for n, p, _ in exact) + "\n\n</details>"

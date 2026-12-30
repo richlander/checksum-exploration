@@ -1,0 +1,16 @@
+# nuget-checksum/v1
+runtime.fedora.24-x64.runtime.native.system.security.cryptography.openssl 4.3.0/ThirdPartyNotices.txt size:1587
+runtime.fedora.24-x64.runtime.native.system.security.cryptography.openssl 4.3.0/ThirdPartyNotices.txt sha3-512:219a844b476745fcc60998f799cac85afa02fc44879df9d0a99fe6be051c71f626443b1fdb1ce2b5f014d46d8806da3646814ac753318b38e55f43e567550fa8
+runtime.fedora.24-x64.runtime.native.system.security.cryptography.openssl 4.3.0/ThirdPartyNotices.txt sha512:b53e7afce0abcb1363c0c0e2c0a80a0f25c76ec96f8c738c6e8be0b333a3a0a02c4b78c6c9b2fd9b6cc4c87a1abdf50cd671cfe8b2c452e5472c366fba607a23
+runtime.fedora.24-x64.runtime.native.system.security.cryptography.openssl 4.3.0/dependencies.sum size:20
+runtime.fedora.24-x64.runtime.native.system.security.cryptography.openssl 4.3.0/dependencies.sum sha3-512:3cef6e8f92e03fd682127c6ef416b0d42e6558c77f9911df71bec6b904d1b2037f85e5864097a7f8a37976f9cf7d3ef94405a079b4f9c7f8640fbf0acb6ea039
+runtime.fedora.24-x64.runtime.native.system.security.cryptography.openssl 4.3.0/dependencies.sum sha512:958f05d8f9e5e3916646c5143659ae1325d5d4c28069bd955c1a7eab265a65e15f60b915f2b7fa26005902b89f8b2a714f088bdafe69ed9b77bd8c0bfd85d918
+runtime.fedora.24-x64.runtime.native.system.security.cryptography.openssl 4.3.0/dotnet_library_license.txt size:9323
+runtime.fedora.24-x64.runtime.native.system.security.cryptography.openssl 4.3.0/dotnet_library_license.txt sha3-512:19fae32b8ce82006c2868d700bd7553b23556aa684a14c8ceeafd1f9f9fc56b3c5888a699e320220ebe42dceb091ba246344570c2ce9fd99cfe31b4344f25f01
+runtime.fedora.24-x64.runtime.native.system.security.cryptography.openssl 4.3.0/dotnet_library_license.txt sha512:127cae8bd035bd9203738603135ca2643494b945e4964ec5e93e76db22258e96fb2147c78d56cc2034e46a60a9071c6798aa59936cc7336e3f90b49ff5252253
+runtime.fedora.24-x64.runtime.native.system.security.cryptography.openssl 4.3.0/runtime.fedora.24-x64.runtime.native.System.Security.Cryptography.OpenSsl.nuspec size:1109
+runtime.fedora.24-x64.runtime.native.system.security.cryptography.openssl 4.3.0/runtime.fedora.24-x64.runtime.native.System.Security.Cryptography.OpenSsl.nuspec sha3-512:af015a77a7f110c245dbd9d20e8bc22402d57403761ec0bcd56b0a8410b3cb2184cdd22be00becf25070a70c338037b3a5b80af17d48e1bc31938d119894d105
+runtime.fedora.24-x64.runtime.native.system.security.cryptography.openssl 4.3.0/runtime.fedora.24-x64.runtime.native.System.Security.Cryptography.OpenSsl.nuspec sha512:1270cc36b8fff3e17d061670135f0fc4b7e39cc9d7ccc9c9784fc1564e753db09a57a70de57dff2c1030e8be1c2e48a696c1a15d435c2476b42d9dd2a0d5afae
+runtime.fedora.24-x64.runtime.native.system.security.cryptography.openssl 4.3.0/runtimes/fedora.24-x64/native/System.Security.Cryptography.Native.OpenSsl.so size:74280
+runtime.fedora.24-x64.runtime.native.system.security.cryptography.openssl 4.3.0/runtimes/fedora.24-x64/native/System.Security.Cryptography.Native.OpenSsl.so sha3-512:668f1e55275eac3bbda3652ead3b33006f3f9f6a9e00bf275e6acb56f8051efa427ac98005a8017873f117c5626ad8ac5e9ac38c81b138e18a6210a0ab4a5ccf
+runtime.fedora.24-x64.runtime.native.system.security.cryptography.openssl 4.3.0/runtimes/fedora.24-x64/native/System.Security.Cryptography.Native.OpenSsl.so sha512:f5dfd17a885b9e69925e95db651d52b5df9770371674ac3d623b47264dba428462be862935a759096c9c3c8783b2a410ad03f0a31f94edc178b74fa04cf5ebcb

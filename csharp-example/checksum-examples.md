@@ -15,7 +15,7 @@ The project graph contains the packages from `obj/project.assets.json` after res
 
 The [format decisions](../README.md#line-order) put `size` first and compare other keys in byte order, so `sha3-512` precedes `sha512` when both appear. A `files.sum` digest covers its header and final LF along with all the intervening bytes.
 
-This client computed a detached `files.sum` for every package from the full archive. For a package whose list the client does not hold, only the package `size` and `sha512` lines appear.
+Each package has three lines, and all three are required. They are the package `size`, the package `sha512` and the `sha512` of its `files.sum`. This client generated `files.sum` for every package from the full archive, which is what restore does for an embedded-signature-style package that it downloads in full. No log exists yet, so nothing validated these values against a log record.
 
 [`packages.sum`](packages.sum)
 
@@ -37,9 +37,9 @@ system.text.json 9.0.1/files.sum sha512:ac661844c55d28a694a070b68c2dc21edf654a33
 
 ## 3. Direct references
 
-Newtonsoft.Json and System.Text.Json predate the format. The lists below show the detached form computed from the published archives. They are unsigned examples of the list bytes. The dependency lists are also computed examples. No published package uses the new style yet, so the spec has no real in-package example. See the [two forms and their claims](../README.md#two-forms-of-filessum).
+Newtonsoft.Json and System.Text.Json are embedded-signature-style packages. Neither archive contains `dependencies.sum` or `files.sum`. Each `dependencies.sum` below is a reconstruction using all currently published lower bounds, computed here from the nuspec. Each `files.sum` is the detached list that the registry computes for an existing package, computed here from the published archive. The [local repacks](../repacked/REPORT.md) demonstrate the in-package form with different archive bytes. See the [two forms of `files.sum`](../README.md#two-forms-of-filessum).
 
-Each dependency file combines all nuspec groups, including frameworks outside the project graph. A bare version gives the lower bound. Repeated ID and version pairs appear once. The XML excerpts preserve the original indentation and use LF line endings.
+Each dependency file has one entry for each dependency across all nuspec groups, including frameworks outside the project graph. A bare version is an inclusive lower bound, and every dependency in these two nuspecs has one. Repeated ID and version pairs appear once. The XML excerpts preserve the original indentation and use LF line endings.
 
 ### System.Text.Json 9.0.1
 
@@ -76,7 +76,9 @@ Each dependency file combines all nuspec groups, including frameworks outside th
 
 #### Dependency file
 
-[`packages/system.text.json/9.0.1/packages.sum`](packages/system.text.json/9.0.1/packages.sum)
+`pack` leaves a dependency out when it cannot find a digest for it in `packages.sum` or the log, which is the usual case for a package built in the same release. Every dependency of System.Text.Json 9.0.1 is published now, so this file lists all 8 dependencies from the nuspec. Microsoft.Bcl.AsyncInterfaces 9.0.1, System.IO.Pipelines 9.0.1 and System.Text.Encodings.Web 9.0.1 name the same repository commit in their nuspecs as System.Text.Json 9.0.1 (`c8acea22626efab11c13778c028975acdc34678f`). A common commit suggests a shared release. It cannot tell us whether the digests were available when the package was built.
+
+[`packages/system.text.json/9.0.1/dependencies.sum`](packages/system.text.json/9.0.1/dependencies.sum)
 
 ```text
 # nuget-checksum/v1
@@ -356,7 +358,9 @@ system.text.json 9.0.1/useSharedDesignerContext.txt sha512:cf83e1357eefb8bdf1542
 
 #### Dependency file
 
-[`packages/newtonsoft.json/13.0.3/packages.sum`](packages/newtonsoft.json/13.0.3/packages.sum)
+`pack` leaves a dependency out when it cannot find a digest for it in `packages.sum` or the log, which is the usual case for a package built in the same release. Every dependency of Newtonsoft.Json 13.0.3 is published now, so this file lists all 6 dependencies from the nuspec. None of them names the repository commit in the Newtonsoft.Json 13.0.3 nuspec (`0a2e291c0d9c0c7675d445703e51750363a549ef`), so nothing here points to a dependency from the same release.
+
+[`packages/newtonsoft.json/13.0.3/dependencies.sum`](packages/newtonsoft.json/13.0.3/dependencies.sum)
 
 ```text
 # nuget-checksum/v1
@@ -472,9 +476,19 @@ newtonsoft.json 13.0.3/packageIcon.png sha3-512:567e522669225d192e16150eed2f36f2
 newtonsoft.json 13.0.3/packageIcon.png sha512:427a4967f8888c2c8f18ed82046b51d260e9d73018473da642869e483572f2b937bd4435d67e7963197478a002acf6304309d4d53f047442bd430445f9a94ba5
 ```
 
+### Facts shared between files
+
+Restore checks each restored package against the `dependencies.sum` of the packages that depend on it. The generator makes the same comparison across `packages.sum` and both dependency files.
+
+System.IO.Pipelines 9.0.1 and System.Text.Encodings.Web 9.0.1 are in the project graph and in the dependency file for System.Text.Json 9.0.1. All 6 facts that the dependency file shares with `packages.sum` match. They are the package `size`, the package `sha512` and the `sha512` of `files.sum` for each package. The same-commit note above applies to System.IO.Pipelines 9.0.1 and System.Text.Encodings.Web 9.0.1. If `pack` had left those entries out, System.Text.Json 9.0.1 would give restore nothing to compare, and `packages.sum` and the log would cover those packages.
+
+No package in the project graph has an entry in the dependency file for Newtonsoft.Json 13.0.3.
+
+No package version appears in both dependency files, so these examples do not exercise the rule that two `dependencies.sum` files must agree.
+
 ## 4. Other packages in the project graph
 
-These packages also predate the format. Both lists are detached.
+These packages are also embedded-signature-style. Both lists are detached.
 
 ### System.IO.Pipelines 9.0.1
 
@@ -686,7 +700,7 @@ These files supply the remaining contents digests in the two dependency files. T
 
 ### Commands and results
 
-Run [generate.py](generate.py) from this directory on Linux with Python 3, the .NET SDK, curl, Bash, jq, Info-ZIP, coreutils, sed and OpenSSL. The script restores in a temporary directory and downloads all archives separately. It runs [verify.sh](verify.sh) in that directory before publishing any examples.
+Run [generate.py](generate.py) from this directory on Linux with Python 3, the .NET SDK, curl, Bash, jq, Info-ZIP, coreutils, sed and OpenSSL. The script restores in a temporary directory and downloads all archives separately. It also downloads one Python wheel from PyPI for the [`RECORD` example](../README.md#python-wheel-record). It runs [verify.sh](verify.sh) in that directory before publishing any examples.
 
 ```sh
 python3 generate.py
@@ -714,6 +728,15 @@ compare() {
     cmp checks/expected "$2"
 }
 
+# Repacked archives have the same IDs but deliberately different bytes. Only
+# the generator's published inputs are compared with nuget.org.
+repacked=false
+if [[ ${1:-} == --repacked ]]; then
+    repacked=true
+    ln -s "$2" archives
+    ln -s "$3/packages" packages
+    ln -s "$3/packages.sum" packages.sum
+fi
 total=0
 for folder in packages/*/*; do
     id=$(basename "$(dirname "$folder")")
@@ -726,17 +749,30 @@ for folder in packages/*/*; do
     h3=$(sha3 < "$archive")
     bytes=$(wc -c < "$archive")
 
-    registration="https://api.nuget.org/v3/registration5-gz-semver2/$id/$v.json"
-    catalog=$(curl -fsSL --retry 3 --compressed "$registration" | jq -er .catalogEntry)
-    [[ $catalog == https://api.nuget.org/v3/catalog0/* ]]
-    curl -fsSL --retry 3 --compressed "$catalog" -o checks/catalog.json
-    jq -e --arg id "$id" --arg v "$v" --argjson size "$bytes" '
-        (.id | ascii_downcase) == $id and .version == $v and
-        .packageSize == $size and .packageHashAlgorithm == "SHA512"
-    ' checks/catalog.json > /dev/null
-    jq -er '.created[0:10]' checks/catalog.json > "$extracted.day"
-    hex=$(jq -er .packageHash checks/catalog.json | base64 -d | od -An -v -tx1 | tr -d ' \n')
-    [[ $hex == "$h2" ]] || { echo "Catalog mismatch: $target" >&2; exit 1; }
+    if $repacked; then
+        unzip -Z1 "$archive" > checks/order
+        [[ $(tail -1 checks/order) == files.sum ]]
+        [[ $(grep -cxF files.sum checks/order) == 1 ]]
+        ! grep -qxF .signature.p7s checks/order || exit 1
+        unzip -p "$archive" files.sum > checks/embedded
+        cmp checks/embedded "$contents"
+        contents=checks/embedded
+        unzip -p "$archive" dependencies.sum | cmp - "$folder/dependencies.sum"
+    else
+        unzip -Z1 "$archive" > checks/order
+        ! grep -Ex '(dependencies|packages|files)[.]sum' checks/order || exit 1
+        registration="https://api.nuget.org/v3/registration5-gz-semver2/$id/$v.json"
+        catalog=$(curl -fsSL --retry 3 --compressed "$registration" | jq -er .catalogEntry)
+        [[ $catalog == https://api.nuget.org/v3/catalog0/* ]]
+        curl -fsSL --retry 3 --compressed "$catalog" -o checks/catalog.json
+        jq -e --arg id "$id" --arg v "$v" --argjson size "$bytes" '
+            (.id | ascii_downcase) == $id and .version == $v and
+            .packageSize == $size and .packageHashAlgorithm == "SHA512"
+        ' checks/catalog.json > /dev/null
+        jq -er '.created[0:10]' checks/catalog.json > "$extracted.day"
+        hex=$(jq -er .packageHash checks/catalog.json | base64 -d | od -An -v -tx1 | tr -d ' \n')
+        [[ $hex == "$h2" ]] || { echo "Catalog mismatch: $target" >&2; exit 1; }
+    fi
 
     unzip -Z1 "$archive" | sed -e '/\/$/d' -e '/^files[.]sum$/d' | sort > checks/names
     sort -cu checks/names
@@ -754,7 +790,7 @@ for folder in packages/*/*; do
     compare checks/entries "$contents"
     count=$(wc -l < checks/names)
     total=$((total + count))
-    echo "$target | $count entries OK | catalog SHA-512 and size OK | $catalog"
+    $repacked || echo "$target | $count entries OK | catalog SHA-512 and size OK | $catalog"
 
     c2=$(sha2 < "$contents")
     c3=$(sha3 < "$contents")
@@ -770,7 +806,7 @@ done
 echo "$total entries verified with sha512sum, openssl dgst -sha3-512 and wc -c"
 
 # The actual dependency elements in both nuspecs use one line and bare x.y.z versions.
-for deps in packages/*/*/packages.sum; do
+for deps in packages/*/*/dependencies.sum; do
     id=$(basename "$(dirname "$(dirname "$deps")")")
     v=$(basename "$(dirname "$deps")")
     sed -nE 's/^ *<dependency id="([^"]+)" version="([0-9.]+)".*/\1 \2/p' \
@@ -779,8 +815,17 @@ for deps in packages/*/*/packages.sum; do
         cat "checks/$dep.$version.facts"
     done < checks/deps > checks/dependency
     compare checks/dependency "$deps"
-    echo "$deps OK ($(wc -l < checks/deps) dependencies)"
+    $repacked || echo "$deps OK ($(wc -l < checks/deps) dependencies)"
 done
+
+if $repacked; then
+    while read -r id v; do
+        grep -v ' sha3-512:' "checks/$id.$v.facts"
+    done < <(awk '$3 ~ /^size:/ {print $1, $2}' packages.sum | sort -k1,1 -k2,2) > checks/project
+    compare checks/project packages.sum
+    echo "Repacked files.sum, dependencies.sum and packages.sum OK"
+    exit 0
+fi
 
 jq -r '.libraries | to_entries[] | select(.value.type == "package") | .key | ascii_downcase' \
     project/obj/project.assets.json | tr / " " | sort -t ' ' -k1,1 -k2,2 > checks/graph
@@ -804,6 +849,25 @@ rows=$(wc -l < checks/graph)
 tail -n +2 commons.txt | sort -cu
 echo "packages.sum and commons.txt OK ($(wc -l < checks/graph) packages, including both identifier hashes per row)"
 echo 'All files match byte for byte, including required sizes, target order and key order.'
+
+# A wheel RECORD row is the path, sha256= with unpadded URL-safe base64, and the size.
+wheel=$(echo archives/*.whl)
+unzip -q "$wheel" -d checks/wheel
+record=$(echo checks/wheel/*.dist-info/RECORD)
+rows=0
+while IFS=, read -r path digest size; do
+    rows=$((rows + 1))
+    if [[ $path == *.dist-info/RECORD ]]; then
+        [[ -z $digest && -z $size ]]
+        continue
+    fi
+    actual=$(openssl dgst -sha256 -binary "checks/wheel/$path" | base64 -w0 | tr '+/' '-_' | tr -d '=')
+    [[ $digest == "sha256=$actual" ]] || { echo "RECORD digest mismatch: $path" >&2; exit 1; }
+    [[ $size == "$(wc -c < "checks/wheel/$path")" ]] || { echo "RECORD size mismatch: $path" >&2; exit 1; }
+done < "$record"
+unzip -Z1 "$wheel" | sed '/\/$/d' | sort > checks/wheel-names
+cut -d, -f1 "$record" | sort | cmp - checks/wheel-names
+echo "$(basename "$wheel") RECORD OK ($rows rows, including its own row with no digest or size)"
 ```
 
 </details>
@@ -826,10 +890,11 @@ system.threading.tasks.extensions 4.5.4 | 31 entries OK | catalog SHA-512 and si
 system.valuetuple 4.5.0 | 38 entries OK | catalog SHA-512 and size OK | https://api.nuget.org/v3/catalog0/data/2018.12.18.00.44.46/system.valuetuple.4.5.0.json
 system.xml.xmldocument 4.3.0 | 33 entries OK | catalog SHA-512 and size OK | https://api.nuget.org/v3/catalog0/data/2026.04.10.00.18.29/system.xml.xmldocument.4.3.0.json
 517 entries verified with sha512sum, openssl dgst -sha3-512 and wc -c
-packages/newtonsoft.json/13.0.3/packages.sum OK (6 dependencies)
-packages/system.text.json/9.0.1/packages.sum OK (8 dependencies)
+packages/newtonsoft.json/13.0.3/dependencies.sum OK (6 dependencies)
+packages/system.text.json/9.0.1/dependencies.sum OK (8 dependencies)
 packages.sum and commons.txt OK (4 packages, including both identifier hashes per row)
 All files match byte for byte, including required sizes, target order and key order.
+six-1.17.0-py2.py3-none-any.whl RECORD OK (6 rows, including its own row with no digest or size)
 ```
 
 ### Check an extracted folder with sha512sum
