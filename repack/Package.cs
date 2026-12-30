@@ -28,13 +28,16 @@ record Package(string Target, byte[] Bytes, string Nuspec, string[] Dependencies
             throw new InvalidDataException($"Mismatched nuspec for {target}");
         var deps = new SortedSet<string>(StringComparer.Ordinal);
         foreach (var dep in meta.Element(ns + "dependencies")?.Descendants(ns + "dependency") ?? [])
-        {
-            var range = (string?)dep.Attribute("version");
-            if (range is null || !VersionRange.TryParse(range, out var parsed) || !parsed.IsMinInclusive ||
-                parsed.MinVersion is null || parsed.IsFloating)
-                throw new InvalidDataException($"{target} needs an inclusive lower bound for {dep}");
-            deps.Add(Identity(dep.Attribute("id")!.Value, parsed.MinVersion.ToNormalizedString()));
-        }
+            deps.Add(LowerBound(dep));
         return new(target, data, spec.FullName, deps.ToArray(), names.Where(n => n.Contains('%')).ToArray());
+    }
+
+    public static string LowerBound(XElement dep)
+    {
+        var range = (string?)dep.Attribute("version");
+        if (range is null || !VersionRange.TryParse(range, out var parsed) || !parsed.IsMinInclusive ||
+            parsed.MinVersion is null || parsed.IsFloating)
+            throw new InvalidDataException($"Expected an inclusive lower bound for {dep}");
+        return Identity(dep.Attribute("id")!.Value, parsed.MinVersion.ToNormalizedString());
     }
 }

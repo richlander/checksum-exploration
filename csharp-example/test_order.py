@@ -379,6 +379,23 @@ class RepackTests(unittest.TestCase):
         self.assertTrue(any(f"**{largest} bytes** for `{package}` in `{name}`" in report
                             for tail, package, name in all_tails if tail == largest))
 
+    def test_suffix_resolution(self):
+        root = HERE.parent / "repacked"
+        report = (root / "REPORT.md").read_text()
+        section = report.split("## Suffix-only project resolution\n", 1)[1].split("\n## ", 1)[0]
+        rows = re.findall(r"^\| ([a-z-]+) \| (\d+) \| (\d+) \| (\d+) \| ([\d.]+)% \|", section, re.M)
+        self.assertEqual(len(rows), 8)
+        self.assertEqual({r[0] for r in rows}, {p.name for p in root.iterdir() if p.is_dir()})
+        for variant, requests, fetched, total, percent in rows:
+            project = (root / variant / PROJECT).read_text()
+            sizes = [int(n) for n in re.findall(r" size:(\d+)$", project, re.M)]
+            self.assertEqual(len(sizes), 4)
+            self.assertGreater(min(sizes), 65536)
+            self.assertEqual(int(requests), len(sizes))
+            self.assertEqual(int(fetched), 65536 * len(sizes))
+            self.assertEqual(int(total), sum(sizes))
+            self.assertEqual(percent, f"{100 * int(fetched) / sum(sizes):.2f}")
+
     def check_packing_order(self, report, project, lists):
         def targets(data):
             return {line.rsplit(" ", 1)[0] for line in data.decode().splitlines() if " size:" in line}
@@ -464,10 +481,9 @@ class RepackTests(unittest.TestCase):
         self.assertEqual({t: (int(f), int(d)) for t, _, f, _, d, _, _ in rows}, sizes)
         for target, size, _, files_zip, _, deps_zip, tail in rows:
             self.assertTrue(any(f"{target} size:{size}\n".encode() in raw for raw in lists.values()))
-            # The tail includes the files.sum payload and the ZIP directory.
-            # The dependencies.sum payload must fit entirely before the tail.
-            self.assertTrue(0 < int(files_zip) < int(tail))
-            self.assertTrue(0 < int(deps_zip) < int(size) - int(tail))
+            # Both checksum payloads follow the nuspec and precede the directory.
+            self.assertGreater(min(int(files_zip), int(deps_zip)), 0)
+            self.assertTrue(int(files_zip) + int(deps_zip) < int(tail) <= int(size))
 
 
 if __name__ == "__main__":

@@ -18,6 +18,7 @@ sealed class RangeCheck : IAsyncDisposable
     readonly WebApplication app;
     readonly HttpClient client = new(new HttpClientHandler { UseProxy = false, AllowAutoRedirect = false });
     byte[] archive = [];
+    string? graphFeed;
 
     public RangeCheck()
     {
@@ -27,6 +28,22 @@ sealed class RangeCheck : IAsyncDisposable
         builder.WebHost.UseKestrel(o => o.Listen(IPAddress.Loopback, 0));
         app = builder.Build();
         app.MapGet("/test.nupkg", () => Results.Bytes(archive, enableRangeProcessing: true));
+        app.MapGet("/graph/{name}", (string name, HttpRequest request) =>
+        {
+            if (graphFeed is null || name != Path.GetFileName(name) || !name.EndsWith(".nupkg") ||
+                request.Headers.Range != $"bytes=-{SuffixBytes}") return Results.BadRequest();
+            string path = Path.Combine(graphFeed, name);
+            if (!File.Exists(path)) return Results.NotFound();
+            if (new FileInfo(path).Length <= SuffixBytes) return Results.BadRequest();
+            return Results.File(path, enableRangeProcessing: true);
+        });
+    }
+
+    public async Task<SuffixGraph> ResolveExample(string feed)
+    {
+        graphFeed = feed;
+        try { return await SuffixGraph.Resolve(client, "csharp-example/Example.csproj"); }
+        finally { graphFeed = null; }
     }
 
     public async Task Start()
@@ -54,8 +71,6 @@ sealed class RangeCheck : IAsyncDisposable
         return bytes;
     }
 
-    static string Name(byte[] tail, int pos) => Encoding.UTF8.GetString(tail, pos + 46, U16(tail, pos + 28));
-
     static byte[] Extract(byte[] response, byte[] tail, int directoryEntry)
     {
         string name = Name(tail, directoryEntry);
@@ -75,6 +90,31 @@ sealed class RangeCheck : IAsyncDisposable
         deflate.ReadExactly(data);
         if (deflate.ReadByte() != -1) throw new InvalidDataException($"Unexpected length for {name}");
         return data;
+    }
+
+    // Use only the response and the requested identity. No pack-time observations.
+    public static (byte[] Nuspec, byte[] Files) Metadata(string target, byte[] suffix, int start)
+    {
+        var cd = CentralDirectory(suffix, start).ToArray();
+        CheckOrder(suffix, cd);
+        int Offset(int pos) => I32(suffix, pos + 42) - start;
+        if (Offset(cd[^3]) < 0) throw new InvalidDataException($"Incomplete suffix for {target}");
+        byte[] Read(int pos, int end) => Extract(suffix[Offset(pos)..end], suffix, pos);
+        var files = Read(cd[^1], DirectoryOffset(suffix) - start);
+        var list = Encoding.UTF8.GetString(files);
+        if (!list.StartsWith(Checksums.Header, StringComparison.Ordinal))
+            throw new InvalidDataException($"Missing files.sum header for {target}");
+        byte[] Verified(int pos, int next)
+        {
+            var data = Read(pos, Offset(next));
+            var path = target + "/" + Name(suffix, pos);
+            if (!list.Contains("\n" + Checksums.Facts(path, data), StringComparison.Ordinal))
+                throw new InvalidDataException($"files.sum mismatch for {path}");
+            return data;
+        }
+        var spec = Verified(cd[^3], cd[^2]);
+        Verified(cd[^2], cd[^1]);
+        return (spec, files);
     }
 
     public async Task<RangeResult> Test(string target, Packed p)
@@ -104,11 +144,16 @@ sealed class RangeCheck : IAsyncDisposable
             start = directory;
         }
         int[] cd = CentralDirectory(suffix, start).ToArray();
-        if (cd.Length == 0 || Name(suffix, cd[^1]) != "files.sum")
-            throw new InvalidDataException($"Expected files.sum last for {target}");
-        int listStart = I32(suffix, cd[^1] + 42);
-        bool fits = listStart >= firstStart;
-        var files = Extract(await Entry(listStart, directory), suffix, cd[^1]);
+        CheckOrder(suffix, cd);
+        int specStart = I32(suffix, cd[^3] + 42);
+        bool fits = specStart >= firstStart;
+        if (specStart < start)
+        {
+            suffix = await Entry(specStart, size);
+            start = specStart;
+            cd = CentralDirectory(suffix, start).ToArray();
+        }
+        var (_, files) = Metadata(target, suffix, start);
         if (Checksums.Sha(files) != Checksums.Sha(p.Files) || Checksums.Sha3(files) != Checksums.Sha3(p.Files))
             throw new InvalidDataException("Wrong files.sum digest");
 
@@ -125,6 +170,6 @@ sealed class RangeCheck : IAsyncDisposable
                 throw new InvalidDataException($"Library mismatch for {target}/{name}");
             slice = new(name, offset, end - offset);
         }
-        return new(size - listStart, fits, slice);
+        return new(size - specStart, fits, slice);
     }
 }

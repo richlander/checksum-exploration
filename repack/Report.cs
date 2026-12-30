@@ -6,6 +6,7 @@ record Row(Package Package, int Size, int Files, int Dependencies,
 class Report
 {
     readonly StringBuilder summary = new();
+    readonly StringBuilder resolutions = new();
     readonly StringBuilder details = new();
     readonly Graph graph;
     readonly List<(string Variant, Row Row)> measurements = new();
@@ -27,7 +28,7 @@ class Report
             .AppendLine()
             .AppendLine("The tool writes each archive once with `CompressionLevel.Optimal`, fixed entry order and fixed timestamps. It generates both checksum files twice and checks that their bytes agree for the same inputs. If a dependency archive changes, its size or digest can change the parent’s `dependencies.sum` and therefore its `files.sum`.")
             .AppendLine()
-            .AppendLine("All sizes are in bytes. Published and repacked sizes cover the entire archive. Each checksum column gives the uncompressed file size followed by its compressed ZIP payload size, excluding headers. The total size change also reflects signature removal, optional packaging files and recompression. The Tail column measures the bytes from the local header for `files.sum` through the end of the archive, including the central directory and end record. The client derives this number after the request.")
+            .AppendLine("All sizes are in bytes. Published and repacked sizes cover the entire archive. Each checksum column gives the uncompressed file size followed by its compressed ZIP payload size, excluding headers. The total size change also reflects signature removal, optional packaging files and recompression. The Tail column measures the bytes from the local header for the nuspec through the end of the archive, including the central directory and end record. The client derives this number after the request.")
             .AppendLine()
             .Append(ArchiveComparison())
             .AppendLine("## Packing order with complete dependency lists")
@@ -50,7 +51,7 @@ class Report
             .AppendLine()
             .AppendLine("## Runs")
             .AppendLine()
-            .AppendLine("Variant names give the OPC choice, nuspec choice and percent choice in order. The first request always sends `Range: bytes=-65536`. A hit means the HTTP 206 response contained the entire central directory and `files.sum`, including its local header. Smaller packages arrive in full. The checker reads the final 22 bytes as the ZIP end record, rejects archive comments and verifies both file list digests. It reuses downloaded bytes when checking a library.")
+            .AppendLine("Variant names give the OPC choice, nuspec choice and percent choice in order. The first request always sends `Range: bytes=-65536`. A hit means the HTTP 206 response contained the entire central directory and the final three entries with their local headers, in order. The checker uses those bytes alone to verify the size, SHA-512 and SHA3-512 of the nuspec and `dependencies.sum` against `files.sum`. Smaller packages arrive in full. The checker reads the final 22 bytes as the ZIP end record, rejects archive comments and verifies both file list digests. It reuses downloaded bytes when checking a library.")
             .AppendLine()
             .AppendLine("| Variant | Matching checksum pairs | 64 KiB hits | Largest tail (bytes) | Libraries | Relationships changed | Checksum verifier and SDK |")
             .AppendLine("|---|---:|---:|---:|---:|---:|---|");
@@ -115,9 +116,25 @@ class Report
         }
     }
 
-    public void Add(Options options, List<Row> rows, string status)
+    public void Add(Options options, List<Row> rows, string status, SuffixGraph? resolution)
     {
         Console.WriteLine(status);
+        if (resolution != null)
+        {
+            if (resolutions.Length == 0)
+            {
+                resolutions.AppendLine("## Suffix-only project resolution").AppendLine()
+                    .AppendLine($"The resolver starts from the two references in [Example.csproj](../csharp-example/Example.csproj). It selects the nearest dependency group for `{resolution.Framework}` in each verified nuspec and follows inclusive lower bounds. It reads no lock file or package index. The server accepts only `Range: bytes=-65536` and refuses to return a whole archive. Each package takes one HTTP 206 response. The table counts response bodies and uses the full sizes from `Content-Range`.")
+                    .AppendLine()
+                    .AppendLine("The resolver checks consistency with the returned `files.sum`. Authenticating that list would require a trusted digest. The separate SDK restore checks package versions and dependency edges after resolution. Its traffic is excluded.")
+                    .AppendLine();
+                foreach (var (parent, children) in resolution.Edges)
+                    resolutions.AppendLine($"- `{parent}` depends on " + (children.Length == 0 ? "no other packages" : string.Join(", ", children.Select(c => $"`{c}`"))) + ".");
+                resolutions.AppendLine().AppendLine("| Variant | Requests | Bytes fetched | Archive bytes | Fetched |")
+                    .AppendLine("|---|---:|---:|---:|---:|");
+            }
+            resolutions.AppendLine(FormattableString.Invariant($"| {options.Label} | {resolution.Edges.Count} | {resolution.Fetched} | {resolution.Total} | {100.0 * resolution.Fetched / resolution.Total:F2}% |"));
+        }
         measurements.AddRange(rows.Select(row => (options.Label, row)));
         summary.AppendLine($"| [{options.Label}]({options.Label}/packages.sum) | {rows.Count} | {rows.Count(r => r.Ranges.Fits)}/{rows.Count} | {rows.Max(r => r.Ranges.Tail)} | {rows.Count(r => r.Ranges.Library != null)} | {rows.Count(r => r.Updated)} | {status} |");
         details.AppendLine($"## {options.Label}").AppendLine()
@@ -139,9 +156,9 @@ class Report
         var groups = measurements.GroupBy(m => m.Row.Package.Target);
         int hits = groups.Count(group => group.All(m => m.Row.Ranges.Fits));
         var largest = measurements.MaxBy(m => m.Row.Ranges.Tail);
-        string result = $"The first 64 KiB request covered both items for **{hits} of {graph.Order.Count} packages** " +
+        string result = $"The first 64 KiB request covered the nuspec, `dependencies.sum`, `files.sum` and the central directory for **{hits} of {graph.Order.Count} packages** " +
             $"in every tested variant. The largest tail was **{largest.Row.Ranges.Tail} bytes** " +
             $"for `{largest.Row.Package.Target}` in `{largest.Variant}`.";
-        return (summary.ToString() + "\n" + result + "\n\n" + details).ReplaceLineEndings("\n").TrimEnd() + "\n";
+        return (summary.ToString() + "\n" + result + "\n\n" + (resolutions.Length == 0 ? "" : resolutions.ToString() + "\n") + details).ReplaceLineEndings("\n").TrimEnd() + "\n";
     }
 }

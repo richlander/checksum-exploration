@@ -77,8 +77,9 @@ try
                          packed.RelUpdated, ranges));
         }
         File.WriteAllBytes(Path.Combine(sums, "packages.sum"), Checksums.List(graph.Roots.Select(t => project[t])));
-        string status = example ? await Client.Check(temp, feed, sums, graph.Roots) : "Not requested";
-        report.Add(options, rows, status);
+        var resolution = example ? await server.ResolveExample(feed) : null;
+        string status = resolution != null ? await Client.Check(temp, feed, sums, graph.Roots, resolution) : "Not requested";
+        report.Add(options, rows, status, resolution);
         File.WriteAllText(Path.Combine(output, "REPORT.md"), report.ToString());
     }
 }

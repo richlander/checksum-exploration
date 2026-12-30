@@ -87,6 +87,7 @@ static class ZipFormat
             output.Add(name, path == "_rels/.rels" && options.Rename
                 ? RewriteRelationship(data, p.Nuspec, lower, out updated) : data);
         }
+        string spec = options.Rename ? lower : p.Nuspec;
         byte[] Dependencies() => Checksums.List(p.Dependencies.Select(t => observations[t]));
         var dependencies = Dependencies();
         output.Add("dependencies.sum", dependencies);
@@ -101,11 +102,14 @@ static class ZipFormat
                 using var writer = entry.Open();
                 writer.Write(data);
             }
-            foreach (var name in output.Keys.Order(Checksums.ByBytes)) Add(name, output[name]);
+            foreach (var name in output.Keys.Order(Checksums.ByBytes))
+                if (name != spec && name != "dependencies.sum") Add(name, output[name]);
+            Add(spec, output[spec]);
+            Add("dependencies.sum", dependencies);
             Add("files.sum", files);
         }
         var bytes = buffer.ToArray();
-        DirectoryOffset(bytes); // Check the comment rule on every checksum-style output.
+        CheckOrder(bytes, CentralDirectory(bytes, 0).ToArray());
         // Use the same dependency observations for both passes. Rebuild the file
         // list from the finished archive so the second pass sees the extracted bytes.
         using var packed = new ZipArchive(new MemoryStream(bytes));
@@ -123,6 +127,31 @@ static class ZipFormat
 
     public static int U16(byte[] bytes, int pos) => BinaryPrimitives.ReadUInt16LittleEndian(bytes.AsSpan(pos));
     public static int I32(byte[] bytes, int pos) => BinaryPrimitives.ReadInt32LittleEndian(bytes.AsSpan(pos));
+
+    public static string Name(byte[] tail, int pos) =>
+        Encoding.UTF8.GetString(tail, pos + 46, U16(tail, pos + 28));
+
+    public static void CheckOrder(byte[] tail, int[] cd)
+    {
+        static bool IsSpec(string name) => !name.Contains('/') &&
+            name.EndsWith(".nuspec", StringComparison.OrdinalIgnoreCase);
+        if (cd.Length < 3 || !IsSpec(Name(tail, cd[^3])) ||
+            Name(tail, cd[^2]) != "dependencies.sum" || Name(tail, cd[^1]) != "files.sum")
+            throw new InvalidDataException("Expected the nuspec, dependencies.sum and files.sum last, in order");
+
+        // The central directory can be ordered differently from the local records.
+        int spec = I32(tail, cd[^3] + 42);
+        int dependencies = I32(tail, cd[^2] + 42);
+        int files = I32(tail, cd[^1] + 42);
+        if (spec < 0 || dependencies <= spec || files <= dependencies || files >= DirectoryOffset(tail))
+            throw new InvalidDataException("Invalid local header order");
+        foreach (var pos in cd[..^3])
+        {
+            string name = Name(tail, pos);
+            if (I32(tail, pos + 42) >= spec || IsSpec(name) || name is "dependencies.sum" or "files.sum")
+                throw new InvalidDataException($"Unexpected entry or order for {name}");
+        }
+    }
 
     // The end record of a comment-free classic ZIP occupies the final 22 bytes.
     public static int DirectoryOffset(byte[] bytes)

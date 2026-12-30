@@ -2,7 +2,7 @@
 
 This C# tool makes test archives for the [NuGet Package Integrity Proposal](https://gist.github.com/richlander/0e3a0abdbff6d03faa5c96824a4024e4). A repack has a published ID and version with **different bytes**. Never publish it, use it as a migration, or install it in your normal package cache. The [report](../repacked/REPORT.md) and checksum files are safe to inspect without creating archives.
 
-Run from the repository root on Linux with the .NET 11 SDK, SHA3-512 support, Bash, Info-ZIP, OpenSSL, GNU core utilities, awk and sed. The project uses the SDK’s NuGet version parser. These commands isolate the tool build as well as the test restores. Each output directory must be empty or new.
+Run from the repository root on Linux with the .NET 11 SDK, SHA3-512 support, Bash, Info-ZIP, OpenSSL, GNU core utilities, awk and sed. The project uses the SDK’s NuGet version parser and framework selection library. These commands isolate the tool build as well as the test restores. Each output directory must be empty or new.
 
 ```sh
 scratch=$(mktemp -d)
@@ -48,7 +48,7 @@ Under the [proposal](../README.md#file-names-and-required-facts), `pack` can omi
 
 ## Compression and checksum stability
 
-The repacker removes `.signature.p7s` and directory entries. It adds `dependencies.sum`, orders files by their UTF-8 names and writes `files.sum` last. It fixes the timestamp at 1980-01-01 00:00:00 and uses [NuGet’s compression setting](https://github.com/NuGet/NuGet.Client/blob/dev/src/NuGet.Core/NuGet.Packaging/PackageCreation/Authoring/PackageBuilder.cs), `CompressionLevel.Optimal`.
+The repacker removes `.signature.p7s` and directory entries. It sorts the ordinary entries by their UTF-8 names. It then writes the root nuspec, `dependencies.sum` and `files.sum`, in that order. It rejects any other order in the local records or the central directory. It fixes the timestamp at 1980-01-01 00:00:00 and uses [NuGet’s compression setting](https://github.com/NuGet/NuGet.Client/blob/dev/src/NuGet.Core/NuGet.Packaging/PackageCreation/Authoring/PackageBuilder.cs), `CompressionLevel.Optimal`.
 
 The tool writes each archive once. It generates `dependencies.sum` twice from the same dependency observations and generates `files.sum` from the original files and again from the uncompressed ZIP entries. Each pair must match byte for byte, including the copy inside the archive.
 
@@ -58,13 +58,20 @@ The [size tables](../repacked/REPORT.md#runs) show each checksum file’s raw si
 
 ## What the checks establish
 
-- The tool checks that the ZIP end record occupies the final 22 bytes and declares a zero-length archive comment. The first request always sends `Range: bytes=-65536`. The server returns the whole archive if it is smaller. The checker validates HTTP 206 and the response range, then reads the directory offset from the end record and the `files.sum` offset from the directory.
-- A hit means that the first response included the whole directory and `files.sum` with its local header. The checker fetches only the missing prefix if the list starts earlier. If the directory itself starts earlier, the checker first fetches its missing bytes to discover the list offset. It verifies both list digests against the values computed at pack time. The [Tail column](../repacked/REPORT.md#runs) is a measurement derived from the returned offsets.
+- The tool checks that the ZIP end record occupies the final 22 bytes and declares a zero-length archive comment. The first request always sends `Range: bytes=-65536`. The server returns the whole archive if it is smaller. The checker validates HTTP 206 and the response range, then reads the directory offset from the end record and the three local header offsets from the directory.
+- A hit means that the first response included the whole directory and all three final entries with their local headers. The [Tail column](../repacked/REPORT.md#runs) measures the bytes from the nuspec local header through the end of the archive. For a miss the checker requests only the missing prefix, starting with the directory if needed.
+- The checker decompresses the three entries and verifies the size, SHA-512 and SHA3-512 of the nuspec and `dependencies.sum` using the returned `files.sum`. The range test separately checks both digests of the list against the packer’s observations.
 - When a package has a DLL under `lib/`, the checker validates the first such entry. It reuses bytes already in the response and requests only the remaining bytes. It decompresses the library and verifies its size and both digests against the downloaded list.
 - `--check-example` is for the example project graph. It runs [verify.sh](../csharp-example/verify.sh) in repack mode. The verifier reads both lists from the ZIP, compares them with the saved copies and independently rebuilds the checksums. Its nuspec parser covers the single-line bare versions in this graph. The catalog checks apply to the published originals only.
 - An isolated prerequisite restore obtains any missing .NET 8 targeting and host packs. The test restore has only the local feed and a fresh packages folder. The tool compares the restored graph, cached archives and root checksum files with the repack. It removes the scratch folders afterward. Successful extraction by today’s SDK says nothing about future checksum enforcement.
 
-Run `dotnet run --project repack/tests` to check the 65,536-byte boundary, missing bytes from the list or directory, and rejection of ZIP archive comments. These tests use in-memory ZIP fixtures and a loopback HTTP server.
+### Suffix-only project resolution
+
+With `--check-example`, a separate [resolver](SuffixGraph.cs) starts from the literal references and target framework in `Example.csproj`. It discovers transitive dependencies from the returned nuspecs. It reads neither the packing graph nor `packages.sum`. The loopback endpoint accepts one type of request, `Range: bytes=-65536`, and refuses archives small enough to arrive in full. Each response must contain all three entries and the directory. A missing byte fails this test. The [report](../repacked/REPORT.md#suffix-only-project-resolution) counts the response bodies and sums the archive lengths given in `Content-Range`.
+
+The resolver reads each verified nuspec, uses NuGet’s framework reducer to select the nearest dependency group and follows inclusive lower bounds. This example has one version per package ID. The resolver rejects conflicting versions and does no MSBuild evaluation or version negotiation. Checking against a list from the same response establishes internal consistency. An independent trusted digest is needed to authenticate that list. The tool compares the resulting package versions and edges with a separate SDK restore.
+
+Run `dotnet run --project repack/tests` to check the 65,536-byte boundary, incomplete suffixes, invalid entry orders, changes to either listed metadata file and ZIP archive comments. The resolver tests reject a full response and a suffix missing one byte of the nuspec header. These tests use in-memory ZIP fixtures, a loopback HTTP server and simulated HTTP responses.
 
 ## Measuring archive variation
 

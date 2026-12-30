@@ -11,6 +11,7 @@
     <InternalsVisibleTo Include="RangeTests" />
     <EmbeddedResource Include="measure/results.tsv" LogicalName="comparison.tsv" />
     <FrameworkReference Include="Microsoft.AspNetCore.App" />
+    <Reference Include="NuGet.Frameworks" HintPath="$(MSBuildBinPath)/NuGet.Frameworks.dll" />
     <Reference Include="NuGet.Versioning" HintPath="$(MSBuildBinPath)/NuGet.Versioning.dll" />
   </ItemGroup>
 </Project>

@@ -35,7 +35,7 @@ static class Client
         if (result.Code != 0) throw new InvalidOperationException(result.Output);
     }
 
-    public static async Task<string> Check(string temp, string feed, string sums, string[] targets)
+    public static async Task<string> Check(string temp, string feed, string sums, string[] targets, SuffixGraph graph)
     {
         var sandbox = Directory.CreateTempSubdirectory(Path.GetFileName(feed) + "-");
         try
@@ -71,6 +71,7 @@ static class Client
             return "Verifier passed. Restore failed. " + result.Output.Trim().Replace("\n", " ").Replace(temp, "<scratch>");
         }
         var assets = JsonDocument.Parse(File.ReadAllBytes(Path.Combine(temp, "obj", "project.assets.json")));
+        graph.Compare(assets.RootElement);
         var restored = assets.RootElement.GetProperty("libraries").EnumerateObject()
             .Where(p => p.Value.GetProperty("type").GetString() == "package")
             .Select(p => p.Name.ToLowerInvariant().Replace('/', ' ')).Order(StringComparer.Ordinal);

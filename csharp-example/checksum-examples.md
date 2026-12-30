@@ -751,7 +751,9 @@ for folder in packages/*/*; do
 
     if $repacked; then
         unzip -Z1 "$archive" > checks/order
-        [[ $(tail -1 checks/order) == files.sum ]]
+        [[ $(tail -3 checks/order | head -1) =~ ^[^/]+[.][Nn][Uu][Ss][Pp][Ee][Cc]$ ]]
+        [[ $(tail -2 checks/order) == $'dependencies.sum\nfiles.sum' ]]
+        [[ $(grep -cxF dependencies.sum checks/order) == 1 ]]
         [[ $(grep -cxF files.sum checks/order) == 1 ]]
         ! grep -qxF .signature.p7s checks/order || exit 1
         unzip -p "$archive" files.sum > checks/embedded
