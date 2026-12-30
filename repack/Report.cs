@@ -1,6 +1,7 @@
 using System.Text;
 
-record Row(Package Package, int Size, int Files, int Dependencies, int Tail, bool Updated, Slice? Slice);
+record Row(Package Package, int Size, int Files, int Dependencies,
+           long CompressedFiles, long CompressedDependencies, int Tail, bool Updated, Slice? Slice);
 
 class Report
 {
@@ -21,7 +22,11 @@ class Report
             .AppendLine()
             .AppendLine($"This run used .NET {Environment.Version}. The input has {roots.Count} package versions. Following every nuspec group at its inclusive lower bound adds {graph.Order.Count - roots.Count} more. All {graph.Order.Count} published sizes and SHA-512 digests matched the NuGet catalog. The repacks have no catalog or transparency log records.")
             .AppendLine()
-            .AppendLine("The consumer packages.sum covers only the input versions. The package directories include all lower bounds. Every row below gives byte counts. Tail counts start at the files.sum local header and include the central directory and end record.")
+            .AppendLine("The consumer’s `packages.sum` covers the input versions. The package directories include all lower bounds. The digest of `files.sum` identifies the package content. The archive digests in the checked-in files come from one run. Another machine can produce different ZIP bytes and archive digests. This is expected.")
+            .AppendLine()
+            .AppendLine("The tool writes each archive once with `CompressionLevel.Optimal`, fixed entry order and fixed timestamps. It generates both checksum files twice and checks that their bytes agree for the same inputs. If a dependency archive changes, its size or digest can change the parent’s `dependencies.sum` and therefore its `files.sum`.")
+            .AppendLine()
+            .AppendLine("All sizes are in bytes. Published and repacked sizes cover the entire archive. Each checksum column gives the uncompressed file size followed by its compressed ZIP payload size, excluding headers. The total size change also reflects signature removal, optional packaging files and recompression. The tail starts at the local header for `files.sum` and includes the central directory and end record.")
             .AppendLine()
             .AppendLine("## Packing order with complete dependency lists")
             .AppendLine()
@@ -43,9 +48,9 @@ class Report
             .AppendLine()
             .AppendLine("## Runs")
             .AppendLine()
-            .AppendLine("Variant names give the OPC choice, nuspec choice and percent choice in order. Each run packs every archive twice and compares all bytes. Each suffix request must return HTTP 206 and contain the full list and ZIP directory. Library requests fetch a single stored entry including its local header. The client checks its size and both hashes against the list from the suffix. Packages without a DLL under lib have no library request.")
+            .AppendLine("Variant names give the OPC choice, nuspec choice and percent choice in order. Each suffix request must return HTTP 206 and contain the full list and ZIP directory. Library requests fetch one entry including its local header. The client decompresses the list and the library before checking the library’s size and both hashes. Packages without a DLL under lib have no library request.")
             .AppendLine()
-            .AppendLine("| Variant | Repeated builds | Suffixes | Libraries | Relationships changed | Checksum verifier and SDK |")
+            .AppendLine("| Variant | Matching checksum pairs | Suffixes | Libraries | Relationships changed | Checksum verifier and SDK |")
             .AppendLine("|---|---:|---:|---:|---:|---|");
         if (escaped.Count > 0)
         {
@@ -82,7 +87,7 @@ class Report
         Console.WriteLine(status);
         summary.AppendLine($"| [{options.Label}]({options.Label}/packages.sum) | {rows.Count} | {rows.Count} | {rows.Count(r => r.Slice != null)} | {rows.Count(r => r.Updated)} | {status} |");
         details.AppendLine($"## {options.Label}").AppendLine()
-            .AppendLine("| Package | Published | Repacked | files.sum | dependencies.sum | Tail | Library range (inclusive) |")
+            .AppendLine("| Package | Published | Repacked | files.sum (raw / ZIP) | dependencies.sum (raw / ZIP) | Tail | Library range (inclusive) |")
             .AppendLine("|---|---:|---:|---:|---:|---:|---|");
         foreach (var row in rows.OrderByDescending(r => graph.Roots.Contains(r.Package.Target))
                                 .ThenBy(r => r.Package.Target, StringComparer.Ordinal))
@@ -90,7 +95,7 @@ class Report
             var p = row.Package;
             var path = $"{options.Label}/packages/{p.Target.Replace(' ', '/')}";
             string range = row.Slice is Slice s ? $"{s.Path} ({s.Start}–{s.Start + s.Bytes - 1})" : "None";
-            details.AppendLine($"| {p.Target} | {p.Bytes.Length} | {row.Size} | [{row.Files}]({path}/files.sum) | [{row.Dependencies}]({path}/dependencies.sum) | {row.Tail} | {range} |");
+            details.AppendLine($"| {p.Target} | {p.Bytes.Length} | {row.Size} | [{row.Files}]({path}/files.sum) / {row.CompressedFiles} | [{row.Dependencies}]({path}/dependencies.sum) / {row.CompressedDependencies} | {row.Tail} | {range} |");
         }
         details.AppendLine();
     }

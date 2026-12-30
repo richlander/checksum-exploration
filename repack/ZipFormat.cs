@@ -9,13 +9,19 @@ record Options(bool Opc, bool Rename, bool Decode)
     public string Label => $"{(Opc ? "keep" : "drop")}-{(Rename ? "rename" : "keep")}-{(Decode ? "decode" : "keep")}";
 }
 
-record Packed(byte[] Archive, byte[] Files, byte[] Dependencies, int Tail, bool RelUpdated);
+record Packed(byte[] Archive, byte[] Files, byte[] Dependencies, int Tail, bool RelUpdated,
+              long CompressedFiles, long CompressedDependencies);
 
 static class ZipFormat
 {
     public static Dictionary<string, byte[]> Read(byte[] bytes)
     {
         using var zip = new ZipArchive(new MemoryStream(bytes));
+        return Read(zip);
+    }
+
+    static Dictionary<string, byte[]> Read(ZipArchive zip)
+    {
         var result = new Dictionary<string, byte[]>();
         foreach (var e in zip.Entries)
         {
@@ -56,7 +62,7 @@ static class ZipFormat
         return result;
     }
 
-    public static Packed Pack(Package p, Options options, byte[] dependencies)
+    public static Packed Pack(Package p, Options options, IReadOnlyDictionary<string, string> observations)
     {
         var output = new Dictionary<string, byte[]>();
         var seen = new HashSet<string>();
@@ -81,6 +87,8 @@ static class ZipFormat
             output.Add(name, path == "_rels/.rels" && options.Rename
                 ? RewriteRelationship(data, p.Nuspec, lower, out updated) : data);
         }
+        byte[] Dependencies() => Checksums.List(p.Dependencies.Select(t => observations[t]));
+        var dependencies = Dependencies();
         output.Add("dependencies.sum", dependencies);
         var files = Files(p.Target, output);
         using var buffer = new MemoryStream();
@@ -89,9 +97,8 @@ static class ZipFormat
         {
             void Add(string name, byte[] data)
             {
-                var entry = zip.CreateEntry(name, CompressionLevel.NoCompression);
+                var entry = zip.CreateEntry(name, CompressionLevel.Optimal);
                 entry.LastWriteTime = new DateTimeOffset(1980, 1, 1, 0, 0, 0, TimeSpan.Zero);
-                entry.ExternalAttributes = 0;
                 using var writer = entry.Open();
                 writer.Write(data);
             }
@@ -100,9 +107,19 @@ static class ZipFormat
             Add("files.sum", files);
         }
         var bytes = buffer.ToArray();
-        // ZipArchive writes the host OS into "version made by". Use DOS on every platform.
-        foreach (var offset in CentralDirectory(bytes, 0)) bytes[offset + 5] = 0;
-        return new(bytes, files, dependencies, bytes.Length - start, updated);
+        // Use the same dependency observations for both passes. Rebuild the file
+        // list from the finished archive so the second pass sees the extracted bytes.
+        using var packed = new ZipArchive(new MemoryStream(bytes));
+        var entries = Read(packed);
+        if (!dependencies.AsSpan().SequenceEqual(Dependencies()) ||
+            !dependencies.AsSpan().SequenceEqual(entries["dependencies.sum"]))
+            throw new InvalidDataException($"dependencies.sum differs for {p.Target}");
+        if (!files.AsSpan().SequenceEqual(Files(p.Target, entries)) ||
+            !files.AsSpan().SequenceEqual(entries["files.sum"]))
+            throw new InvalidDataException($"files.sum differs for {p.Target}");
+        return new(bytes, files, dependencies, bytes.Length - start, updated,
+                   packed.GetEntry("files.sum")!.CompressedLength,
+                   packed.GetEntry("dependencies.sum")!.CompressedLength);
     }
 
     public static int U16(byte[] bytes, int pos) => BinaryPrimitives.ReadUInt16LittleEndian(bytes.AsSpan(pos));
@@ -118,8 +135,9 @@ static class ZipFormat
         if (pos < 0 || pos + I32(bytes, end + 12) != end) throw new InvalidDataException("Bad directory extent");
         for (int n = U16(bytes, end + 10); n > 0; n--)
         {
-            if (I32(bytes, pos) != 0x02014b50 || U16(bytes, pos + 10) != 0 || (U16(bytes, pos + 8) & 8) != 0)
-                throw new InvalidDataException("Expected stored ZIP entry");
+            if (I32(bytes, pos) != 0x02014b50 || U16(bytes, pos + 10) is not (0 or 8) ||
+                (U16(bytes, pos + 8) & 9) != 0)
+                throw new InvalidDataException("Expected stored or deflated ZIP entry without a data descriptor");
             yield return pos;
             pos += 46 + U16(bytes, pos + 28) + U16(bytes, pos + 30) + U16(bytes, pos + 32);
         }

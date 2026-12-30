@@ -26,9 +26,9 @@ system.text.encodings.web 9.0.1/buildTransitive/net8.0/_._ sha512:cf83e1357eefb8
 system.text.encodings.web 9.0.1/buildTransitive/netcoreapp2.0/System.Text.Encodings.Web.targets size:649
 system.text.encodings.web 9.0.1/buildTransitive/netcoreapp2.0/System.Text.Encodings.Web.targets sha3-512:3c320344c0427cca6e2b65998459b4b61672c8ff821c2a89ebc56d4f8d801ca707a7cae9816dfeb66f491fe27f8da26a25f267f883278878757b3a8fbda95a36
 system.text.encodings.web 9.0.1/buildTransitive/netcoreapp2.0/System.Text.Encodings.Web.targets sha512:21fc9d4ae13d7fcae54a377ac97069ba952c4fd60072baa8e2056fb66c8babbcd6e8b4adbb98203ed073c5d7c477ba19d298d0d17d1f8c46d74f74cc60442481
-system.text.encodings.web 9.0.1/dependencies.sum size:2190
-system.text.encodings.web 9.0.1/dependencies.sum sha3-512:a5d4bdb2b605fbe614c4461840a9d950671a82af19ada6a4ec063d3820ff0ed99aa64860281744da5d35b3070e2be381a35854590f83efec4d94df9961c0da6f
-system.text.encodings.web 9.0.1/dependencies.sum sha512:66cfb94fa603c46f93e535b2afe20e61d68f57e9ba6065710b00b617f38136108203ffe5f58a7062f6130654b944f06e73a697088a22fcb23dd6ff01cb8531f9
+system.text.encodings.web 9.0.1/dependencies.sum size:2188
+system.text.encodings.web 9.0.1/dependencies.sum sha3-512:7b764e750f2c2d199a639b60ad829bc6aac6dec869607448cf31659db2096881fed938ba052344863f4fedb7860c25bece9b40227e2901d8e8da3a121f53b59c
+system.text.encodings.web 9.0.1/dependencies.sum sha512:99b92c631b6354566e5ed66dcdd10372968c6120139c31166657ba70f3185a8cd707a2907851ee07a7de865988675ca96f3ef3c98ada3d19fd01f1ab37a2d408
 system.text.encodings.web 9.0.1/lib/net462/System.Text.Encodings.Web.dll size:79656
 system.text.encodings.web 9.0.1/lib/net462/System.Text.Encodings.Web.dll sha3-512:ce451343aeed5e9f60682efa9288b9b32081da72a83295dd3092a69c98de2d54289bcbd2f71da6236bfd72830c0b8c978fb029a549e973b10aa26af493d01638
 system.text.encodings.web 9.0.1/lib/net462/System.Text.Encodings.Web.dll sha512:f0467217ffb4324d3a5b6cde00b4440046ad602d192eececbfb71e4e4e35190651d62403f3277e3bf914ebf645be0bf81467f410a1fe2b0365883b319c17fd8a

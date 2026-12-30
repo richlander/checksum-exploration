@@ -398,10 +398,18 @@ class RepackTests(unittest.TestCase):
                 observed.add(package)
         self.assertEqual(observed, set(sizes))
         section = report.split("## " + folder.name + "\n", 1)[1].split("\n## ", 1)[0]
-        rows = re.findall(r"^\| ([^|]+) \| \d+ \| (\d+) \| \[(\d+)\].*? \| \[(\d+)\]", section, re.M)
-        self.assertEqual({t: (int(f), int(d)) for t, _, f, d in rows}, sizes)
-        for t, size, _, _ in rows:
-            self.assertTrue(any(f"{t} size:{size}\n".encode() in raw for raw in lists.values()))
+        rows = re.findall(
+            r"^\| ([^|]+) \| \d+ \| (\d+) \| "
+            r"\[(\d+)\]\([^)]+\) / (\d+) \| \[(\d+)\]\([^)]+\) / (\d+) \| (\d+) \|",
+            section, re.M)
+        self.assertEqual(len(rows), len(sizes))
+        self.assertEqual({t: (int(f), int(d)) for t, _, f, _, d, _, _ in rows}, sizes)
+        for target, size, _, files_zip, _, deps_zip, tail in rows:
+            self.assertTrue(any(f"{target} size:{size}\n".encode() in raw for raw in lists.values()))
+            # The tail includes the files.sum payload and the ZIP directory.
+            # The dependencies.sum payload must fit entirely before the tail.
+            self.assertTrue(0 < int(files_zip) < int(tail))
+            self.assertTrue(0 < int(deps_zip) < int(size) - int(tail))
 
 
 if __name__ == "__main__":

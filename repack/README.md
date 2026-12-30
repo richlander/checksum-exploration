@@ -14,13 +14,13 @@ dotnet build repack
 dotnet run --no-build --project repack -- Newtonsoft.Json 13.0.3 "$scratch/single" \
     --opc keep --nuspec rename --percent decode --keep-archives
 
-# Reproduce every checked-in variant, including the independent verifier and SDK restores.
+# Run all eight variants, including the independent verifier and SDK restores.
 dotnet run --no-build --project repack -- --project csharp-example/packages.sum "$scratch/results" \
     --matrix --check-example
-diff -r repacked "$scratch/results"
+cat "$scratch/results/REPORT.md"
 ```
 
-The last comparison includes the runtime version in the report. Compare the variant directories alone to check checksum bytes across runtime versions.
+The checked-in report and archive digests describe one run. ZIP bytes can differ on another machine. The verifier checks each run against its own archives.
 
 ## Choices
 
@@ -36,7 +36,7 @@ The tool reports the original mixed-case nuspecs and paths containing `%`. Prese
 
 The default run retains checksum files and a Markdown report. `--keep-archives` also retains the feeds under `OUTPUT/feeds`. Use that flag only with disposable storage. The tool has no upload operation. Its range server listens on a temporary loopback port.
 
-## Pack order and reproducibility
+## Pack order
 
 The tool downloads the exact versions from nuget.org and compares each original archive’s size and SHA-512 with its catalog record. In project mode it also checks all three input facts against the published packages. It follows every nuspec group recursively. A bare version is an inclusive minimum. An absent, floating or exclusive minimum fails this experiment. A cycle or missing download also fails because this experiment needs a complete graph.
 
@@ -46,11 +46,19 @@ For example, `System.Text.Json` needs the repacked digests of `System.IO.Pipelin
 
 Under the [proposal](../README.md#file-names-and-required-facts), `pack` can omit unavailable sibling entries with a warning. That removes the need to wait for those two digests. The shell verifier checks the stricter experiment here. Its requirement that every lower bound appear applies only to these complete examples.
 
-The repacker removes `.signature.p7s` and directory entries. It adds `dependencies.sum`, orders files by their UTF-8 names and writes `files.sum` last. It uses classic ZIP with stored entries, UTF-8 names, a fixed 1980-01-01 00:00:00 timestamp, zero external attributes and a fixed DOS host byte. Stored entries avoid compressor version differences. They make these archives much larger than the compressed originals. The size change measures that choice as well as the change in metadata. The tool builds each output twice and compares all bytes.
+## Compression and checksum stability
+
+The repacker removes `.signature.p7s` and directory entries. It adds `dependencies.sum`, orders files by their UTF-8 names and writes `files.sum` last. It fixes the timestamp at 1980-01-01 00:00:00 and uses [NuGet’s compression setting](https://github.com/NuGet/NuGet.Client/blob/dev/src/NuGet.Core/NuGet.Packaging/PackageCreation/Authoring/PackageBuilder.cs), `CompressionLevel.Optimal`.
+
+The tool writes each archive once. It generates `dependencies.sum` twice from the same dependency observations and generates `files.sum` from the original files and again from the uncompressed ZIP entries. Each pair must match byte for byte, including the copy inside the archive.
+
+The digest of `files.sum` identifies the content. Recompressing the same files can change the archive digest while leaving that list unchanged. A parent that records a different dependency digest has different inputs. Its `dependencies.sum` changes, and so does its `files.sum`.
+
+The [size tables](../repacked/REPORT.md#runs) show each checksum file’s raw size and its compressed payload size. The difference between the published and repacked archive sizes also includes ZIP metadata, recompression, the removed signature and any dropped OPC files.
 
 ## What the checks establish
 
-- Each run requests exactly the suffix starting at the local header for `files.sum`. It checks the HTTP 206 response and byte range, reads the end record and central directory, and checks both list digests against the values computed at pack time. No published log authenticates a test build.
-- When a package has a DLL under `lib/`, a second range request fetches the first such entry, including its local header. The checker uses only directory offsets from the suffix. It verifies the uncompressed size and both digests against the downloaded list.
+- Each run requests exactly the suffix starting at the local header for `files.sum`. It checks the HTTP 206 response and byte range, reads the end record and central directory, decompresses `files.sum` and checks both list digests against the values computed at pack time. No published log authenticates a test build.
+- When a package has a DLL under `lib/`, a second range request fetches the first such entry, including its local header. The checker uses only directory offsets from the suffix. It decompresses the library and verifies its size and both digests against the downloaded list.
 - `--check-example` is for the example project graph. It runs [verify.sh](../csharp-example/verify.sh) in repack mode. The verifier reads both lists from the ZIP, compares them with the saved copies and independently rebuilds the checksums. Its nuspec parser covers the single-line bare versions in this graph. The catalog checks apply to the published originals only.
 - An isolated prerequisite restore obtains any missing .NET 8 targeting and host packs. The test restore has only the local feed and a fresh packages folder. The tool compares the restored graph, cached archives and root checksum files with the repack. It removes the scratch folders afterward. Successful extraction by today’s SDK says nothing about future checksum enforcement.

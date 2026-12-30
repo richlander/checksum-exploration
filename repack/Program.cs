@@ -63,11 +63,7 @@ try
         var rows = new List<Row>();
         foreach (var p in graph.Order)
         {
-            var deps = Checksums.List(p.Dependencies.Select(t => observations[t]));
-            var packed = ZipFormat.Pack(p, options, deps);
-            var again = ZipFormat.Pack(p, options, deps);
-            if (!packed.Archive.AsSpan().SequenceEqual(again.Archive))
-                throw new InvalidDataException($"Non-reproducible output for {p.Target}");
+            var packed = ZipFormat.Pack(p, options, observations);
             var slice = await server.Test(p.Target, packed);
             observations.Add(p.Target, Checksums.PackageFacts(p.Target, packed.Archive, packed.Files, true));
             if (roots.ContainsKey(p.Target))
@@ -76,7 +72,8 @@ try
             File.WriteAllBytes(Path.Combine(path, "files.sum"), packed.Files);
             File.WriteAllBytes(Path.Combine(path, "dependencies.sum"), packed.Dependencies);
             File.WriteAllBytes(Path.Combine(feed, Package.FileName(p.Target)), packed.Archive);
-            rows.Add(new(p, packed.Archive.Length, packed.Files.Length, deps.Length, packed.Tail,
+            rows.Add(new(p, packed.Archive.Length, packed.Files.Length, packed.Dependencies.Length,
+                         packed.CompressedFiles, packed.CompressedDependencies, packed.Tail,
                          packed.RelUpdated, slice));
         }
         File.WriteAllBytes(Path.Combine(sums, "packages.sum"), Checksums.List(graph.Roots.Select(t => project[t])));

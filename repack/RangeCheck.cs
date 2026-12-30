@@ -1,3 +1,4 @@
+using System.IO.Compression;
 using Microsoft.Extensions.DependencyInjection;
 using System.Net;
 using System.Net.Http.Headers;
@@ -53,18 +54,38 @@ sealed class RangeCheck : IAsyncDisposable
 
     static string Name(byte[] tail, int pos) => Encoding.UTF8.GetString(tail, pos + 46, U16(tail, pos + 28));
 
+    // The response starts at the local header. Only the suffix also contains
+    // the directory, so limit the decompressor to this entry's payload.
+    static byte[] Extract(byte[] response, int end, byte[] tail, int directoryEntry)
+    {
+        string name = Name(tail, directoryEntry);
+        int method = U16(tail, directoryEntry + 10);
+        int compressed = I32(tail, directoryEntry + 20);
+        int size = I32(tail, directoryEntry + 24);
+        int header = 30 + U16(response, 26) + U16(response, 28);
+        if (I32(response, 0) != 0x04034b50 || U16(response, 8) != method ||
+            I32(response, 18) != compressed || I32(response, 22) != size ||
+            compressed != end - header || Encoding.UTF8.GetString(response, 30, U16(response, 26)) != name)
+            throw new InvalidDataException($"Bad local header for {name}");
+        if (method == 0 && compressed == size) return response[header..end];
+        if (method != 8) throw new InvalidDataException($"Invalid compression for {name}");
+        using var payload = new MemoryStream(response, header, compressed, writable: false);
+        using var deflate = new DeflateStream(payload, CompressionMode.Decompress);
+        var data = new byte[size];
+        deflate.ReadExactly(data);
+        if (deflate.ReadByte() != -1) throw new InvalidDataException($"Unexpected length for {name}");
+        return data;
+    }
+
     public async Task<Slice?> Test(string target, Packed p)
     {
         archive = p.Archive;
         int start = archive.Length - p.Tail;
         byte[] tail = await Fetch(start, p.Tail, true);
         int[] cd = CentralDirectory(tail, start).ToArray();
-        int content = 30 + U16(tail, 26) + U16(tail, 28);
-        if (I32(tail, 0) != 0x04034b50 || Name(tail, cd[^1]) != "files.sum" ||
-            Encoding.UTF8.GetString(tail, 30, U16(tail, 26)) != "files.sum" ||
-            I32(tail, cd[^1] + 42) != start || content + I32(tail, 18) != cd[0])
+        if (Name(tail, cd[^1]) != "files.sum" || I32(tail, cd[^1] + 42) != start)
             throw new InvalidDataException($"Bad files.sum tail for {target}");
-        var files = tail[content..cd[0]];
+        var files = Extract(tail, cd[0], tail, cd[^1]);
         if (Checksums.Sha(files) != Checksums.Sha(p.Files) || Checksums.Sha3(files) != Checksums.Sha3(p.Files))
             throw new InvalidDataException("Wrong files.sum digest");
 
@@ -77,10 +98,8 @@ sealed class RangeCheck : IAsyncDisposable
         int length = I32(tail, cd[index + 1] + 42) - offset;
         if (length + tail.Length >= archive.Length) throw new InvalidDataException("Expected a partial download");
         byte[] local = await Fetch(offset, length, false);
-        int header = 30 + U16(local, 26) + U16(local, 28);
-        if (I32(local, 0) != 0x04034b50 || U16(local, 8) != 0 || I32(local, 18) != local.Length - header ||
-            Encoding.UTF8.GetString(local, 30, U16(local, 26)) != name ||
-            !Encoding.UTF8.GetString(files).Contains(Checksums.Facts(target + "/" + name, local[header..]), StringComparison.Ordinal))
+        var library = Extract(local, local.Length, tail, cd[index]);
+        if (!Encoding.UTF8.GetString(files).Contains(Checksums.Facts(target + "/" + name, library), StringComparison.Ordinal))
             throw new InvalidDataException($"Library mismatch for {target}/{name}");
         return new(name, offset, length);
     }
