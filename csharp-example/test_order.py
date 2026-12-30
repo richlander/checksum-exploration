@@ -1,4 +1,5 @@
 """Offline tests for the proposed checksum format."""
+import csv
 from graphlib import TopologicalSorter
 import hashlib
 from io import BytesIO
@@ -310,6 +311,41 @@ class FileListTests(unittest.TestCase):
 
 
 class RepackTests(unittest.TestCase):
+    def test_archive_comparison(self):
+        root = HERE.parent
+        with (root / "repack/measure/results.tsv").open(encoding="utf-8", newline="") as f:
+            samples = list(csv.DictReader(f, delimiter="\t"))
+        folder = root / "repacked/keep-rename-decode"
+        report = (root / "repacked/REPORT.md").read_text()
+        inputs = {line.rsplit(" ", 1)[0] for line in (HERE / PROJECT).read_text().splitlines()
+                  if " size:" in line}
+        self.assertEqual({r["package"] for r in samples}, inputs)
+        environments = {(r["environment"], r["architecture"], r["runtime"]) for r in samples}
+        self.assertEqual(len(environments), 39)
+        for target in inputs:
+            path = folder / "packages" / target.replace(" ", "/") / FILES
+            expected = hashlib.sha512(path.read_bytes()).hexdigest()
+            rows = [r for r in samples if r["package"] == target]
+            measured = {(r["environment"], r["architecture"], r["runtime"]) for r in rows}
+            self.assertEqual(measured, environments)
+            self.assertEqual(len(rows), len(measured))
+            self.assertEqual({r["files_sum_sha512"] for r in rows}, {expected})
+            for version in ("8.0.28", "9.0.14", "10.0.8", "11.0.0"):
+                for host, arch in (("macOS27.3.1", "Arm64"), ("ubuntu26.04-QEMU", "Arm64"),
+                                   ("ubuntu26.04", "X64")):
+                    self.assertIn((host, arch, version), measured)
+            # Check the reported grouping against digests, independently of lengths.
+            for field in ("archive_sha512", "payloads_sha512"):
+                self.assertEqual(len({r[field] for r in rows}), 3)
+                for r in rows:
+                    self.assertRegex(r[field], r"^[a-f0-9]{128}$")
+            sizes = []
+            for versions in (("8",), ("9",), ("10", "11")):
+                [(size, _, _)] = {(r["archive_bytes"], r["archive_sha512"], r["payloads_sha512"])
+                                  for r in rows if r["runtime"].split(".")[0] in versions}
+                sizes.append(size)
+            self.assertIn(f"| {target} | " + " | ".join(sizes) + " | 3 | 39/39 |", report)
+
     def test_matrix(self):
         root = HERE.parent / "repacked"
         report = (root / "REPORT.md").read_text()

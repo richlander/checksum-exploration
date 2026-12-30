@@ -10,6 +10,19 @@ The tool writes each archive once with `CompressionLevel.Optimal`, fixed entry o
 
 All sizes are in bytes. Published and repacked sizes cover the entire archive. Each checksum column gives the uncompressed file size followed by its compressed ZIP payload size, excluding headers. The total size change also reflects signature removal, optional packaging files and recompression. The tail starts at the local header for `files.sum` and includes the central directory and end record.
 
+## Archive variation across runtimes
+
+Each package was repacked in [**39 environments**](../repack/measure/results.tsv) with the same published input and the same `dependencies.sum` from `keep-rename-decode`. The table gives archive sizes in bytes. Matches use the full SHA-512 digest of each `files.sum` against the checked-in list.
+
+| Package | .NET 8 | .NET 9 | .NET 10 and 11 | Distinct archive digests | `files.sum` matches |
+|---|---:|---:|---:|---:|---:|
+| newtonsoft.json 13.0.3 | 2407723 | 2436303 | 2441164 | 3 | 39/39 |
+| system.io.pipelines 9.0.1 | 199673 | 202036 | 202169 | 3 | 39/39 |
+| system.text.encodings.web 9.0.1 | 268816 | 272420 | 272560 | 3 | 39/39 |
+| system.text.json 9.0.1 | 1836276 | 1859937 | 1861466 | 3 | 39/39 |
+
+Only the .NET version changed the compressed payloads and archive digests in these tests. .NET 8 and 9 each produced a different archive. All tested .NET 10 and 11 builds agreed. At matching runtime versions the digests agreed across macOS Arm64, Linux Arm64 under QEMU and Linux x64. See the [measurement method](../repack/README.md#measuring-archive-variation).
+
 ## Packing order with complete dependency lists
 
 The experiment changed every archive. Recording all 569 dependency relationships in `dependencies.sum` required 17 successive rounds. A parent needs the final bytes of each dependency before it can write its own list. That list changes the parent’s `files.sum` and archive digest in turn.

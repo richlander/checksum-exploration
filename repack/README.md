@@ -62,3 +62,31 @@ The [size tables](../repacked/REPORT.md#runs) show each checksum file’s raw si
 - When a package has a DLL under `lib/`, a second range request fetches the first such entry, including its local header. The checker uses only directory offsets from the suffix. It decompresses the library and verifies its size and both digests against the downloaded list.
 - `--check-example` is for the example project graph. It runs [verify.sh](../csharp-example/verify.sh) in repack mode. The verifier reads both lists from the ZIP, compares them with the saved copies and independently rebuilds the checksums. Its nuspec parser covers the single-line bare versions in this graph. The catalog checks apply to the published originals only.
 - An isolated prerequisite restore obtains any missing .NET 8 targeting and host packs. The test restore has only the local feed and a fresh packages folder. The tool compares the restored graph, cached archives and root checksum files with the repack. It removes the scratch folders afterward. Successful extraction by today’s SDK says nothing about future checksum enforcement.
+
+## Measuring archive variation
+
+The [comparison table](../repacked/REPORT.md#archive-variation-across-runtimes) uses a separate experiment. The [measurement program](measure/Program.cs) runs the same repacker on the same four published packages in each environment. It uses the `keep-rename-decode` choices and holds each package’s dependency observations fixed at the checked-in values. Repacking the entire graph independently on each machine would let a changed child archive digest change the parent’s content.
+
+The test runs one portable .NET 8 assembly with each runtime. For .NET 8.0.28, 9.0.14, 10.0.8 and 11.0.0, it compares macOS 27.3.1 Arm64 with Ubuntu 26.04 Arm64 to vary the OS, and Ubuntu 26.04 Arm64 with Ubuntu 26.04 x64 to vary the architecture. Linux Arm64 runs under QEMU user-mode emulation on the Linux x64 host. The comparison also includes the other installed macOS runtimes and Linux container environments, including Alpine and Azure Linux. Windows and native Linux Arm64 were unavailable.
+
+The [raw measurements](measure/results.tsv) have one row per package, OS, process architecture and runtime version. Repeated runs of the same combination with identical results appear once. The last three columns are SHA-512 digests of the archive, the uncompressed `files.sum` and the compressed payloads. The payload digest covers each entry’s four-byte little-endian compressed length followed by its compressed bytes in directory order. It excludes ZIP headers. The program checks both embedded lists against the fixed inputs and keeps the repacks in memory.
+
+To repeat a measurement, run these commands from the repository root. Use the same input archives and compiled measurement application across machines. Set `runtime` to an exact installed runtime version and `environment` to a label describing the host. Older macOS runtimes need an `openssl` on PATH with SHA3-512 support.
+
+```sh
+scratch=$(mktemp -d)
+trap 'rm -rf "$scratch"' EXIT
+export NUGET_PACKAGES="$scratch/cache"
+dotnet publish repack/measure -c Release -o "$scratch/app"
+mkdir "$scratch/inputs"
+awk '$3 ~ /^size:/ {print $1, $2}' csharp-example/packages.sum |
+while read -r id version; do
+    name="$id.$version.nupkg"
+    curl -fsSL "https://api.nuget.org/v3-flatcontainer/$id/$version/$name" -o "$scratch/inputs/$name"
+done
+runtime=11.0.0
+environment=ubuntu26.04
+dotnet exec --fx-version "$runtime" "$scratch/app/Measure.dll" "$scratch/inputs" "$environment" | tee "$scratch/rows.tsv"
+```
+
+The measurement program validates the published inputs against `csharp-example/packages.sum`. The main report generator reads the saved measurements when rendering the four-package example. It does not rerun the cross-machine comparison.

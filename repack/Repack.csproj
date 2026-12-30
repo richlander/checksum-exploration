@@ -6,6 +6,8 @@
     <Nullable>enable</Nullable>
   </PropertyGroup>
   <ItemGroup>
+    <Compile Remove="measure/**/*.cs" />
+    <EmbeddedResource Include="measure/results.tsv" LogicalName="comparison.tsv" />
     <FrameworkReference Include="Microsoft.AspNetCore.App" />
     <Reference Include="NuGet.Versioning" HintPath="$(MSBuildBinPath)/NuGet.Versioning.dll" />
   </ItemGroup>

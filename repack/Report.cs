@@ -28,6 +28,7 @@ class Report
             .AppendLine()
             .AppendLine("All sizes are in bytes. Published and repacked sizes cover the entire archive. Each checksum column gives the uncompressed file size followed by its compressed ZIP payload size, excluding headers. The total size change also reflects signature removal, optional packaging files and recompression. The tail starts at the local header for `files.sum` and includes the central directory and end record.")
             .AppendLine()
+            .Append(ArchiveComparison())
             .AppendLine("## Packing order with complete dependency lists")
             .AppendLine()
             .AppendLine($"The experiment changed every archive. Recording all {edges} dependency relationships in `dependencies.sum` required {graph.Layers.Count} successive rounds. A parent needs the final bytes of each dependency before it can write its own list. That list changes the parent’s `files.sum` and archive digest in turn.")
@@ -60,6 +61,37 @@ class Report
                     details.AppendLine($"- `{p.Target}/{path}`");
             details.AppendLine();
         }
+    }
+
+    string ArchiveComparison()
+    {
+        // Retain the separate cross-machine experiment when refreshing this graph.
+        using var reader = new StreamReader(typeof(Report).Assembly.GetManifestResourceStream("comparison.tsv")!);
+        var groups = reader.ReadToEnd().Split('\n', StringSplitOptions.RemoveEmptyEntries)
+            .Skip(1).Select(line => line.TrimEnd('\r').Split('\t')).GroupBy(row => row[3])
+            .OrderBy(group => group.Key, StringComparer.Ordinal).ToList();
+        if (!graph.Roots.SequenceEqual(groups.Select(g => g.Key))) return "";
+
+        int count = groups.First().Count();
+        var section = new StringBuilder()
+            .AppendLine("## Archive variation across runtimes")
+            .AppendLine()
+            .AppendLine($"Each package was repacked in [**{count} environments**](../repack/measure/results.tsv) with the same published input and the same `dependencies.sum` from `keep-rename-decode`. The table gives archive sizes in bytes. Matches use the full SHA-512 digest of each `files.sum` against the checked-in list.")
+            .AppendLine()
+            .AppendLine("| Package | .NET 8 | .NET 9 | .NET 10 and 11 | Distinct archive digests | `files.sum` matches |")
+            .AppendLine("|---|---:|---:|---:|---:|---:|");
+        foreach (var group in groups)
+        {
+            string Size(params string[] versions) => group.Where(row => versions.Contains(row[2].Split('.')[0]))
+                .Select(row => row[4]).Distinct().Single();
+            int archives = group.Select(row => row[5]).Distinct().Count();
+            if (group.Count() != count || group.Select(row => row[6]).Distinct().Count() != 1)
+                throw new InvalidDataException($"Inconsistent measurements for {group.Key}");
+            section.AppendLine($"| {group.Key} | {Size("8")} | {Size("9")} | {Size("10", "11")} | {archives} | {count}/{count} |");
+        }
+        return section.AppendLine()
+            .AppendLine("Only the .NET version changed the compressed payloads and archive digests in these tests. .NET 8 and 9 each produced a different archive. All tested .NET 10 and 11 builds agreed. At matching runtime versions the digests agreed across macOS Arm64, Linux Arm64 under QEMU and Linux x64. See the [measurement method](../repack/README.md#measuring-archive-variation).")
+            .AppendLine().ToString();
     }
 
     void AppendPackingOrder()

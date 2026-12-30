@@ -4,8 +4,26 @@ using System.Text;
 static class Checksums
 {
     public const string Header = "# nuget-checksum/v1\n";
-    public static string Sha(byte[] bytes) => Convert.ToHexStringLower(SHA512.HashData(bytes));
-    public static string Sha3(byte[] bytes) => Convert.ToHexStringLower(SHA3_512.HashData(bytes));
+    public static string Sha(byte[] bytes) => Convert.ToHexString(SHA512.HashData(bytes)).ToLowerInvariant();
+    public static string Sha3(byte[] bytes)
+    {
+        if (SHA3_512.IsSupported)
+            return Convert.ToHexString(SHA3_512.HashData(bytes)).ToLowerInvariant();
+
+        // Some macOS runtimes lack SHA3. Use the same OpenSSL check as verify.sh.
+        using var process = System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(
+            "openssl", "dgst -sha3-512 -binary")
+        {
+            UseShellExecute = false, RedirectStandardInput = true, RedirectStandardOutput = true
+        })!;
+        process.StandardInput.BaseStream.Write(bytes);
+        process.StandardInput.Close();
+        byte[] hash = new byte[64];
+        process.StandardOutput.BaseStream.ReadExactly(hash);
+        process.WaitForExit();
+        if (process.ExitCode != 0) throw new InvalidDataException("OpenSSL SHA3-512 failed");
+        return Convert.ToHexString(hash).ToLowerInvariant();
+    }
 
     public static string Facts(string target, byte[] bytes, bool size = true, bool both = true) =>
         (size ? $"{target} size:{bytes.Length}\n" : "") +
