@@ -199,14 +199,18 @@ class ChecksumOrderTests(unittest.TestCase):
                     for line in rows}
         self.assertLessEqual(set(project), restored)
 
-    def test_archive_contents_rejects_a_name_listed_twice(self):
-        buffer = BytesIO()
-        with ZipFile(buffer, "w") as z, warnings.catch_warnings():
-            warnings.simplefilter("ignore")
-            z.writestr("icon.png", b"x")
-            z.writestr("icon.png", b"x")
-        with ZipFile(buffer) as z, self.assertRaisesRegex(ValueError, "Duplicate entry name"):
-            archive_contents(z, "a 1.0.0")
+    def test_archive_contents_lists_a_repeated_name_once_when_the_bytes_match(self):
+        def archive(*contents):
+            buffer = BytesIO()
+            with ZipFile(buffer, "w") as z, warnings.catch_warnings():
+                warnings.simplefilter("ignore")
+                for content in contents:
+                    z.writestr("icon.png", content)
+            return ZipFile(buffer)
+        with archive(b"x") as once, archive(b"x", b"x") as twice:
+            self.assertEqual(archive_contents(twice, "a 1.0.0"), archive_contents(once, "a 1.0.0"))
+        with archive(b"x", b"y") as differing, self.assertRaisesRegex(ValueError, "Conflicting values"):
+            archive_contents(differing, "a 1.0.0")
 
     def test_examples_round_trip(self):
         for path in [HERE / "packages.sum", *(HERE / "packages").glob("*/*/*.sum")]:

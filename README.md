@@ -73,7 +73,7 @@ The [published examples](csharp-example/checksum-examples.md#3-direct-references
 
 ### Paths and lookup
 
-Copy each archive entry name exactly into `files.sum`. Preserve case and separators. Do not normalize names or decode percent escapes. Copying names as seen is deterministic and preserves the spelling needed on case-sensitive file systems. An archive that has two entries with the same name has no `files.sum`, even when both entries have the same bytes. Ten `microsoft.extensions.*` 3.1.0 packages on nuget.org list `packageIcon.png` twice, and the checksum commons excludes them for this reason.
+Copy each archive entry name exactly into `files.sum`. Preserve case and separators. Do not normalize names or decode percent escapes. Copying names as seen is deterministic and preserves the spelling needed on case-sensitive file systems. An archive can list the same name more than once. When every entry with that name has identical bytes, they are one file and `files.sum` lists it once. When their bytes differ, the archive has no `files.sum`. Ten `microsoft.extensions.*` 3.1.0 packages on nuget.org list `packageIcon.png` twice with identical bytes.
 
 For comparison during lookup, treat ASCII `A` through `Z` as equal to `a` through `z`. Leave all other characters unchanged. Two distinct paths that compare equal under this rule make the entire `files.sum` invalid. A package that depends on case alone to distinguish files is suspect because some operating systems treat those files as one.
 

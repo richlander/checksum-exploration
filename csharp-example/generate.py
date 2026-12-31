@@ -210,19 +210,17 @@ def package_dir(target):
 
 
 def archive_contents(archive, target):
-    lines, seen = [], set()
+    lines = []
     for entry in archive.infolist():
         path = entry.orig_filename
         if entry.is_dir() or path == "files.sum":
             continue
-        # A name listed twice is an error even when both entries have the same bytes.
-        if path in seen:
-            raise ValueError(f"Duplicate entry name: {path!r}")
-        seen.add(path)
         if (path != entry.filename or path.startswith("/") or ".." in path.split("/")
                 or any(c in path for c in "\n\r")):
             raise ValueError(f"Unexpected entry name: {path!r}")
         lines.extend(sized_target(f"{target}/{path}", archive.read(entry)))
+    # A name listed more than once with identical bytes is one file; serialize lists it once
+    # and rejects the same name with different bytes.
     return serialize(lines, filename="files.sum")
 
 
@@ -241,8 +239,6 @@ def download(work, target):
     with ZipFile(archive) as z:
         entries = z.infolist()
         names = [entry.orig_filename for entry in entries]
-        if len(names) != len(set(names)):
-            raise ValueError(f"Duplicate central directory name in {filename}")
         contents = archive_contents(z, target)
         folder = work / package_dir(target)
         folder.mkdir(parents=True)
