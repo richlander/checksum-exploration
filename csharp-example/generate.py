@@ -182,16 +182,27 @@ def shared_facts(files):
     return shared
 
 
-def commons_row(target, facts):
-    name = target.split()[0]
-    first, second = [hashlib.sha512(s.encode("utf-8")).hexdigest() for s in (name, target)]
-    fields = {}
+COMMONS_DAY = b"# nuget-commons-day/v1\n"
+# The five lines of a package version in a commons day file, in their fixed order.
+COMMONS_SLOTS = ((b"", b"size"), (b"", b"sha3-512"), (b"", b"sha512"),
+                 (b"files.sum", b"sha3-512"), (b"files.sum", b"sha512"))
+
+
+def commons_lines(target, facts):
+    """Return a package's day-file lines: its packages.sum lines with the ID replaced by its SHA-512."""
+    name, version = target.encode("utf-8").split(b" ")
+    hashed = b"sha512:" + hashlib.sha512(name).hexdigest().encode()
+    values = {}
     for line in facts:
-        owner, fact = line.rsplit(" ", 1)
-        if owner == target:
-            fields[fact.partition(":")[0]] = fact
-    row = " ".join((first, second, fields["size"], fields["sha512"], fields["sha3-512"]))
-    return row.encode("utf-8"), name, target
+        (n, v, path), key, value = parse_line(line.encode("utf-8"))
+        if (n, v) == (name, version):
+            values[path, key] = value
+    if set(values) != set(COMMONS_SLOTS):
+        raise ValueError(f"Expected the five commons facts for {target!r}")
+    lines = [hashed + b" " + version + (b"/" + path if path else b"") + b" " + key + b":" + values[path, key]
+             for path, key in COMMONS_SLOTS]
+    # Sorted by hashed ID, then version bytes, then the fixed slot order.
+    return (hashed, version), lines, target
 
 
 def package_dir(target):
@@ -199,11 +210,15 @@ def package_dir(target):
 
 
 def archive_contents(archive, target):
-    lines = []
+    lines, seen = [], set()
     for entry in archive.infolist():
         path = entry.orig_filename
         if entry.is_dir() or path == "files.sum":
             continue
+        # A name listed twice is an error even when both entries have the same bytes.
+        if path in seen:
+            raise ValueError(f"Duplicate entry name: {path!r}")
+        seen.add(path)
         if (path != entry.filename or path.startswith("/") or ".." in path.split("/")
                 or any(c in path for c in "\n\r")):
             raise ValueError(f"Unexpected entry name: {path!r}")
@@ -281,21 +296,6 @@ def wheel(work):
     return dict(filename=archive.name, sha256=sha256, rows=len(rows), record=relative, own=own)
 
 
-def catalog_day(target):
-    # Derive a reproducible day for the sample from the published graph metadata.
-    def fetch(url):
-        result = run("curl", "-fsSL", "--retry", "3", "--compressed", url,
-                     stdout=subprocess.PIPE)
-        return json.loads(result.stdout)
-
-    path = target.replace(" ", "/")
-    leaf = fetch(f"https://api.nuget.org/v3/registration5-gz-semver2/{path}.json")
-    url = leaf["catalogEntry"]
-    if not url.startswith("https://api.nuget.org/v3/catalog0/"):
-        raise ValueError(url)
-    return fetch(url)["created"][:10]
-
-
 def generate(work, graph):
     (work / "archives").mkdir()
     packages = {t: download(work, t) for t in graph}
@@ -313,14 +313,13 @@ def generate(work, graph):
     for target in graph:
         facts = packages[target]["facts"]
         project.extend(project_lines(facts))
-        commons.append(commons_row(target, facts))
+        commons.append(commons_lines(target, facts))
     (work / PROJECT).write_bytes(serialize(project, filename=PROJECT))
     shared = shared_facts({name: (work / name).read_bytes() for name in
                            [PROJECT, *(str(package_dir(root) / DEPENDENCIES) for root in ROOTS)]})
     commons.sort()
-    day = max(catalog_day(t) for t in graph)
-    header = f"nuget-commons-day/v1 5 5 {day} {len(commons)}\n".encode()
-    (work / "commons.txt").write_bytes(header + b"".join(row + b"\n" for row, _, _ in commons))
+    (work / "commons.txt").write_bytes(COMMONS_DAY + b"".join(
+        line + b"\n" for _, lines, _ in commons for line in lines))
     return packages, commons, shared
 
 
@@ -451,16 +450,19 @@ def report(work, graph, packages, inputs, results, shared):
             add(f"### {title(target)}")
             example(package_dir(target) / "files.sum")
     add("## 5. Checksum commons")
-    add("This sample day file groups the project graph under its latest UTC catalog creation "
-        "date. The header counts five header fields and five fields per package row. "
-        "Whole data rows are in byte order.")
+    add("This sample day file holds the whole project graph in one file. A real day file holds "
+        "the packages first published on one UTC day. Each package has five lines: its "
+        "`packages.sum` facts, with the ID replaced by `sha512:` and the SHA-512 of the "
+        "lower-case ID. The lines are ordered by hashed ID, then by version bytes, then in "
+        "the fixed order size, package `sha3-512`, package `sha512`, `files.sum` `sha3-512`, "
+        "`files.sum` `sha512`.")
     example("commons.txt")
     add("### Identifier inputs")
-    add("Row numbers count data rows after the header. Hash exactly the UTF-8 text "
-        "inside each code span, without quotes, a BOM or a trailing newline.")
-    rows = ["| Row | First digest input | Second digest input |", "|---:|---|---|"]
-    for i, (_, name, target) in enumerate(inputs, 1):
-        rows.append(f"| {i} | `{name}` | `{target}` |")
+    add("Packages are listed in day-file order. Hash exactly the UTF-8 text inside each code "
+        "span, without quotes, a BOM or a trailing newline.")
+    rows = ["| Package | Digest input |", "|---:|---|"]
+    for i, (_, _, target) in enumerate(inputs, 1):
+        rows.append(f"| {i} | `{target.split()[0]}` |")
     add("\n".join(rows))
 
     add("## 6. Verification")
@@ -635,10 +637,11 @@ def readme(work, results, count, cache, packages, python):
     block("".join(results.splitlines(keepends=True)[-count:]))
     sections.append(f"All {count} entries passed. No files were missing.")
     sections.append("### Commons day file")
-    sections.append("This example uses the latest UTC catalog creation date in "
-                    "the project graph as its sample day. It combines releases from different days. "
-                    "The [identifier inputs](csharp-example/checksum-examples.md#identifier-inputs) "
-                    "are listed in data-row order.")
+    sections.append("This example puts the whole project graph in one sample day file, although "
+                    "the packages were released on different days. Each package has its five "
+                    "`packages.sum` facts with the ID replaced by its SHA-512. The "
+                    "[identifier inputs](csharp-example/checksum-examples.md#identifier-inputs) "
+                    "are listed in day-file order.")
     sections.append("[`csharp-example/commons.txt`](csharp-example/commons.txt)")
     block((work / "commons.txt").read_bytes().decode("utf-8"))
     sections.append("## Python wheel RECORD")

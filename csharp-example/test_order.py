@@ -7,10 +7,11 @@ from pathlib import Path
 import re
 import sys
 from tempfile import TemporaryDirectory
+import warnings
 from zipfile import ZipFile
 import unittest
 
-from generate import (DEPENDENCIES, FILES, HEADER, HERE, PROJECT, archive_contents, commons_row,
+from generate import (DEPENDENCIES, FILES, HEADER, HERE, PROJECT, archive_contents, commons_lines,
                       digests, lower_bound, project_lines, read, serialize, shared_facts,
                       sized_target)
 from global_packages import check_folder, path_index, path_key, read_entries
@@ -171,21 +172,41 @@ class ChecksumOrderTests(unittest.TestCase):
                 with self.subTest(key=key, value=value), self.assertRaisesRegex(ValueError, "Invalid digest"):
                     serialize([f"a 1.0.0/x {key}:{value}"], filename="packages.sum")
 
-    def test_commons_fields_and_whole_rows(self):
+    def test_commons_lines_replace_the_id_and_keep_the_fact_order(self):
         target = "a 1.0.0"
-        facts = sized_target(target, b"")
-        row, _, _ = commons_row(target, reversed(facts))
-        fields = row.split()[2:]
-        self.assertEqual([f.partition(b":")[0] for f in fields], [b"size", b"sha512", b"sha3-512"])
+        facts = sized_target(target, b"") + [f"{target}/files.sum sha3-512:{'1' * 128}",
+                                             f"{target}/files.sum sha512:{'2' * 128}"]
+        _, lines, _ = commons_lines(target, reversed(facts))
+        name = b"sha512:" + hashlib.sha512(b"a").hexdigest().encode()
+        self.assertEqual([line.rsplit(b" ", 1)[0] for line in lines],
+                         [name + b" 1.0.0"] * 3 + [name + b" 1.0.0/files.sum"] * 2)
+        self.assertEqual([line.rsplit(b" ", 1)[1].partition(b":")[0] for line in lines],
+                         [b"size", b"sha3-512", b"sha512", b"sha3-512", b"sha512"])
         raw = (HERE / "commons.txt").read_bytes()
+        self.assertTrue(raw.startswith(b"# nuget-commons-day/v1\n"))
         self.assertTrue(raw.endswith(b"\n"))
         self.assertNotIn(b"\r", raw)
-        header, *rows = raw.splitlines()
-        self.assertEqual(header, f"nuget-commons-day/v1 5 5 2025-01-14 {len(rows)}".encode())
-        self.assertEqual(rows, sorted(set(rows)))
-        for row in rows:
-            self.assertRegex(row, rb"^[0-9a-f]{128} [0-9a-f]{128} size:[0-9]+ "
-                                  rb"sha512:[0-9a-f]{128} sha3-512:[0-9a-f]{128}$")
+        rows = raw.splitlines()[1:]
+        self.assertEqual(len(rows) % 5, 0)
+        for line in rows:
+            self.assertRegex(line, rb"^sha512:[0-9a-f]{128} [0-9a-z.+-]+(/files\.sum)? "
+                                   rb"(size:[0-9]+|sha512:[0-9a-f]{128}|sha3-512:[0-9a-f]{128})$")
+        # The day file is packages.sum with hashed IDs, in field order rather than line order.
+        project = (HERE / PROJECT).read_text().splitlines()[1:]
+        ids = {line.split()[0] for line in project}
+        hashed = {"sha512:" + hashlib.sha512(i.encode()).hexdigest(): i for i in ids}
+        restored = {(hashed[line.split()[0].decode()] + " " + line.decode().split(" ", 1)[1])
+                    for line in rows}
+        self.assertLessEqual(set(project), restored)
+
+    def test_archive_contents_rejects_a_name_listed_twice(self):
+        buffer = BytesIO()
+        with ZipFile(buffer, "w") as z, warnings.catch_warnings():
+            warnings.simplefilter("ignore")
+            z.writestr("icon.png", b"x")
+            z.writestr("icon.png", b"x")
+        with ZipFile(buffer) as z, self.assertRaisesRegex(ValueError, "Duplicate entry name"):
+            archive_contents(z, "a 1.0.0")
 
     def test_examples_round_trip(self):
         for path in [HERE / "packages.sum", *(HERE / "packages").glob("*/*/*.sum")]:

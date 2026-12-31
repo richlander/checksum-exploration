@@ -57,7 +57,6 @@ for folder in packages/*/*; do
             (.id | ascii_downcase) == $id and .version == $v and
             .packageSize == $size and .packageHashAlgorithm == "SHA512"
         ' checks/catalog.json > /dev/null
-        jq -er '.created[0:10]' checks/catalog.json > "$extracted.day"
         hex=$(jq -er .packageHash checks/catalog.json | base64 -d | od -An -v -tx1 | tr -d ' \n')
         [[ $hex == "$h2" ]] || { echo "Catalog mismatch: $target" >&2; exit 1; }
     fi
@@ -89,7 +88,6 @@ for folder in packages/*/*; do
         echo "$target/files.sum sha3-512:$c3"
         echo "$target/files.sum sha512:$c2"
     } > "$extracted.facts"
-    echo "size:$bytes sha512:$h2 sha3-512:$h3" > "$extracted.fields"
 done
 echo "$total entries verified with sha512sum, openssl dgst -sha3-512 and wc -c"
 
@@ -118,24 +116,21 @@ fi
 jq -r '.libraries | to_entries[] | select(.value.type == "package") | .key | ascii_downcase' \
     project/obj/project.assets.json | tr / " " | sort -t ' ' -k1,1 -k2,2 > checks/graph
 : > checks/project
-: > checks/commons
-: > checks/days
+: > checks/names
 while read -r id v; do
     grep -v ' sha3-512:' "checks/$id.$v.facts" >> checks/project
-    cat "checks/$id.$v.day" >> checks/days
-    name=$(printf '%s' "$id" | sha2)
-    pair=$(printf '%s %s' "$id" "$v" | sha2)
-    echo "$name $pair $(cat "checks/$id.$v.fields")" >> checks/commons
+    echo "sha512:$(printf '%s' "$id" | sha2) $v $id" >> checks/names
 done < checks/graph
 compare checks/project packages.sum
-day=$(sort checks/days | tail -1)
-rows=$(wc -l < checks/graph)
+# A day file holds each package's five facts with the ID replaced by its SHA-512,
+# ordered by hashed ID, then version bytes, then the fixed order of the facts.
 {
-    echo "nuget-commons-day/v1 5 5 $day $rows"
-    sort checks/commons
+    echo '# nuget-commons-day/v1'
+    sort -t ' ' -k1,1 -k2,2 checks/names | while read -r name v id; do
+        sed "s|^$id $v|$name $v|" "checks/$id.$v.facts"
+    done
 } | cmp - commons.txt
-tail -n +2 commons.txt | sort -cu
-echo "packages.sum and commons.txt OK ($(wc -l < checks/graph) packages, including both identifier hashes per row)"
+echo "packages.sum and commons.txt OK ($(wc -l < checks/graph) packages, five lines each)"
 echo 'All files match byte for byte, including required sizes, target order and key order.'
 
 # A wheel RECORD row is the path, sha256= with unpadded URL-safe base64, and the size.

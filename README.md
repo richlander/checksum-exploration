@@ -73,7 +73,7 @@ The [published examples](csharp-example/checksum-examples.md#3-direct-references
 
 ### Paths and lookup
 
-Copy each archive entry name exactly into `files.sum`. Preserve case and separators. Do not normalize names or decode percent escapes. Copying names as seen is deterministic and preserves the spelling needed on case-sensitive file systems.
+Copy each archive entry name exactly into `files.sum`. Preserve case and separators. Do not normalize names or decode percent escapes. Copying names as seen is deterministic and preserves the spelling needed on case-sensitive file systems. An archive that has two entries with the same name has no `files.sum`, even when both entries have the same bytes. Ten `microsoft.extensions.*` 3.1.0 packages on nuget.org list `packageIcon.png` twice, and the checksum commons excludes them for this reason.
 
 For comparison during lookup, treat ASCII `A` through `Z` as equal to `a` through `z`. Leave all other characters unchanged. Two distinct paths that compare equal under this rule make the entire `files.sum` invalid. A package that depends on case alone to distinguish files is suspect because some operating systems treat those files as one.
 
@@ -89,7 +89,7 @@ A checksum-style archive has no ZIP archive comment. Its end-of-central-director
 
 **Detached.** For an embedded-signature-style package, the list records only what was observed. It includes packaging files such as `.signature.p7s`, `[Content_Types].xml`, `_rels/.rels` and `.psmdcp` files. Anyone with the complete archive can recompute the same bytes using the same rules.
 
-The registry computes the list for every package of either style and records its digests in the [log](#log-record). The registry does not serve a separate copy. The proposed `nuget-files-sum-commons` repository publishes lists for both styles. A client checks the list from that repository against the log before using it, even for a partial download.
+The registry computes the list for every package of either style and records its digests in the [log](#log-record). The registry does not serve a separate copy. A client that needs the list of an embedded-signature-style package computes it from the complete archive and checks it against the log.
 
 ### Log record
 
@@ -134,15 +134,17 @@ A reader checks the [required facts](#file-names-and-required-facts) for each en
 
 ## Checksum commons
 
-The `nuget-commons` files are published tables with a fixed number of columns per data row. Their [counted header](https://github.com/richlander/nuget-checksum-commons/blob/fe0b32ed2a454191043e65b4bd95623433268def86c86574f6756548d90f6d1d/FORMAT.md#file-rule) lets readers validate the structure of a complete file. The fields are the type with its `/v1` suffix, the number of header columns including the type and both counts, the number of columns per data row, and the header data. A day file uses `nuget-commons-day/v1 5 5 YYYY-MM-DD ROW_COUNT`. The last two fields give the UTC day and number of package rows.
-
-A package row puts two identifiers before the three facts in this fixed order.
+The [checksum commons](https://github.com/richlander/nuget-checksum-commons) uses the same line shape. The first line of each file is its contract name and nothing else; a day file starts with `# nuget-commons-day/v1`. Each package version has five lines, which are its `packages.sum` lines with the package ID replaced by `sha512:` and the SHA-512 of the lower-case ID:
 
 ```text
-<name digest> <name-and-version digest> size:<n> sha512:<d> sha3-512:<d>
+sha512:<name digest> <version> size:<n>
+sha512:<name digest> <version> sha3-512:<d>
+sha512:<name digest> <version> sha512:<d>
+sha512:<name digest> <version>/files.sum sha3-512:<d>
+sha512:<name digest> <version>/files.sum sha512:<d>
 ```
 
-Both identifiers are SHA-512 digests of UTF-8 text without a trailing newline. The first input is the lowercased ID. The second is the package target, with one space between the ID and version. Compare whole data rows in byte order, keeping the header first.
+The name digest is the SHA-512 of the UTF-8 ID without a trailing newline. The lines are ordered by name digest, then by version bytes, then in the fixed order above. The [commons format](https://github.com/richlander/nuget-checksum-commons/blob/c999b1720a378765f064dfd4beb86e3911f6ed1236ac0d801ed6f02e66a3b819/FORMAT.md) gives the full rules, and the [sample day file](#commons-day-file) shows the project graph in this form.
 
 ## Open questions
 
@@ -569,16 +571,32 @@ All 24 entries passed. No files were missing.
 
 ### Commons day file
 
-This example uses the latest UTC catalog creation date in the project graph as its sample day. It combines releases from different days. The [identifier inputs](csharp-example/checksum-examples.md#identifier-inputs) are listed in data-row order.
+This example puts the whole project graph in one sample day file, although the packages were released on different days. Each package has its five `packages.sum` facts with the ID replaced by its SHA-512. The [identifier inputs](csharp-example/checksum-examples.md#identifier-inputs) are listed in day-file order.
 
 [`csharp-example/commons.txt`](csharp-example/commons.txt)
 
 ```text
-nuget-commons-day/v1 5 5 2025-01-14 4
-25a6dc2edde87f86055f09f20168ebeff6682563a60adad447c12781feba0054e87df9c21ad779c8d80708590447ebe1b9821c740881c542b487a3ff6e0d7f6c 0cebaf921dc29171183cdae2df4421e05454b4677b5890b574e52b6f1189143ac66886ea29470222e178a8edf737c9f074ef40bde0b66d502d9e0d81d7383b7f size:2441966 sha512:99b252bc77d1c5f5f7b51fd4ea7d5653e9961d7b3061cf9207f8643a9c7cc9965eebc84d6467f2989bb4723b1a244915cc232a78f894e8b748ca882a7c89fb92 sha3-512:5eb8ef36384eec609f6881274e928ac1dc70d12f74436b808a6fcad0c2b3deb8397dfb8f818c95cb2c8c2c217937a0fed96dfa8cd8db9e59bcfa8b25e5865578
-4483b0e9e802d620604220fc98f55f905856facef4cdb429aa27cb543e50e610c888b37db961bcc317279cd3f4cdda9e91ca3eba9e6e810631bacd26242af7b5 4d056b483f459409ce22eac9c6e34de9ebc137cfd41aa8c211b249db890110aa6733cf9877d3b634736f4102f888e796f619f8e3de3b5f90ca11ae2482a5ca2a size:293375 sha512:7f72944ebec565fc9e0624e610e919a2e6fd75af467cbb11fa8237aacb13f5f835cabede762823b5634f88764987c7171a193dd9113e34180d659f6aef3dcad4 sha3-512:970c2b542300b5e77cfc58f5c077fbf7362d8157c4f8c7cb5d577ac83e66fd8dd6730af92b4b436a5c5fa74949965a45c7a4d2d4551551ad201c71772af92ac2
-a722b14b0e56a838c06959827020a64b4c6d2137f3e8fa924746e70d385c031df5fe103deb440b5169ff2ff0b6453078a74c934349de5c84cd8d9b049cf860dd aa396ac7f40786f4f96db741d33d66bdd096be89fb54b0ea1bc25cbc9c582d222a36cfcfa1004c0a97efdb60348cc387c13ad532667d171914236a1105fcd4d8 size:1876612 sha512:8c4707c5f64f3a34e14faa0f8a2ec3cb10b4d785f8fe3aefdcb3eb1d89d5cf7905f58bbd1f56a5c0fc24ffdc355d66505b2cef88c3a8b20b2ea8585f7f92d16c sha3-512:425e4c01b85da504888954ad77ed509d952fa838051ead1213fdbdeee3451d79f7fb756ad0f516900972da2aceadc5b8d474562c049a22d48adbccfe73fbd450
-aeda8b5e000de9417bafb9cfeb09af9729dda5175ecf86c4459bc631a50e6c98aab345b8f09ab22c6781830bddae4ce350b92046025ecbd6234a02f66e1232b6 ddae34be402019ba727c42bab3a343eb98f52df7432857b28489f4b412ce2d752962a55a7d664e4312f2457028525f6bed40165a8bceacaae406d6db9009cdac size:223531 sha512:59f0fcd3a5f9b80d249b07b2669ff2774bad1c34e630fcbd7723599325c73204a6e2ed449aa3cd18f015c63dc342a086c2b4970792bda9c2e4a0d202e24924fc sha3-512:113fc03d277595ce5140bdd0a5daf430902b6894db86f80f1954560262be9d17965e067a08c4553779f4864ed7ff5ad532b3a7888b3611b55dd1680c980ac452
+# nuget-commons-day/v1
+sha512:25a6dc2edde87f86055f09f20168ebeff6682563a60adad447c12781feba0054e87df9c21ad779c8d80708590447ebe1b9821c740881c542b487a3ff6e0d7f6c 13.0.3 size:2441966
+sha512:25a6dc2edde87f86055f09f20168ebeff6682563a60adad447c12781feba0054e87df9c21ad779c8d80708590447ebe1b9821c740881c542b487a3ff6e0d7f6c 13.0.3 sha3-512:5eb8ef36384eec609f6881274e928ac1dc70d12f74436b808a6fcad0c2b3deb8397dfb8f818c95cb2c8c2c217937a0fed96dfa8cd8db9e59bcfa8b25e5865578
+sha512:25a6dc2edde87f86055f09f20168ebeff6682563a60adad447c12781feba0054e87df9c21ad779c8d80708590447ebe1b9821c740881c542b487a3ff6e0d7f6c 13.0.3 sha512:99b252bc77d1c5f5f7b51fd4ea7d5653e9961d7b3061cf9207f8643a9c7cc9965eebc84d6467f2989bb4723b1a244915cc232a78f894e8b748ca882a7c89fb92
+sha512:25a6dc2edde87f86055f09f20168ebeff6682563a60adad447c12781feba0054e87df9c21ad779c8d80708590447ebe1b9821c740881c542b487a3ff6e0d7f6c 13.0.3/files.sum sha3-512:53e41510c7ad313b84ba95896a031099ee7562ed0fefbc5cef9afcbdd3e7deabfd49ac40f214a4085e8ee6e0ee1f1236c5e39e6b964e7c0a2e9fa16b1d25580b
+sha512:25a6dc2edde87f86055f09f20168ebeff6682563a60adad447c12781feba0054e87df9c21ad779c8d80708590447ebe1b9821c740881c542b487a3ff6e0d7f6c 13.0.3/files.sum sha512:bccda38ffef65814191cfe3d0ab05a67b9f24a4d780cb4c0aa2330c009b41859a855efd44eff5f7037bec642a30bafb5ed7d18aaaea97c3a0aaef773480e922c
+sha512:4483b0e9e802d620604220fc98f55f905856facef4cdb429aa27cb543e50e610c888b37db961bcc317279cd3f4cdda9e91ca3eba9e6e810631bacd26242af7b5 9.0.1 size:293375
+sha512:4483b0e9e802d620604220fc98f55f905856facef4cdb429aa27cb543e50e610c888b37db961bcc317279cd3f4cdda9e91ca3eba9e6e810631bacd26242af7b5 9.0.1 sha3-512:970c2b542300b5e77cfc58f5c077fbf7362d8157c4f8c7cb5d577ac83e66fd8dd6730af92b4b436a5c5fa74949965a45c7a4d2d4551551ad201c71772af92ac2
+sha512:4483b0e9e802d620604220fc98f55f905856facef4cdb429aa27cb543e50e610c888b37db961bcc317279cd3f4cdda9e91ca3eba9e6e810631bacd26242af7b5 9.0.1 sha512:7f72944ebec565fc9e0624e610e919a2e6fd75af467cbb11fa8237aacb13f5f835cabede762823b5634f88764987c7171a193dd9113e34180d659f6aef3dcad4
+sha512:4483b0e9e802d620604220fc98f55f905856facef4cdb429aa27cb543e50e610c888b37db961bcc317279cd3f4cdda9e91ca3eba9e6e810631bacd26242af7b5 9.0.1/files.sum sha3-512:90a869e1834f91ea48fb36cce96b28a026a8552616eb95b3c47c06fcb5d15229bb74bde7f258cb089e9cf26c91958912bfdbbc4e597278e2e5f673eb7be9e5f7
+sha512:4483b0e9e802d620604220fc98f55f905856facef4cdb429aa27cb543e50e610c888b37db961bcc317279cd3f4cdda9e91ca3eba9e6e810631bacd26242af7b5 9.0.1/files.sum sha512:42639b7c675e6bd1e7c32c93beae2953ffd7c16d17a081b540d96b3699212497f598d93a4392b85a6b36d247ab0f1a59fee812071b376b770e1a2c642801db77
+sha512:a722b14b0e56a838c06959827020a64b4c6d2137f3e8fa924746e70d385c031df5fe103deb440b5169ff2ff0b6453078a74c934349de5c84cd8d9b049cf860dd 9.0.1 size:1876612
+sha512:a722b14b0e56a838c06959827020a64b4c6d2137f3e8fa924746e70d385c031df5fe103deb440b5169ff2ff0b6453078a74c934349de5c84cd8d9b049cf860dd 9.0.1 sha3-512:425e4c01b85da504888954ad77ed509d952fa838051ead1213fdbdeee3451d79f7fb756ad0f516900972da2aceadc5b8d474562c049a22d48adbccfe73fbd450
+sha512:a722b14b0e56a838c06959827020a64b4c6d2137f3e8fa924746e70d385c031df5fe103deb440b5169ff2ff0b6453078a74c934349de5c84cd8d9b049cf860dd 9.0.1 sha512:8c4707c5f64f3a34e14faa0f8a2ec3cb10b4d785f8fe3aefdcb3eb1d89d5cf7905f58bbd1f56a5c0fc24ffdc355d66505b2cef88c3a8b20b2ea8585f7f92d16c
+sha512:a722b14b0e56a838c06959827020a64b4c6d2137f3e8fa924746e70d385c031df5fe103deb440b5169ff2ff0b6453078a74c934349de5c84cd8d9b049cf860dd 9.0.1/files.sum sha3-512:8d5ad3b2f12a13c2e252e79934b48443018a16f43ab6bdd144bdbae3b007705cfae9267dca3a882a1091c116cf39f0aa4e1cf8f8f087df10cb454688c3e3eac6
+sha512:a722b14b0e56a838c06959827020a64b4c6d2137f3e8fa924746e70d385c031df5fe103deb440b5169ff2ff0b6453078a74c934349de5c84cd8d9b049cf860dd 9.0.1/files.sum sha512:ac661844c55d28a694a070b68c2dc21edf654a3327b531cd4e01d51bfb9437a77a59e4893f9e8cf2d94bb1cb08502da6043dd8857a63ecaff0a661e7cbd094ee
+sha512:aeda8b5e000de9417bafb9cfeb09af9729dda5175ecf86c4459bc631a50e6c98aab345b8f09ab22c6781830bddae4ce350b92046025ecbd6234a02f66e1232b6 9.0.1 size:223531
+sha512:aeda8b5e000de9417bafb9cfeb09af9729dda5175ecf86c4459bc631a50e6c98aab345b8f09ab22c6781830bddae4ce350b92046025ecbd6234a02f66e1232b6 9.0.1 sha3-512:113fc03d277595ce5140bdd0a5daf430902b6894db86f80f1954560262be9d17965e067a08c4553779f4864ed7ff5ad532b3a7888b3611b55dd1680c980ac452
+sha512:aeda8b5e000de9417bafb9cfeb09af9729dda5175ecf86c4459bc631a50e6c98aab345b8f09ab22c6781830bddae4ce350b92046025ecbd6234a02f66e1232b6 9.0.1 sha512:59f0fcd3a5f9b80d249b07b2669ff2774bad1c34e630fcbd7723599325c73204a6e2ed449aa3cd18f015c63dc342a086c2b4970792bda9c2e4a0d202e24924fc
+sha512:aeda8b5e000de9417bafb9cfeb09af9729dda5175ecf86c4459bc631a50e6c98aab345b8f09ab22c6781830bddae4ce350b92046025ecbd6234a02f66e1232b6 9.0.1/files.sum sha3-512:e677f4a2ed2eeaf5e2a1b060614b06d8291a18bf78860471afee8c0e9fc8d36b96bf869d504d4e8c36e25f1cc590ee2b562a84e0dc2b046f007b330920ba6f19
+sha512:aeda8b5e000de9417bafb9cfeb09af9729dda5175ecf86c4459bc631a50e6c98aab345b8f09ab22c6781830bddae4ce350b92046025ecbd6234a02f66e1232b6 9.0.1/files.sum sha512:dc7d5051608f13566e17426b176a8beae3749ce07dc914be6880823a5b6c7cd5fef2a8b665760d0d395cbc541197557c2daee5d2166b67125242222c4f19a4a4
 ```
 
 ## Python wheel RECORD
