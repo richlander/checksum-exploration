@@ -29,7 +29,15 @@ static class ZipFormat
             using var content = e.Open();
             using var buffer = new MemoryStream();
             content.CopyTo(buffer);
-            result.Add(e.FullName, buffer.ToArray());
+            var data = buffer.ToArray();
+            // A name repeated with identical bytes is one file, as in generate.py.
+            if (result.TryGetValue(e.FullName, out var first))
+            {
+                if (!first.AsSpan().SequenceEqual(data))
+                    throw new InvalidDataException($"Repeated entry {e.FullName} with different bytes");
+                continue;
+            }
+            result.Add(e.FullName, data);
         }
         return result;
     }

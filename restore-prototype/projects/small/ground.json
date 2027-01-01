@@ -1,0 +1,33 @@
+{
+ "sdk": "11.0.101",
+ "packages": [
+  "microsoft.aspnetcore.openapi 11.0.1",
+  "microsoft.openapi 3.11.0"
+ ],
+ "implicit": [],
+ "direct": [
+  "microsoft.aspnetcore.openapi 11.0.1"
+ ],
+ "pinned": [],
+ "graph_depth": 2,
+ "walk_archives": [
+  "microsoft.aspnetcore.openapi 11.0.1",
+  "microsoft.openapi 3.11.0"
+ ],
+ "walk_unused_archives": [],
+ "version_lists": [
+  "microsoft.aspnetcore.openapi",
+  "microsoft.openapi"
+ ],
+ "files": {
+  "microsoft.aspnetcore.openapi 11.0.1": [
+   "analyzers/dotnet/cs/Microsoft.AspNetCore.OpenApi.SourceGenerators.dll",
+   "build/Microsoft.AspNetCore.OpenApi.targets",
+   "lib/net11.0/Microsoft.AspNetCore.OpenApi.dll"
+  ],
+  "microsoft.openapi 3.11.0": [
+   "lib/net8.0/Microsoft.OpenApi.dll",
+   "lib/net8.0/Microsoft.OpenApi.pdb"
+  ]
+ }
+}

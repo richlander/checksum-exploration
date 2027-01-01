@@ -1,0 +1,11 @@
+{
+"microsoft.aspnetcore.openapi 11.0.1": [
+"analyzers/dotnet/cs/Microsoft.AspNetCore.OpenApi.SourceGenerators.dll",
+"build/Microsoft.AspNetCore.OpenApi.targets",
+"lib/net11.0/Microsoft.AspNetCore.OpenApi.dll"
+],
+"microsoft.openapi 3.11.0": [
+"lib/net8.0/Microsoft.OpenApi.dll",
+"lib/net8.0/Microsoft.OpenApi.pdb"
+]
+}

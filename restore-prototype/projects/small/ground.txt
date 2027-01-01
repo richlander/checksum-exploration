@@ -1,0 +1,2 @@
+microsoft.aspnetcore.openapi 11.0.1
+microsoft.openapi 3.11.0

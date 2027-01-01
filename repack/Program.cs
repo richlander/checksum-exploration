@@ -5,8 +5,17 @@ if (args.Length < 3 || args.Contains("--help"))
         dotnet run --project repack -- (ID VERSION | --project packages.sum) OUTPUT
             (--matrix | --opc keep|drop --nuspec keep|rename --percent keep|decode)
             [--check-example] [--keep-archives]
+        dotnet run --project repack -- --set SET_FILE OUTPUT
+            Restore prototype: repack each "id version" line and its lower-bound closure,
+            with a transitive dependencies.sum of files.sum lines.
         Testing only. Never publish these archives or restore them into your normal cache.
         """);
+    return;
+}
+
+if (args[0] == "--set")
+{
+    await SetMode.Run(args[1], Path.GetFullPath(args[2]));
     return;
 }
 

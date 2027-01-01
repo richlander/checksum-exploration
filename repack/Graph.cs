@@ -4,6 +4,12 @@ using System.Text.Json;
 
 record Graph(string[] Roots, List<Package> Order, List<int> Layers)
 {
+    // Set mode resolves ranges without an inclusive lower bound to the lowest published
+    // version that satisfies them, as restore would, and records each such choice.
+    public static bool Lenient;
+    public static int Parallel = 6;
+    public static readonly System.Collections.Concurrent.ConcurrentBag<string> Notes = [];
+
     public static async Task<Graph> Download(Dictionary<string, string> roots)
     {
         using var handler = new HttpClientHandler { AutomaticDecompression = DecompressionMethods.All };
@@ -12,7 +18,7 @@ record Graph(string[] Roots, List<Package> Order, List<int> Layers)
         var pending = roots.Keys.ToArray();
         while (pending.Length != 0)
         {
-            foreach (var batch in pending.Chunk(6))
+            foreach (var batch in pending.Chunk(Parallel))
             {
                 foreach (var package in await Task.WhenAll(batch.Select(t => Get(client, t))))
                 {
@@ -52,7 +58,11 @@ record Graph(string[] Roots, List<Package> Order, List<int> Layers)
         {
             try
             {
-                var bytes = await client.GetByteArrayAsync($"v3-flatcontainer/{path}/{Package.FileName(target)}");
+                // REPACK_DOWNLOADS keeps published archives between runs. The catalog check below still applies.
+                string? cache = Environment.GetEnvironmentVariable("REPACK_DOWNLOADS");
+                string? cached = cache is null ? null : Path.Combine(cache, Package.FileName(target));
+                var bytes = cached is not null && File.Exists(cached) ? await File.ReadAllBytesAsync(cached)
+                    : await client.GetByteArrayAsync($"v3-flatcontainer/{path}/{Package.FileName(target)}");
                 var leaf = await client.GetFromJsonAsync<JsonElement>($"v3/registration5-gz-semver2/{path}.json");
                 string url = leaf.GetProperty("catalogEntry").GetString()!;
                 if (!url.StartsWith("https://api.nuget.org/v3/catalog0/", StringComparison.Ordinal))
@@ -62,7 +72,28 @@ record Graph(string[] Roots, List<Package> Order, List<int> Layers)
                     entry.GetProperty("packageSize").GetInt64() != bytes.Length ||
                     Convert.ToHexStringLower(entry.GetProperty("packageHash").GetBytesFromBase64()) != Checksums.Sha(bytes))
                     throw new InvalidDataException($"Catalog mismatch for {target}");
-                return Package.Inspect(target, bytes);
+                if (cached is not null && !File.Exists(cached)) await File.WriteAllBytesAsync(cached, bytes);
+                if (!Lenient) return Package.Inspect(target, bytes);
+                var chosen = new Dictionary<string, string>();
+                static string Key(System.Xml.Linq.XElement d) => $"{d.Attribute("id")!.Value}|{(string?)d.Attribute("version")}";
+                foreach (var dep in Package.Read(target, bytes).Dependencies)
+                {
+                    try { chosen[Key(dep)] = Package.LowerBound(dep); }
+                    catch (InvalidDataException)
+                    {
+                        string id = dep.Attribute("id")!.Value;
+                        string text = (string?)dep.Attribute("version") ?? "";
+                        var range = text.Length == 0 ? NuGet.Versioning.VersionRange.All : NuGet.Versioning.VersionRange.Parse(text);
+                        var list = await client.GetFromJsonAsync<JsonElement>($"v3-flatcontainer/{id.ToLowerInvariant()}/index.json");
+                        var lowest = list.GetProperty("versions").EnumerateArray()
+                            .Select(v => NuGet.Versioning.NuGetVersion.Parse(v.GetString()!))
+                            .Where(range.Satisfies).Min()
+                            ?? throw new InvalidDataException($"No version of {id} satisfies '{text}' for {target}");
+                        chosen[Key(dep)] = Package.Identity(id, lowest.ToNormalizedString());
+                        Notes.Add($"{target}\t{id}\t'{text}'\t{chosen[Key(dep)]}");
+                    }
+                }
+                return Package.Inspect(target, bytes, dep => chosen[Key(dep)]);
             }
             catch (HttpRequestException) when (attempt < 3)
             {

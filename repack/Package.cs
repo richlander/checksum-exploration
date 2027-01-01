@@ -14,7 +14,15 @@ record Package(string Target, byte[] Bytes, string Nuspec, string[] Dependencies
 
     public static string FileName(string target) => target.Replace(' ', '.') + ".nupkg";
 
-    public static Package Inspect(string target, byte[] data)
+    public static Package Inspect(string target, byte[] data, Func<XElement, string>? resolve = null)
+    {
+        var (spec, names, dependencies) = Read(target, data);
+        var deps = new SortedSet<string>(dependencies.Select(resolve ?? LowerBound), StringComparer.Ordinal);
+        return new(target, data, spec, deps.ToArray(), names.Where(n => n.Contains('%')).ToArray());
+    }
+
+    // The nuspec dependency elements of every group, before any version is chosen.
+    public static (string Spec, string[] Names, XElement[] Dependencies) Read(string target, byte[] data)
     {
         using var zip = new ZipArchive(new MemoryStream(data));
         var names = zip.Entries.Select(e => e.FullName).ToArray();
@@ -26,10 +34,7 @@ record Package(string Target, byte[] Bytes, string Nuspec, string[] Dependencies
         var meta = root.Element(ns + "metadata")!;
         if (Identity(meta.Element(ns + "id")!.Value, meta.Element(ns + "version")!.Value) != target)
             throw new InvalidDataException($"Mismatched nuspec for {target}");
-        var deps = new SortedSet<string>(StringComparer.Ordinal);
-        foreach (var dep in meta.Element(ns + "dependencies")?.Descendants(ns + "dependency") ?? [])
-            deps.Add(LowerBound(dep));
-        return new(target, data, spec.FullName, deps.ToArray(), names.Where(n => n.Contains('%')).ToArray());
+        return (spec.FullName, names, (meta.Element(ns + "dependencies")?.Descendants(ns + "dependency") ?? []).ToArray());
     }
 
     public static string LowerBound(XElement dep)

@@ -1,0 +1,782 @@
+{
+ "sdk": "11.0.101",
+ "packages": [
+  "asp.versioning.abstractions 10.2.1",
+  "asp.versioning.http 10.2.3",
+  "asp.versioning.http.client 10.2.0",
+  "asp.versioning.mvc 10.2.1",
+  "asp.versioning.mvc.apiexplorer 10.2.1",
+  "asp.versioning.openapi 10.2.3",
+  "aspire.azure.ai.extensions.openai 17.0.0-preview.1.26567.5",
+  "aspire.openai 17.0.0-preview.1.26567.5",
+  "aspire.rabbitmq.client 17.0.0",
+  "aspnetcore.healthchecks.rabbitmq 9.0.0",
+  "azure.ai.extensions.openai 3.0.0-beta.3",
+  "azure.core 1.63.0",
+  "communitytoolkit.aspire.ollamasharp 17.0.0",
+  "google.protobuf 3.36.2",
+  "grpc.core.api 2.85.0",
+  "grpc.net.client 2.85.0",
+  "grpc.net.clientfactory 2.85.0",
+  "grpc.net.common 2.85.0",
+  "grpc.tools 2.85.0",
+  "microsoft.aspnetcore.app.internal.assets 11.0.1",
+  "microsoft.aspnetcore.authentication.jwtbearer 11.0.0",
+  "microsoft.aspnetcore.authentication.openidconnect 11.0.0",
+  "microsoft.aspnetcore.authorization 11.0.0",
+  "microsoft.aspnetcore.components 11.0.0",
+  "microsoft.aspnetcore.components.analyzers 11.0.0",
+  "microsoft.aspnetcore.components.forms 11.0.0",
+  "microsoft.aspnetcore.components.web 11.0.0",
+  "microsoft.aspnetcore.metadata 11.0.0",
+  "microsoft.aspnetcore.openapi 11.0.0",
+  "microsoft.bcl.asyncinterfaces 10.0.10",
+  "microsoft.bcl.cryptography 10.0.2",
+  "microsoft.extensions.ai 11.0.0",
+  "microsoft.extensions.ai.abstractions 11.0.0",
+  "microsoft.extensions.ai.openai 10.10.1",
+  "microsoft.extensions.ambientmetadata.application 11.0.1",
+  "microsoft.extensions.azure 1.14.1",
+  "microsoft.extensions.compliance.abstractions 11.0.1",
+  "microsoft.extensions.compliance.redaction 11.0.1",
+  "microsoft.extensions.configuration 11.0.0",
+  "microsoft.extensions.configuration.binder 11.0.0",
+  "microsoft.extensions.configuration.environmentvariables 11.0.0",
+  "microsoft.extensions.dependencyinjection 11.0.0",
+  "microsoft.extensions.dependencyinjection.autoactivation 10.10.0",
+  "microsoft.extensions.dependencyinjection.autoactivation 11.0.1",
+  "microsoft.extensions.diagnostics 11.0.0",
+  "microsoft.extensions.diagnostics.exceptionsummarization 11.0.1",
+  "microsoft.extensions.diagnostics.healthchecks 11.0.0",
+  "microsoft.extensions.diagnostics.healthchecks.abstractions 11.0.0",
+  "microsoft.extensions.http.diagnostics 11.0.1",
+  "microsoft.extensions.http.resilience 11.0.1",
+  "microsoft.extensions.localization.abstractions 11.0.0",
+  "microsoft.extensions.logging 11.0.0",
+  "microsoft.extensions.logging.configuration 11.0.0",
+  "microsoft.extensions.options.configurationextensions 11.0.0",
+  "microsoft.extensions.resilience 11.0.1",
+  "microsoft.extensions.servicediscovery 11.0.1",
+  "microsoft.extensions.servicediscovery.abstractions 11.0.1",
+  "microsoft.extensions.servicediscovery.yarp 11.0.1",
+  "microsoft.extensions.telemetry 11.0.1",
+  "microsoft.extensions.telemetry.abstractions 11.0.1",
+  "microsoft.extensions.validation 11.0.0",
+  "microsoft.identity.client 4.90.0",
+  "microsoft.identity.client.extensions.msal 4.90.0",
+  "microsoft.identitymodel.abstractions 8.19.2",
+  "microsoft.identitymodel.jsonwebtokens 8.19.2",
+  "microsoft.identitymodel.logging 8.19.2",
+  "microsoft.identitymodel.protocols 8.19.2",
+  "microsoft.identitymodel.protocols.openidconnect 8.19.2",
+  "microsoft.identitymodel.tokens 8.19.2",
+  "microsoft.jsinterop 11.0.0",
+  "microsoft.net.illink.tasks 11.0.1",
+  "microsoft.openapi 3.11.1",
+  "ollamasharp 5.4.12",
+  "openai 2.14.0",
+  "opentelemetry 1.21.0",
+  "opentelemetry.api 1.21.0",
+  "opentelemetry.api.providerbuilderextensions 1.21.0",
+  "opentelemetry.exporter.opentelemetryprotocol 1.21.0",
+  "opentelemetry.extensions.hosting 1.21.0",
+  "opentelemetry.instrumentation.aspnetcore 1.21.0",
+  "opentelemetry.instrumentation.grpcnetclient 1.21.0-beta.1",
+  "opentelemetry.instrumentation.http 1.21.0",
+  "opentelemetry.instrumentation.runtime 1.21.0",
+  "polly.core 8.4.2",
+  "polly.core 8.7.0",
+  "polly.extensions 8.4.2",
+  "polly.ratelimiting 8.4.2",
+  "rabbitmq.client 7.2.2",
+  "scalar.aspnetcore 3.3.0",
+  "system.clientmodel 1.16.0",
+  "system.identitymodel.tokens.jwt 8.19.2",
+  "system.io.hashing 8.0.0",
+  "system.memory.data 10.0.10",
+  "system.numerics.tensors 11.0.0",
+  "system.security.cryptography.protecteddata 4.5.0",
+  "system.threading.ratelimiting 8.0.0",
+  "yarp.reverseproxy 2.3.0"
+ ],
+ "implicit": [],
+ "direct": [
+  "asp.versioning.http.client 10.2.0",
+  "asp.versioning.mvc.apiexplorer 10.2.1",
+  "asp.versioning.openapi 10.2.3",
+  "aspire.azure.ai.extensions.openai 17.0.0-preview.1.26567.5",
+  "aspire.rabbitmq.client 17.0.0",
+  "communitytoolkit.aspire.ollamasharp 17.0.0",
+  "google.protobuf 3.36.2",
+  "grpc.net.clientfactory 2.85.0",
+  "grpc.tools 2.85.0",
+  "microsoft.aspnetcore.app.internal.assets 11.0.1",
+  "microsoft.aspnetcore.authentication.jwtbearer 11.0.0",
+  "microsoft.aspnetcore.authentication.openidconnect 11.0.0",
+  "microsoft.aspnetcore.components.web 11.0.0",
+  "microsoft.aspnetcore.openapi 11.0.0",
+  "microsoft.extensions.http.resilience 11.0.1",
+  "microsoft.extensions.servicediscovery 11.0.1",
+  "microsoft.extensions.servicediscovery.yarp 11.0.1",
+  "microsoft.net.illink.tasks 11.0.1",
+  "microsoft.openapi 3.11.1",
+  "opentelemetry.exporter.opentelemetryprotocol 1.21.0",
+  "opentelemetry.extensions.hosting 1.21.0",
+  "opentelemetry.instrumentation.aspnetcore 1.21.0",
+  "opentelemetry.instrumentation.grpcnetclient 1.21.0-beta.1",
+  "opentelemetry.instrumentation.http 1.21.0",
+  "opentelemetry.instrumentation.runtime 1.21.0",
+  "scalar.aspnetcore 3.3.0"
+ ],
+ "pinned": [
+  "asp.versioning.http 10.2.3",
+  "asp.versioning.http.client 10.2.0",
+  "asp.versioning.mvc.apiexplorer 10.2.1",
+  "asp.versioning.openapi 10.2.3",
+  "aspire.azure.ai.extensions.openai 17.0.0-preview.1.26567.5",
+  "aspire.hosting.apphost 17.0.0",
+  "aspire.hosting.azure.appcontainers 17.0.0",
+  "aspire.hosting.dotnet 17.0.0",
+  "aspire.hosting.foundry 17.0.0-preview.1.26567.5",
+  "aspire.hosting.postgresql 17.0.0",
+  "aspire.hosting.rabbitmq 17.0.0",
+  "aspire.hosting.redis 17.0.0",
+  "aspire.hosting.yarp 17.0.0",
+  "aspire.npgsql 17.0.0",
+  "aspire.npgsql.entityframeworkcore.postgresql 17.0.0-preview.1.26567.5",
+  "aspire.rabbitmq.client 17.0.0",
+  "aspire.stackexchange.redis 17.0.0",
+  "aspnetcore.healthchecks.uris 9.0.0",
+  "communitytoolkit.aspire.hosting.ollama 17.0.0",
+  "communitytoolkit.aspire.ollamasharp 17.0.0",
+  "dapper 2.1.89",
+  "duende.identityserver 8.0.11",
+  "duende.identityserver.aspnetidentity 8.0.11",
+  "duende.identityserver.entityframework 8.0.11",
+  "duende.identityserver.entityframework.storage 8.0.11",
+  "duende.identityserver.storage 8.0.11",
+  "fluentvalidation 12.2.0",
+  "fluentvalidation.dependencyinjectionextensions 12.2.0",
+  "google.protobuf 3.36.2",
+  "grpc.aspnetcore 2.85.0",
+  "grpc.net.clientfactory 2.85.0",
+  "grpc.tools 2.85.0",
+  "identitymodel 7.0.0",
+  "mediatr 13.1.0",
+  "microsoft.aspnetcore.authentication.jwtbearer 11.0.0",
+  "microsoft.aspnetcore.authentication.openidconnect 11.0.0",
+  "microsoft.aspnetcore.components.quickgrid 11.0.0",
+  "microsoft.aspnetcore.components.web 11.0.0",
+  "microsoft.aspnetcore.identity.entityframeworkcore 11.0.0",
+  "microsoft.aspnetcore.identity.ui 11.0.0",
+  "microsoft.aspnetcore.mvc.testing 11.0.0",
+  "microsoft.aspnetcore.openapi 11.0.0",
+  "microsoft.aspnetcore.testhost 11.0.0",
+  "microsoft.entityframeworkcore.design 11.0.0",
+  "microsoft.entityframeworkcore.relational 11.0.0",
+  "microsoft.entityframeworkcore.tools 11.0.0",
+  "microsoft.extensions.apidescription.server 11.0.0",
+  "microsoft.extensions.configuration.abstractions 11.0.0",
+  "microsoft.extensions.http.resilience 11.0.1",
+  "microsoft.extensions.identity.stores 11.0.0",
+  "microsoft.extensions.logging.abstractions 11.0.0",
+  "microsoft.extensions.options 11.0.0",
+  "microsoft.extensions.servicediscovery 11.0.1",
+  "microsoft.extensions.servicediscovery.yarp 11.0.1",
+  "microsoft.openapi 3.11.1",
+  "microsoft.visualstudio.web.codegeneration.design 10.0.3",
+  "microsoft.web.librarymanager.build 3.0.114",
+  "mstest 4.5.3",
+  "npgsql.entityframeworkcore.postgresql 11.0.0",
+  "nsubstitute 6.2.0",
+  "nsubstitute.analyzers.csharp 1.0.17",
+  "opentelemetry.exporter.opentelemetryprotocol 1.21.0",
+  "opentelemetry.extensions.hosting 1.21.0",
+  "opentelemetry.instrumentation.aspnetcore 1.21.0",
+  "opentelemetry.instrumentation.grpcnetclient 1.21.0-beta.1",
+  "opentelemetry.instrumentation.http 1.21.0",
+  "opentelemetry.instrumentation.runtime 1.21.0",
+  "pgvector 0.3.2",
+  "pgvector.entityframeworkcore 0.3.0",
+  "scalar.aspnetcore 3.3.0",
+  "xunit.v3.mtp-v2 4.0.3"
+ ],
+ "graph_depth": 8,
+ "walk_archives": [
+  "asp.versioning.abstractions 10.2.0",
+  "asp.versioning.abstractions 10.2.1",
+  "asp.versioning.http 10.2.3",
+  "asp.versioning.http.client 10.2.0",
+  "asp.versioning.mvc 10.2.1",
+  "asp.versioning.mvc.apiexplorer 10.2.1",
+  "asp.versioning.openapi 10.2.3",
+  "aspire.azure.ai.extensions.openai 17.0.0-preview.1.26567.5",
+  "aspire.openai 17.0.0-preview.1.26567.5",
+  "aspire.rabbitmq.client 17.0.0",
+  "aspnetcore.healthchecks.rabbitmq 9.0.0",
+  "azure.ai.extensions.openai 3.0.0-beta.3",
+  "azure.core 1.61.0",
+  "azure.core 1.62.0",
+  "azure.core 1.63.0",
+  "communitytoolkit.aspire.ollamasharp 17.0.0",
+  "google.protobuf 3.36.2",
+  "grpc.core.api 2.85.0",
+  "grpc.net.client 2.85.0",
+  "grpc.net.clientfactory 2.85.0",
+  "grpc.net.common 2.85.0",
+  "grpc.tools 2.85.0",
+  "microsoft.aspnetcore.app.internal.assets 11.0.1",
+  "microsoft.aspnetcore.authentication.jwtbearer 11.0.0",
+  "microsoft.aspnetcore.authentication.openidconnect 11.0.0",
+  "microsoft.aspnetcore.authorization 11.0.0",
+  "microsoft.aspnetcore.components 11.0.0",
+  "microsoft.aspnetcore.components.analyzers 11.0.0",
+  "microsoft.aspnetcore.components.forms 11.0.0",
+  "microsoft.aspnetcore.components.web 11.0.0",
+  "microsoft.aspnetcore.metadata 11.0.0",
+  "microsoft.aspnetcore.openapi 11.0.0",
+  "microsoft.bcl.asyncinterfaces 10.0.10",
+  "microsoft.bcl.cryptography 10.0.2",
+  "microsoft.extensions.ai 10.10.0",
+  "microsoft.extensions.ai 11.0.0",
+  "microsoft.extensions.ai.abstractions 10.0.0",
+  "microsoft.extensions.ai.abstractions 10.10.0",
+  "microsoft.extensions.ai.abstractions 10.10.1",
+  "microsoft.extensions.ai.abstractions 11.0.0",
+  "microsoft.extensions.ai.openai 10.10.1",
+  "microsoft.extensions.ambientmetadata.application 11.0.1",
+  "microsoft.extensions.azure 1.14.1",
+  "microsoft.extensions.compliance.abstractions 11.0.1",
+  "microsoft.extensions.compliance.redaction 11.0.1",
+  "microsoft.extensions.configuration 11.0.0",
+  "microsoft.extensions.configuration.binder 11.0.0",
+  "microsoft.extensions.configuration.environmentvariables 11.0.0",
+  "microsoft.extensions.dependencyinjection 11.0.0",
+  "microsoft.extensions.dependencyinjection.autoactivation 10.10.0",
+  "microsoft.extensions.dependencyinjection.autoactivation 11.0.1",
+  "microsoft.extensions.diagnostics 11.0.0",
+  "microsoft.extensions.diagnostics.exceptionsummarization 11.0.1",
+  "microsoft.extensions.diagnostics.healthchecks 11.0.0",
+  "microsoft.extensions.diagnostics.healthchecks 8.0.11",
+  "microsoft.extensions.diagnostics.healthchecks.abstractions 11.0.0",
+  "microsoft.extensions.http.diagnostics 11.0.1",
+  "microsoft.extensions.http.resilience 11.0.1",
+  "microsoft.extensions.localization.abstractions 11.0.0",
+  "microsoft.extensions.logging 11.0.0",
+  "microsoft.extensions.logging.configuration 11.0.0",
+  "microsoft.extensions.options.configurationextensions 11.0.0",
+  "microsoft.extensions.resilience 11.0.1",
+  "microsoft.extensions.servicediscovery 11.0.1",
+  "microsoft.extensions.servicediscovery.abstractions 11.0.1",
+  "microsoft.extensions.servicediscovery.yarp 11.0.1",
+  "microsoft.extensions.telemetry 11.0.1",
+  "microsoft.extensions.telemetry.abstractions 11.0.1",
+  "microsoft.extensions.validation 11.0.0",
+  "microsoft.identity.client 4.90.0",
+  "microsoft.identity.client.extensions.msal 4.90.0",
+  "microsoft.identitymodel.abstractions 8.14.0",
+  "microsoft.identitymodel.abstractions 8.19.2",
+  "microsoft.identitymodel.jsonwebtokens 8.19.2",
+  "microsoft.identitymodel.logging 8.19.2",
+  "microsoft.identitymodel.protocols 8.19.2",
+  "microsoft.identitymodel.protocols.openidconnect 8.19.2",
+  "microsoft.identitymodel.tokens 8.19.2",
+  "microsoft.jsinterop 11.0.0",
+  "microsoft.net.illink.tasks 11.0.1",
+  "microsoft.openapi 3.11.1",
+  "ollamasharp 5.4.12",
+  "openai 2.14.0",
+  "opentelemetry 1.21.0",
+  "opentelemetry.api 1.21.0",
+  "opentelemetry.api.providerbuilderextensions 1.21.0",
+  "opentelemetry.exporter.opentelemetryprotocol 1.21.0",
+  "opentelemetry.extensions.hosting 1.21.0",
+  "opentelemetry.instrumentation.aspnetcore 1.21.0",
+  "opentelemetry.instrumentation.grpcnetclient 1.21.0-beta.1",
+  "opentelemetry.instrumentation.http 1.21.0",
+  "opentelemetry.instrumentation.runtime 1.21.0",
+  "polly.core 8.4.2",
+  "polly.core 8.7.0",
+  "polly.extensions 8.4.2",
+  "polly.ratelimiting 8.4.2",
+  "rabbitmq.client 7.0.0",
+  "rabbitmq.client 7.2.2",
+  "scalar.aspnetcore 3.3.0",
+  "system.clientmodel 1.15.0",
+  "system.clientmodel 1.16.0",
+  "system.identitymodel.tokens.jwt 8.19.2",
+  "system.io.hashing 8.0.0",
+  "system.memory.data 10.0.10",
+  "system.numerics.tensors 10.0.12",
+  "system.numerics.tensors 11.0.0",
+  "system.security.cryptography.protecteddata 4.5.0",
+  "system.threading.ratelimiting 8.0.0",
+  "yarp.reverseproxy 2.3.0"
+ ],
+ "walk_unused_archives": [
+  "asp.versioning.abstractions 10.2.0",
+  "azure.core 1.61.0",
+  "azure.core 1.62.0",
+  "microsoft.extensions.ai 10.10.0",
+  "microsoft.extensions.ai.abstractions 10.0.0",
+  "microsoft.extensions.ai.abstractions 10.10.0",
+  "microsoft.extensions.ai.abstractions 10.10.1",
+  "microsoft.extensions.diagnostics.healthchecks 8.0.11",
+  "microsoft.identitymodel.abstractions 8.14.0",
+  "rabbitmq.client 7.0.0",
+  "system.clientmodel 1.15.0",
+  "system.numerics.tensors 10.0.12"
+ ],
+ "version_lists": [
+  "asp.versioning.abstractions",
+  "asp.versioning.http",
+  "asp.versioning.http.client",
+  "asp.versioning.mvc",
+  "asp.versioning.mvc.apiexplorer",
+  "asp.versioning.openapi",
+  "aspire.azure.ai.extensions.openai",
+  "aspire.openai",
+  "aspire.rabbitmq.client",
+  "aspnetcore.healthchecks.rabbitmq",
+  "azure.ai.extensions.openai",
+  "azure.core",
+  "communitytoolkit.aspire.ollamasharp",
+  "google.protobuf",
+  "grpc.core.api",
+  "grpc.net.client",
+  "grpc.net.clientfactory",
+  "grpc.net.common",
+  "grpc.tools",
+  "microsoft.aspnetcore.app.internal.assets",
+  "microsoft.aspnetcore.authentication.jwtbearer",
+  "microsoft.aspnetcore.authentication.openidconnect",
+  "microsoft.aspnetcore.authorization",
+  "microsoft.aspnetcore.components",
+  "microsoft.aspnetcore.components.analyzers",
+  "microsoft.aspnetcore.components.forms",
+  "microsoft.aspnetcore.components.web",
+  "microsoft.aspnetcore.metadata",
+  "microsoft.aspnetcore.openapi",
+  "microsoft.bcl.asyncinterfaces",
+  "microsoft.bcl.cryptography",
+  "microsoft.extensions.ai",
+  "microsoft.extensions.ai.abstractions",
+  "microsoft.extensions.ai.openai",
+  "microsoft.extensions.ambientmetadata.application",
+  "microsoft.extensions.azure",
+  "microsoft.extensions.compliance.abstractions",
+  "microsoft.extensions.compliance.redaction",
+  "microsoft.extensions.configuration",
+  "microsoft.extensions.configuration.binder",
+  "microsoft.extensions.configuration.environmentvariables",
+  "microsoft.extensions.dependencyinjection",
+  "microsoft.extensions.dependencyinjection.autoactivation",
+  "microsoft.extensions.diagnostics",
+  "microsoft.extensions.diagnostics.exceptionsummarization",
+  "microsoft.extensions.diagnostics.healthchecks",
+  "microsoft.extensions.diagnostics.healthchecks.abstractions",
+  "microsoft.extensions.http.diagnostics",
+  "microsoft.extensions.http.resilience",
+  "microsoft.extensions.localization.abstractions",
+  "microsoft.extensions.logging",
+  "microsoft.extensions.logging.configuration",
+  "microsoft.extensions.options.configurationextensions",
+  "microsoft.extensions.resilience",
+  "microsoft.extensions.servicediscovery",
+  "microsoft.extensions.servicediscovery.abstractions",
+  "microsoft.extensions.servicediscovery.yarp",
+  "microsoft.extensions.telemetry",
+  "microsoft.extensions.telemetry.abstractions",
+  "microsoft.extensions.validation",
+  "microsoft.identity.client",
+  "microsoft.identity.client.extensions.msal",
+  "microsoft.identitymodel.abstractions",
+  "microsoft.identitymodel.jsonwebtokens",
+  "microsoft.identitymodel.logging",
+  "microsoft.identitymodel.protocols",
+  "microsoft.identitymodel.protocols.openidconnect",
+  "microsoft.identitymodel.tokens",
+  "microsoft.jsinterop",
+  "microsoft.net.illink.tasks",
+  "microsoft.openapi",
+  "ollamasharp",
+  "openai",
+  "opentelemetry",
+  "opentelemetry.api",
+  "opentelemetry.api.providerbuilderextensions",
+  "opentelemetry.exporter.opentelemetryprotocol",
+  "opentelemetry.extensions.hosting",
+  "opentelemetry.instrumentation.aspnetcore",
+  "opentelemetry.instrumentation.grpcnetclient",
+  "opentelemetry.instrumentation.http",
+  "opentelemetry.instrumentation.runtime",
+  "polly.core",
+  "polly.extensions",
+  "polly.ratelimiting",
+  "rabbitmq.client",
+  "scalar.aspnetcore",
+  "system.clientmodel",
+  "system.identitymodel.tokens.jwt",
+  "system.io.hashing",
+  "system.memory.data",
+  "system.numerics.tensors",
+  "system.security.cryptography.protecteddata",
+  "system.threading.ratelimiting",
+  "yarp.reverseproxy"
+ ],
+ "files": {
+  "asp.versioning.abstractions 10.2.1": [
+   "analyzers/dotnet/cs/Asp.Versioning.Analyzers.dll",
+   "buildTransitive/Asp.Versioning.Abstractions.targets",
+   "lib/net10.0/Asp.Versioning.Abstractions.dll"
+  ],
+  "asp.versioning.http 10.2.3": [
+   "analyzers/dotnet/cs/Asp.Versioning.Api.Analyzers.dll",
+   "buildTransitive/Asp.Versioning.Http.targets",
+   "lib/net10.0/Asp.Versioning.Http.dll"
+  ],
+  "asp.versioning.http.client 10.2.0": [
+   "lib/net10.0/Asp.Versioning.Http.Client.dll"
+  ],
+  "asp.versioning.mvc 10.2.1": [
+   "lib/net10.0/Asp.Versioning.Mvc.dll"
+  ],
+  "asp.versioning.mvc.apiexplorer 10.2.1": [
+   "lib/net10.0/Asp.Versioning.Mvc.ApiExplorer.dll"
+  ],
+  "asp.versioning.openapi 10.2.3": [
+   "lib/net10.0/Asp.Versioning.OpenApi.dll"
+  ],
+  "aspire.azure.ai.extensions.openai 17.0.0-preview.1.26567.5": [
+   "buildTransitive/net11.0/Aspire.Azure.AI.Extensions.OpenAI.targets",
+   "lib/net11.0/Aspire.Azure.AI.Extensions.OpenAI.dll"
+  ],
+  "aspire.openai 17.0.0-preview.1.26567.5": [
+   "buildTransitive/net11.0/Aspire.OpenAI.targets",
+   "lib/net11.0/Aspire.OpenAI.dll"
+  ],
+  "aspire.rabbitmq.client 17.0.0": [
+   "buildTransitive/net11.0/Aspire.RabbitMQ.Client.targets",
+   "lib/net11.0/Aspire.RabbitMQ.Client.dll"
+  ],
+  "aspnetcore.healthchecks.rabbitmq 9.0.0": [
+   "lib/net8.0/HealthChecks.Rabbitmq.dll"
+  ],
+  "azure.ai.extensions.openai 3.0.0-beta.3": [
+   "lib/net10.0/Azure.AI.Extensions.OpenAI.dll"
+  ],
+  "azure.core 1.63.0": [
+   "buildTransitive/net10.0/Azure.Core.targets",
+   "lib/net10.0/Azure.Core.dll"
+  ],
+  "communitytoolkit.aspire.ollamasharp 17.0.0": [
+   "lib/net11.0/CommunityToolkit.Aspire.OllamaSharp.dll"
+  ],
+  "google.protobuf 3.36.2": [
+   "lib/net8.0/Google.Protobuf.dll",
+   "lib/net8.0/Google.Protobuf.pdb"
+  ],
+  "grpc.core.api 2.85.0": [
+   "lib/netstandard2.1/Grpc.Core.Api.dll",
+   "lib/netstandard2.1/Grpc.Core.Api.pdb"
+  ],
+  "grpc.net.client 2.85.0": [
+   "lib/net10.0/Grpc.Net.Client.dll",
+   "lib/net10.0/Grpc.Net.Client.pdb"
+  ],
+  "grpc.net.clientfactory 2.85.0": [
+   "lib/net10.0/Grpc.Net.ClientFactory.dll",
+   "lib/net10.0/Grpc.Net.ClientFactory.pdb"
+  ],
+  "grpc.net.common 2.85.0": [
+   "lib/net10.0/Grpc.Net.Common.dll",
+   "lib/net10.0/Grpc.Net.Common.pdb"
+  ],
+  "grpc.tools 2.85.0": [
+   "build/Grpc.Tools.props",
+   "build/Grpc.Tools.targets"
+  ],
+  "microsoft.aspnetcore.app.internal.assets 11.0.1": [
+   "buildMultiTargeting/Microsoft.AspNetCore.App.Internal.Assets.targets",
+   "buildTransitive/Microsoft.AspNetCore.App.Internal.Assets.targets"
+  ],
+  "microsoft.aspnetcore.authentication.jwtbearer 11.0.0": [
+   "lib/net11.0/Microsoft.AspNetCore.Authentication.JwtBearer.dll"
+  ],
+  "microsoft.aspnetcore.authentication.openidconnect 11.0.0": [
+   "lib/net11.0/Microsoft.AspNetCore.Authentication.OpenIdConnect.dll"
+  ],
+  "microsoft.aspnetcore.authorization 11.0.0": [
+   "lib/net11.0/Microsoft.AspNetCore.Authorization.dll"
+  ],
+  "microsoft.aspnetcore.components 11.0.0": [
+   "lib/net11.0/Microsoft.AspNetCore.Components.dll"
+  ],
+  "microsoft.aspnetcore.components.analyzers 11.0.0": [
+   "analyzers/dotnet/cs/Microsoft.AspNetCore.Components.Analyzers.dll",
+   "buildTransitive/netstandard2.0/Microsoft.AspNetCore.Components.Analyzers.targets"
+  ],
+  "microsoft.aspnetcore.components.forms 11.0.0": [
+   "lib/net11.0/Microsoft.AspNetCore.Components.Forms.dll"
+  ],
+  "microsoft.aspnetcore.components.web 11.0.0": [
+   "lib/net11.0/Microsoft.AspNetCore.Components.Web.dll"
+  ],
+  "microsoft.aspnetcore.metadata 11.0.0": [
+   "lib/net11.0/Microsoft.AspNetCore.Metadata.dll"
+  ],
+  "microsoft.aspnetcore.openapi 11.0.0": [
+   "analyzers/dotnet/cs/Microsoft.AspNetCore.OpenApi.SourceGenerators.dll",
+   "build/Microsoft.AspNetCore.OpenApi.targets",
+   "lib/net11.0/Microsoft.AspNetCore.OpenApi.dll"
+  ],
+  "microsoft.bcl.asyncinterfaces 10.0.10": [
+   "lib/netstandard2.1/Microsoft.Bcl.AsyncInterfaces.dll"
+  ],
+  "microsoft.bcl.cryptography 10.0.2": [
+   "lib/net10.0/Microsoft.Bcl.Cryptography.dll"
+  ],
+  "microsoft.extensions.ai 11.0.0": [
+   "lib/net11.0/Microsoft.Extensions.AI.dll"
+  ],
+  "microsoft.extensions.ai.abstractions 11.0.0": [
+   "lib/net11.0/Microsoft.Extensions.AI.Abstractions.dll"
+  ],
+  "microsoft.extensions.ai.openai 10.10.1": [
+   "lib/net10.0/Microsoft.Extensions.AI.OpenAI.dll"
+  ],
+  "microsoft.extensions.ambientmetadata.application 11.0.1": [
+   "lib/net11.0/Microsoft.Extensions.AmbientMetadata.Application.dll"
+  ],
+  "microsoft.extensions.azure 1.14.1": [
+   "lib/net10.0/Microsoft.Extensions.Azure.dll"
+  ],
+  "microsoft.extensions.compliance.abstractions 11.0.1": [
+   "lib/net11.0/Microsoft.Extensions.Compliance.Abstractions.dll"
+  ],
+  "microsoft.extensions.compliance.redaction 11.0.1": [
+   "lib/net11.0/Microsoft.Extensions.Compliance.Redaction.dll"
+  ],
+  "microsoft.extensions.configuration 11.0.0": [
+   "lib/net11.0/Microsoft.Extensions.Configuration.dll"
+  ],
+  "microsoft.extensions.configuration.binder 11.0.0": [
+   "analyzers/dotnet/cs/Microsoft.Extensions.Configuration.Binder.SourceGeneration.dll",
+   "analyzers/dotnet/cs/cs/Microsoft.Extensions.Configuration.Binder.SourceGeneration.resources.dll",
+   "analyzers/dotnet/cs/de/Microsoft.Extensions.Configuration.Binder.SourceGeneration.resources.dll",
+   "analyzers/dotnet/cs/es/Microsoft.Extensions.Configuration.Binder.SourceGeneration.resources.dll",
+   "analyzers/dotnet/cs/fr/Microsoft.Extensions.Configuration.Binder.SourceGeneration.resources.dll",
+   "analyzers/dotnet/cs/it/Microsoft.Extensions.Configuration.Binder.SourceGeneration.resources.dll",
+   "analyzers/dotnet/cs/ja/Microsoft.Extensions.Configuration.Binder.SourceGeneration.resources.dll",
+   "analyzers/dotnet/cs/ko/Microsoft.Extensions.Configuration.Binder.SourceGeneration.resources.dll",
+   "analyzers/dotnet/cs/pl/Microsoft.Extensions.Configuration.Binder.SourceGeneration.resources.dll",
+   "analyzers/dotnet/cs/pt-BR/Microsoft.Extensions.Configuration.Binder.SourceGeneration.resources.dll",
+   "analyzers/dotnet/cs/ru/Microsoft.Extensions.Configuration.Binder.SourceGeneration.resources.dll",
+   "analyzers/dotnet/cs/tr/Microsoft.Extensions.Configuration.Binder.SourceGeneration.resources.dll",
+   "analyzers/dotnet/cs/zh-Hans/Microsoft.Extensions.Configuration.Binder.SourceGeneration.resources.dll",
+   "analyzers/dotnet/cs/zh-Hant/Microsoft.Extensions.Configuration.Binder.SourceGeneration.resources.dll",
+   "buildTransitive/netstandard2.0/Microsoft.Extensions.Configuration.Binder.targets",
+   "lib/net11.0/Microsoft.Extensions.Configuration.Binder.dll"
+  ],
+  "microsoft.extensions.configuration.environmentvariables 11.0.0": [
+   "lib/net11.0/Microsoft.Extensions.Configuration.EnvironmentVariables.dll"
+  ],
+  "microsoft.extensions.dependencyinjection 11.0.0": [
+   "lib/net11.0/Microsoft.Extensions.DependencyInjection.dll"
+  ],
+  "microsoft.extensions.dependencyinjection.autoactivation 10.10.0": [
+   "lib/net10.0/Microsoft.Extensions.DependencyInjection.AutoActivation.dll"
+  ],
+  "microsoft.extensions.dependencyinjection.autoactivation 11.0.1": [
+   "lib/net11.0/Microsoft.Extensions.DependencyInjection.AutoActivation.dll"
+  ],
+  "microsoft.extensions.diagnostics 11.0.0": [
+   "lib/net11.0/Microsoft.Extensions.Diagnostics.dll"
+  ],
+  "microsoft.extensions.diagnostics.exceptionsummarization 11.0.1": [
+   "lib/net11.0/Microsoft.Extensions.Diagnostics.ExceptionSummarization.dll"
+  ],
+  "microsoft.extensions.diagnostics.healthchecks 11.0.0": [
+   "lib/net11.0/Microsoft.Extensions.Diagnostics.HealthChecks.dll"
+  ],
+  "microsoft.extensions.diagnostics.healthchecks.abstractions 11.0.0": [
+   "lib/net11.0/Microsoft.Extensions.Diagnostics.HealthChecks.Abstractions.dll"
+  ],
+  "microsoft.extensions.http.diagnostics 11.0.1": [
+   "lib/net11.0/Microsoft.Extensions.Http.Diagnostics.dll"
+  ],
+  "microsoft.extensions.http.resilience 11.0.1": [
+   "buildTransitive/net8.0/Microsoft.Extensions.Http.Resilience.targets",
+   "lib/net11.0/Microsoft.Extensions.Http.Resilience.dll"
+  ],
+  "microsoft.extensions.localization.abstractions 11.0.0": [
+   "lib/net11.0/Microsoft.Extensions.Localization.Abstractions.dll"
+  ],
+  "microsoft.extensions.logging 11.0.0": [
+   "lib/net11.0/Microsoft.Extensions.Logging.dll"
+  ],
+  "microsoft.extensions.logging.configuration 11.0.0": [
+   "lib/net11.0/Microsoft.Extensions.Logging.Configuration.dll"
+  ],
+  "microsoft.extensions.options.configurationextensions 11.0.0": [
+   "lib/net11.0/Microsoft.Extensions.Options.ConfigurationExtensions.dll"
+  ],
+  "microsoft.extensions.resilience 11.0.1": [
+   "lib/net11.0/Microsoft.Extensions.Resilience.dll"
+  ],
+  "microsoft.extensions.servicediscovery 11.0.1": [
+   "lib/net11.0/Microsoft.Extensions.ServiceDiscovery.dll"
+  ],
+  "microsoft.extensions.servicediscovery.abstractions 11.0.1": [
+   "lib/net11.0/Microsoft.Extensions.ServiceDiscovery.Abstractions.dll"
+  ],
+  "microsoft.extensions.servicediscovery.yarp 11.0.1": [
+   "lib/net11.0/Microsoft.Extensions.ServiceDiscovery.Yarp.dll"
+  ],
+  "microsoft.extensions.telemetry 11.0.1": [
+   "lib/net11.0/Microsoft.Extensions.Telemetry.dll"
+  ],
+  "microsoft.extensions.telemetry.abstractions 11.0.1": [
+   "analyzers/dotnet/cs/Microsoft.Gen.Logging.dll",
+   "analyzers/dotnet/cs/Microsoft.Gen.Metrics.dll",
+   "buildTransitive/net8.0/Microsoft.Extensions.Telemetry.Abstractions.props",
+   "buildTransitive/net8.0/Microsoft.Extensions.Telemetry.Abstractions.targets",
+   "lib/net11.0/Microsoft.Extensions.Telemetry.Abstractions.dll"
+  ],
+  "microsoft.extensions.validation 11.0.0": [
+   "analyzers/dotnet/cs/Microsoft.Extensions.Validation.ValidationsGenerator.dll",
+   "lib/net11.0/Microsoft.Extensions.Validation.dll"
+  ],
+  "microsoft.identity.client 4.90.0": [
+   "lib/net8.0/Microsoft.Identity.Client.dll"
+  ],
+  "microsoft.identity.client.extensions.msal 4.90.0": [
+   "lib/net8.0/Microsoft.Identity.Client.Extensions.Msal.dll"
+  ],
+  "microsoft.identitymodel.abstractions 8.19.2": [
+   "lib/net10.0/Microsoft.IdentityModel.Abstractions.dll"
+  ],
+  "microsoft.identitymodel.jsonwebtokens 8.19.2": [
+   "lib/net10.0/Microsoft.IdentityModel.JsonWebTokens.dll"
+  ],
+  "microsoft.identitymodel.logging 8.19.2": [
+   "lib/net10.0/Microsoft.IdentityModel.Logging.dll"
+  ],
+  "microsoft.identitymodel.protocols 8.19.2": [
+   "lib/net10.0/Microsoft.IdentityModel.Protocols.dll"
+  ],
+  "microsoft.identitymodel.protocols.openidconnect 8.19.2": [
+   "lib/net10.0/Microsoft.IdentityModel.Protocols.OpenIdConnect.dll"
+  ],
+  "microsoft.identitymodel.tokens 8.19.2": [
+   "lib/net10.0/Microsoft.IdentityModel.Tokens.dll"
+  ],
+  "microsoft.jsinterop 11.0.0": [
+   "lib/net11.0/Microsoft.JSInterop.dll"
+  ],
+  "microsoft.net.illink.tasks 11.0.1": [
+   "analyzers/dotnet/cs/ILLink.CodeFixProvider.dll",
+   "analyzers/dotnet/cs/ILLink.RoslynAnalyzer.dll",
+   "build/Microsoft.NET.ILLink.Tasks.props"
+  ],
+  "microsoft.openapi 3.11.1": [
+   "lib/net8.0/Microsoft.OpenApi.dll",
+   "lib/net8.0/Microsoft.OpenApi.pdb"
+  ],
+  "ollamasharp 5.4.12": [
+   "analyzers/dotnet/cs/OllamaSharp.SourceGenerators.dll",
+   "lib/net10.0/OllamaSharp.dll"
+  ],
+  "openai 2.14.0": [
+   "buildTransitive/netstandard2.0/OpenAI.targets",
+   "lib/net10.0/OpenAI.dll"
+  ],
+  "opentelemetry 1.21.0": [
+   "lib/net11.0/OpenTelemetry.dll",
+   "lib/net11.0/OpenTelemetry.dll.sigstore.json"
+  ],
+  "opentelemetry.api 1.21.0": [
+   "lib/net11.0/OpenTelemetry.Api.dll",
+   "lib/net11.0/OpenTelemetry.Api.dll.sigstore.json"
+  ],
+  "opentelemetry.api.providerbuilderextensions 1.21.0": [
+   "lib/net11.0/OpenTelemetry.Api.ProviderBuilderExtensions.dll",
+   "lib/net11.0/OpenTelemetry.Api.ProviderBuilderExtensions.dll.sigstore.json"
+  ],
+  "opentelemetry.exporter.opentelemetryprotocol 1.21.0": [
+   "lib/net11.0/OpenTelemetry.Exporter.OpenTelemetryProtocol.dll",
+   "lib/net11.0/OpenTelemetry.Exporter.OpenTelemetryProtocol.dll.sigstore.json"
+  ],
+  "opentelemetry.extensions.hosting 1.21.0": [
+   "lib/net11.0/OpenTelemetry.Extensions.Hosting.dll",
+   "lib/net11.0/OpenTelemetry.Extensions.Hosting.dll.sigstore.json"
+  ],
+  "opentelemetry.instrumentation.aspnetcore 1.21.0": [
+   "lib/net11.0/OpenTelemetry.Instrumentation.AspNetCore.dll",
+   "lib/net11.0/OpenTelemetry.Instrumentation.AspNetCore.dll.sigstore.json"
+  ],
+  "opentelemetry.instrumentation.grpcnetclient 1.21.0-beta.1": [
+   "lib/net11.0/OpenTelemetry.Instrumentation.GrpcNetClient.dll",
+   "lib/net11.0/OpenTelemetry.Instrumentation.GrpcNetClient.dll.sigstore.json"
+  ],
+  "opentelemetry.instrumentation.http 1.21.0": [
+   "lib/net11.0/OpenTelemetry.Instrumentation.Http.dll",
+   "lib/net11.0/OpenTelemetry.Instrumentation.Http.dll.sigstore.json"
+  ],
+  "opentelemetry.instrumentation.runtime 1.21.0": [
+   "lib/net11.0/OpenTelemetry.Instrumentation.Runtime.dll",
+   "lib/net11.0/OpenTelemetry.Instrumentation.Runtime.dll.sigstore.json"
+  ],
+  "polly.core 8.4.2": [
+   "lib/net8.0/Polly.Core.dll",
+   "lib/net8.0/Polly.Core.pdb"
+  ],
+  "polly.core 8.7.0": [
+   "lib/net8.0/Polly.Core.dll",
+   "lib/net8.0/Polly.Core.pdb"
+  ],
+  "polly.extensions 8.4.2": [
+   "lib/net8.0/Polly.Extensions.dll",
+   "lib/net8.0/Polly.Extensions.pdb"
+  ],
+  "polly.ratelimiting 8.4.2": [
+   "lib/net8.0/Polly.RateLimiting.dll",
+   "lib/net8.0/Polly.RateLimiting.pdb"
+  ],
+  "rabbitmq.client 7.2.2": [
+   "lib/net8.0/RabbitMQ.Client.dll"
+  ],
+  "scalar.aspnetcore 3.3.0": [
+   "lib/net11.0/Scalar.AspNetCore.dll"
+  ],
+  "system.clientmodel 1.16.0": [
+   "analyzers/dotnet/cs/System.ClientModel.SourceGeneration.dll",
+   "buildTransitive/net10.0/System.ClientModel.targets",
+   "lib/net10.0/System.ClientModel.dll"
+  ],
+  "system.identitymodel.tokens.jwt 8.19.2": [
+   "lib/net10.0/System.IdentityModel.Tokens.Jwt.dll"
+  ],
+  "system.io.hashing 8.0.0": [
+   "lib/net8.0/System.IO.Hashing.dll"
+  ],
+  "system.memory.data 10.0.10": [
+   "lib/net10.0/System.Memory.Data.dll"
+  ],
+  "system.numerics.tensors 11.0.0": [
+   "lib/net11.0/System.Numerics.Tensors.dll"
+  ],
+  "system.security.cryptography.protecteddata 4.5.0": [
+   "lib/netstandard2.0/System.Security.Cryptography.ProtectedData.dll",
+   "ref/netstandard2.0/System.Security.Cryptography.ProtectedData.dll",
+   "runtimes/win/lib/netstandard2.0/System.Security.Cryptography.ProtectedData.dll"
+  ],
+  "system.threading.ratelimiting 8.0.0": [
+   "lib/net8.0/System.Threading.RateLimiting.dll"
+  ],
+  "yarp.reverseproxy 2.3.0": [
+   "buildTransitive/net8.0/Yarp.ReverseProxy.targets",
+   "lib/net8.0/Yarp.ReverseProxy.dll"
+  ]
+ }
+}

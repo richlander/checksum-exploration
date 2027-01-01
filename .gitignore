@@ -22,3 +22,6 @@ coverage.out
 __pycache__/
 *.py[cod]
 .venv/
+
+# Restore prototype: raw checksum files ship as restore-prototype/sums.tar.xz
+/restore-prototype/sums/

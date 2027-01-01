@@ -1,0 +1,3844 @@
+{
+ "sdk": "11.0.101",
+ "packages": [
+  "acornima 1.9.1",
+  "algolia.search 7.58.0",
+  "apache.avro 1.12.2",
+  "argon 0.37.0",
+  "aspnet.security.oauth.github 11.0.1",
+  "awssdk.core 3.7.100.14",
+  "awssdk.core 4.0.3.29",
+  "awssdk.s3 4.0.19.1",
+  "awssdk.securitytoken 3.7.100.14",
+  "awssdk.securitytoken 4.0.5.20",
+  "azure.core 1.65.0",
+  "azure.core.amqp 1.3.1",
+  "azure.identity 1.11.4",
+  "azure.messaging.servicebus 7.21.0",
+  "azure.monitor.opentelemetry.exporter 1.10.0",
+  "azure.search.documents 12.1.0",
+  "azure.storage.blobs 12.27.0",
+  "azure.storage.common 12.26.0",
+  "betalgo.ranul.openai 9.2.6",
+  "betalgo.ranul.openai.contracts 9.2.6",
+  "blurhash.core 4.2.1",
+  "blurhash.imagesharp 4.1.1",
+  "bouncycastle.cryptography 2.7.0",
+  "castle.core 5.2.1",
+  "confluent.kafka 2.16.0",
+  "confluent.schemaregistry 2.16.0",
+  "confluent.schemaregistry.serdes.avro 2.16.0",
+  "consoletables 2.7.0",
+  "coretweet 1.0.0.483",
+  "coverlet.collector 10.1.1",
+  "cronos 0.11.1",
+  "csvhelper 33.1.0",
+  "diffengine 20.3.1",
+  "dnsclient 1.8.0",
+  "docker.dotnet.enhanced 4.3.3",
+  "docker.dotnet.enhanced.handler.abstractions 4.3.3",
+  "docker.dotnet.enhanced.legacyhttp 4.3.3",
+  "docker.dotnet.enhanced.nativehttp 4.3.3",
+  "docker.dotnet.enhanced.npipe 4.3.3",
+  "docker.dotnet.enhanced.unix 4.3.3",
+  "docker.dotnet.enhanced.x509 4.3.3",
+  "elasticsearch.net 7.17.5",
+  "emptyfiles 8.18.2",
+  "fakeiteasy 9.0.1",
+  "ffmpegcore 6.0.0",
+  "fluentassertions 7.0.0",
+  "fluentftp 54.0.2",
+  "fluentmigrator 7.1.0",
+  "fluentmigrator.abstractions 7.1.0",
+  "fluid.core 3.0.1",
+  "geojson.net 1.4.1",
+  "google.api.commonprotos 2.17.0",
+  "google.api.gax 4.12.1",
+  "google.api.gax 4.13.1",
+  "google.api.gax.grpc 4.12.1",
+  "google.api.gax.grpc 4.13.1",
+  "google.api.gax.grpc.grpccore 3.5.0",
+  "google.api.gax.rest 4.12.1",
+  "google.apis 1.72.0",
+  "google.apis 1.73.0",
+  "google.apis.auth 1.72.0",
+  "google.apis.auth 1.73.0",
+  "google.apis.core 1.72.0",
+  "google.apis.core 1.73.0",
+  "google.apis.storage.v1 1.71.0.3920",
+  "google.cloud.diagnostics.common 5.3.0",
+  "google.cloud.iam.v1 3.5.0",
+  "google.cloud.location 2.4.0",
+  "google.cloud.logging.type 4.3.0",
+  "google.cloud.logging.v2 4.5.0",
+  "google.cloud.monitoring.v3 3.16.0",
+  "google.cloud.pubsub.v1 3.33.0",
+  "google.cloud.storage.v1 4.14.0",
+  "google.cloud.trace.v1 3.4.0",
+  "google.cloud.trace.v2 2.3.0",
+  "google.cloud.trace.v2 3.7.0",
+  "google.cloud.translate.v3 3.10.0",
+  "google.longrunning 3.5.0",
+  "google.protobuf 3.31.1",
+  "graphql 8.8.5",
+  "graphql-parser 9.5.0",
+  "graphql.analyzers 8.8.5",
+  "graphql.dataloader 8.8.5",
+  "graphql.microsoftdi 8.3.0",
+  "graphql.microsoftdi 8.8.5",
+  "graphql.server.transports.aspnetcore 8.3.3",
+  "graphql.systemtextjson 8.8.5",
+  "grpc.auth 2.71.0",
+  "grpc.core 2.38.1",
+  "grpc.core.api 2.71.0",
+  "grpc.net.client 2.71.0",
+  "grpc.net.clientfactory 2.65.0",
+  "grpc.net.common 2.71.0",
+  "handlebars.net 2.5.0",
+  "humanizer.core 3.0.10",
+  "identitymodel 7.0.0",
+  "instances 3.1.0",
+  "j2n 2.1.0",
+  "jetbrains.annotations 2025.2.4",
+  "jint 4.18.2",
+  "libgit2sharp 0.32.0",
+  "libgit2sharp.nativebinaries 2.0.324",
+  "librdkafka.redist 2.16.0",
+  "lorem.universal.net 5.0.0",
+  "lucene.net 4.8.0-beta00018",
+  "lucene.net.analysis.common 4.8.0-beta00018",
+  "lucene.net.queries 4.8.0-beta00018",
+  "lucene.net.queryparser 4.8.0-beta00018",
+  "lucene.net.sandbox 4.8.0-beta00018",
+  "magick.net-q8-anycpu 14.17.2",
+  "magick.net.core 14.17.2",
+  "mailkit 5.1.1",
+  "markdig 1.1.1",
+  "mcmaster.netcore.plugins 2.0.0",
+  "meziantou.analyzer 3.0.357",
+  "microsoft.aspnetcore.authentication.google 11.0.1",
+  "microsoft.aspnetcore.authentication.microsoftaccount 11.0.1",
+  "microsoft.aspnetcore.authentication.openidconnect 11.0.1",
+  "microsoft.aspnetcore.cryptography.internal 11.0.0",
+  "microsoft.aspnetcore.cryptography.internal 11.0.1",
+  "microsoft.aspnetcore.cryptography.keyderivation 11.0.1",
+  "microsoft.aspnetcore.dataprotection 11.0.0",
+  "microsoft.aspnetcore.dataprotection.abstractions 11.0.0",
+  "microsoft.aspnetcore.http 2.3.15",
+  "microsoft.aspnetcore.http.abstractions 2.3.14",
+  "microsoft.aspnetcore.http.features 2.3.13",
+  "microsoft.aspnetcore.identity.entityframeworkcore 11.0.1",
+  "microsoft.aspnetcore.mvc.razor.extensions 6.0.0",
+  "microsoft.aspnetcore.mvc.razor.runtimecompilation 11.0.1",
+  "microsoft.aspnetcore.razor.language 6.0.0",
+  "microsoft.aspnetcore.spaservices.extensions 11.0.1",
+  "microsoft.aspnetcore.webutilities 2.3.14",
+  "microsoft.azure.amqp 2.7.0",
+  "microsoft.azure.cognitiveservices.vision.computervision 7.0.1",
+  "microsoft.azure.core.newtonsoftjson 1.0.0",
+  "microsoft.azure.signalr 1.34.1",
+  "microsoft.azure.signalr.management 1.34.1",
+  "microsoft.azure.signalr.protocols 1.34.1",
+  "microsoft.bcl.asyncinterfaces 10.0.10",
+  "microsoft.bcl.asyncinterfaces 10.0.12",
+  "microsoft.bcl.asyncinterfaces 11.0.1",
+  "microsoft.bcl.asyncinterfaces 8.0.0",
+  "microsoft.bcl.asyncinterfaces 9.0.0",
+  "microsoft.bcl.cryptography 11.0.1",
+  "microsoft.build.framework 18.9.6",
+  "microsoft.codeanalysis.analyzers 3.3.2",
+  "microsoft.codeanalysis.analyzers 5.13.0",
+  "microsoft.codeanalysis.analyzers 5.9.0-1.26328.17",
+  "microsoft.codeanalysis.common 4.0.0",
+  "microsoft.codeanalysis.common 5.12.0",
+  "microsoft.codeanalysis.common 5.9.0",
+  "microsoft.codeanalysis.csharp 4.0.0",
+  "microsoft.codeanalysis.csharp 5.12.0",
+  "microsoft.codeanalysis.csharp 5.9.0",
+  "microsoft.codeanalysis.csharp.workspaces 5.9.0",
+  "microsoft.codeanalysis.razor 6.0.0",
+  "microsoft.codeanalysis.rulesettoeditorconfigconverter 4.14.0",
+  "microsoft.codeanalysis.workspaces.common 5.9.0",
+  "microsoft.codeanalysis.workspaces.msbuild 5.9.0",
+  "microsoft.codecoverage 18.13.0",
+  "microsoft.csharp 4.7.0",
+  "microsoft.data.edm 5.8.5",
+  "microsoft.data.sqlclient 7.1.2",
+  "microsoft.data.sqlclient.extensions.abstractions 7.1.2",
+  "microsoft.data.sqlclient.internal.logging 7.1.2",
+  "microsoft.data.sqlclient.sni.runtime 7.1.2",
+  "microsoft.entityframeworkcore 11.0.1",
+  "microsoft.entityframeworkcore.abstractions 11.0.1",
+  "microsoft.entityframeworkcore.analyzers 11.0.1",
+  "microsoft.entityframeworkcore.design 11.0.1",
+  "microsoft.entityframeworkcore.relational 11.0.1",
+  "microsoft.entityframeworkcore.sqlserver 11.0.1",
+  "microsoft.entityframeworkcore.sqlserver.nettopologysuite 11.0.1",
+  "microsoft.extensions.ai.abstractions 11.1.0",
+  "microsoft.extensions.ai.abstractions 9.5.0",
+  "microsoft.extensions.ambientmetadata.application 11.0.0",
+  "microsoft.extensions.caching.hybrid 11.1.0",
+  "microsoft.extensions.caching.memory 11.0.1",
+  "microsoft.extensions.compliance.abstractions 11.0.0",
+  "microsoft.extensions.compliance.redaction 11.0.0",
+  "microsoft.extensions.configuration 11.0.1",
+  "microsoft.extensions.configuration.binder 11.0.1",
+  "microsoft.extensions.configuration.commandline 11.0.1",
+  "microsoft.extensions.configuration.environmentvariables 11.0.1",
+  "microsoft.extensions.configuration.fileextensions 11.0.1",
+  "microsoft.extensions.configuration.json 11.0.1",
+  "microsoft.extensions.configuration.usersecrets 11.0.1",
+  "microsoft.extensions.dependencyinjection 11.0.1",
+  "microsoft.extensions.dependencyinjection.autoactivation 11.0.0",
+  "microsoft.extensions.dependencymodel 11.0.1",
+  "microsoft.extensions.diagnostics 11.0.1",
+  "microsoft.extensions.diagnostics.exceptionsummarization 11.0.0",
+  "microsoft.extensions.diagnostics.healthchecks 11.0.1",
+  "microsoft.extensions.diagnostics.healthchecks.abstractions 11.0.1",
+  "microsoft.extensions.diagnostics.healthchecks.entityframeworkcore 11.0.1",
+  "microsoft.extensions.fileproviders.physical 11.0.1",
+  "microsoft.extensions.filesystemglobbing 11.0.1",
+  "microsoft.extensions.hosting 11.0.1",
+  "microsoft.extensions.http 11.0.1",
+  "microsoft.extensions.http.diagnostics 11.0.0",
+  "microsoft.extensions.http.polly 11.0.0",
+  "microsoft.extensions.http.resilience 11.0.0",
+  "microsoft.extensions.identity.core 11.0.1",
+  "microsoft.extensions.identity.stores 11.0.1",
+  "microsoft.extensions.logging 11.0.1",
+  "microsoft.extensions.logging.configuration 11.0.0",
+  "microsoft.extensions.logging.configuration 11.0.1",
+  "microsoft.extensions.logging.console 11.0.1",
+  "microsoft.extensions.logging.debug 11.0.1",
+  "microsoft.extensions.logging.eventlog 11.0.1",
+  "microsoft.extensions.logging.eventsource 11.0.1",
+  "microsoft.extensions.objectpool 11.0.1",
+  "microsoft.extensions.options.configurationextensions 11.0.1",
+  "microsoft.extensions.resilience 11.0.0",
+  "microsoft.extensions.telemetry 11.0.0",
+  "microsoft.extensions.telemetry.abstractions 11.0.0",
+  "microsoft.identity.client 4.92.0",
+  "microsoft.identity.client.extensions.msal 4.92.0",
+  "microsoft.identitymodel.abstractions 8.23.0",
+  "microsoft.identitymodel.abstractions 8.25.0",
+  "microsoft.identitymodel.jsonwebtokens 8.23.0",
+  "microsoft.identitymodel.jsonwebtokens 8.25.0",
+  "microsoft.identitymodel.logging 8.23.0",
+  "microsoft.identitymodel.logging 8.25.0",
+  "microsoft.identitymodel.protocols 8.23.0",
+  "microsoft.identitymodel.protocols 8.25.0",
+  "microsoft.identitymodel.protocols.openidconnect 8.16.0",
+  "microsoft.identitymodel.protocols.openidconnect 8.25.0",
+  "microsoft.identitymodel.tokens 8.23.0",
+  "microsoft.identitymodel.tokens 8.25.0",
+  "microsoft.io.recyclablememorystream 4.0.1",
+  "microsoft.net.http.headers 2.3.14",
+  "microsoft.net.stringtools 18.9.6",
+  "microsoft.net.test.sdk 18.13.0",
+  "microsoft.netcore.platforms 1.1.0",
+  "microsoft.odata.core 8.5.0",
+  "microsoft.odata.edm 8.5.0",
+  "microsoft.rest.clientruntime 2.3.24",
+  "microsoft.rest.clientruntime.azure 3.3.18",
+  "microsoft.spatial 8.5.0",
+  "microsoft.sqlserver.server 1.0.0",
+  "microsoft.sqlserver.types 160.1000.6",
+  "microsoft.testplatform.objectmodel 18.13.0",
+  "microsoft.testplatform.testhost 18.13.0",
+  "microsoft.visualstudio.solutionpersistence 1.0.52",
+  "microsoft.win32.registry 5.0.0",
+  "microsoft.win32.systemevents 6.0.0",
+  "microting.entityframeworkcore.mysql 11.0.1",
+  "microting.entityframeworkcore.mysql.json.microsoft 11.0.1",
+  "microting.entityframeworkcore.mysql.nettopologysuite 11.0.1",
+  "mimekit.core 5.1.1",
+  "mimetypesmap 1.0.9",
+  "mjmlnet.htmlperformancekit 1.1.0",
+  "modelcontextprotocol 2.5.0",
+  "modelcontextprotocol.aspnetcore 2.5.0",
+  "modelcontextprotocol.core 2.5.0",
+  "mongodb.bson 3.14.2",
+  "mongodb.driver 3.14.2",
+  "mongodb.driver.authentication.aws 3.14.2",
+  "mongodb.driver.core.extensions.diagnosticsources 3.0.0",
+  "mono.texttemplating 3.0.0",
+  "mysqlconnector 3.0.0",
+  "namotion.reflection 3.5.0",
+  "namotion.reflection 3.5.1",
+  "netstandard.library 2.0.3",
+  "nettopologysuite 2.6.0",
+  "nettopologysuite.features 2.1.0",
+  "nettopologysuite.io.geojson4stj 4.0.0",
+  "nettopologysuite.io.postgis 2.1.0",
+  "nettopologysuite.io.sqlserverbytes 2.1.0",
+  "newtonsoft.json 13.0.4",
+  "njsonschema 11.6.2",
+  "njsonschema.annotations 11.6.2",
+  "njsonschema.newtonsoftjson 11.6.1",
+  "njsonschema.newtonsoftjson 11.6.2",
+  "njsonschema.yaml 11.6.2",
+  "nodatime 3.3.7",
+  "nodatime.serialization.jsonnet 3.3.0",
+  "nodatime.serialization.systemtextjson 1.4.0",
+  "notifo.sdk 1.7.5",
+  "npgsql 11.0.0",
+  "npgsql.entityframeworkcore.postgresql 11.0.0",
+  "npgsql.entityframeworkcore.postgresql.nettopologysuite 11.0.0",
+  "npgsql.nettopologysuite 11.0.0",
+  "npgsql.opentelemetry 11.0.0",
+  "nswag.annotations 14.8.0",
+  "nswag.aspnetcore 14.8.0",
+  "nswag.core 14.8.0",
+  "nswag.core.yaml 14.8.0",
+  "nswag.generation 14.8.0",
+  "nswag.generation.aspnetcore 14.8.0",
+  "opencover 4.7.1221",
+  "openiddict 7.10.1",
+  "openiddict.abstractions 7.10.1",
+  "openiddict.aspnetcore 7.10.1",
+  "openiddict.client 7.10.1",
+  "openiddict.client.aspnetcore 7.10.1",
+  "openiddict.client.dataprotection 7.10.1",
+  "openiddict.client.systemintegration 7.10.1",
+  "openiddict.client.systemnethttp 7.10.1",
+  "openiddict.client.webintegration 7.10.1",
+  "openiddict.core 7.10.1",
+  "openiddict.server 7.10.1",
+  "openiddict.server.aspnetcore 7.10.1",
+  "openiddict.server.dataprotection 7.10.1",
+  "openiddict.validation 7.10.1",
+  "openiddict.validation.aspnetcore 7.10.1",
+  "openiddict.validation.dataprotection 7.10.1",
+  "openiddict.validation.serverintegration 7.10.1",
+  "openiddict.validation.systemnethttp 7.10.1",
+  "opensearch.net 2.4.0",
+  "opentelemetry 1.22.0",
+  "opentelemetry.api 1.22.0",
+  "opentelemetry.api.providerbuilderextensions 1.22.0",
+  "opentelemetry.exporter.console 1.22.0",
+  "opentelemetry.exporter.opentelemetryprotocol 1.22.0",
+  "opentelemetry.exporter.zipkin 1.21.0",
+  "opentelemetry.extensions.hosting 1.22.0",
+  "opentelemetry.instrumentation.aspnetcore 1.22.0",
+  "opentelemetry.instrumentation.http 1.22.0",
+  "opentelemetry.instrumentation.runtime 1.22.0",
+  "opentelemetry.persistentstorage.abstractions 1.1.1",
+  "opentelemetry.persistentstorage.filesystem 1.1.1",
+  "parlot 2.5.1",
+  "phenx.entityframeworkcore.bulkinsert 0.6.0",
+  "phenx.entityframeworkcore.bulkinsert.mysql 0.6.0",
+  "phenx.entityframeworkcore.bulkinsert.postgresql 0.6.0",
+  "phenx.entityframeworkcore.bulkinsert.sqlserver 0.6.0",
+  "pinecone.net 3.0.0",
+  "pipelines.sockets.unofficial 2.2.8",
+  "polly 7.2.4",
+  "polly.core 8.4.2",
+  "polly.extensions 8.4.2",
+  "polly.extensions.http 3.0.0",
+  "polly.ratelimiting 8.4.2",
+  "protobuf-net 3.2.56",
+  "protobuf-net.core 3.2.56",
+  "rabbitmq.client 7.2.1",
+  "refactoringessentials 5.6.0",
+  "reportgenerator 5.6.3",
+  "sharpcompress 0.48.1",
+  "sharppwned.net 2.0.1",
+  "sharpziplib 1.4.2",
+  "simpleinfoname 3.2.0",
+  "sixlabors.imagesharp 4.1.3",
+  "slugify.core 5.1.1",
+  "snappier 1.3.1",
+  "squidex.ai 9.0.1",
+  "squidex.ai.entityframework 9.0.1",
+  "squidex.ai.mongo 9.0.1",
+  "squidex.assets 9.0.1",
+  "squidex.assets.azure 9.0.1",
+  "squidex.assets.entityframework 9.0.1",
+  "squidex.assets.ftp 9.0.1",
+  "squidex.assets.googlecloud 9.0.1",
+  "squidex.assets.imagemagick 9.0.1",
+  "squidex.assets.imagesharp 9.0.1",
+  "squidex.assets.mongo 9.0.1",
+  "squidex.assets.s3 9.0.1",
+  "squidex.assets.tusadapter 9.0.1",
+  "squidex.assets.tusclient 8.0.4",
+  "squidex.caching 9.0.1",
+  "squidex.cli.core 13.14.0",
+  "squidex.clientlibrary 22.9.0",
+  "squidex.events 9.0.1",
+  "squidex.events.entityframework 9.0.1",
+  "squidex.events.mongo 9.0.1",
+  "squidex.flows 9.0.1",
+  "squidex.flows.entityframework 9.0.1",
+  "squidex.flows.mongo 9.0.1",
+  "squidex.hosting 9.0.1",
+  "squidex.hosting.abstractions 9.0.1",
+  "squidex.log 9.0.1",
+  "squidex.messaging 9.0.1",
+  "squidex.messaging.all 9.0.1",
+  "squidex.messaging.entityframework 9.0.1",
+  "squidex.messaging.googlecloud 9.0.1",
+  "squidex.messaging.kafka 9.0.1",
+  "squidex.messaging.mongo 9.0.1",
+  "squidex.messaging.rabbitmq 9.0.1",
+  "squidex.messaging.redis 9.0.1",
+  "squidex.messaging.subscriptions 9.0.1",
+  "squidex.openiddict.entityframework 7.10.1",
+  "squidex.openiddict.mongodb 7.10.1",
+  "squidex.opentelemetry.exporter.stackdriver 0.0.0-alpha.0.395",
+  "squidex.text 9.0.1",
+  "squidex.tusdotnet 3.0.0",
+  "ssh.net 2026.0.0",
+  "stackexchange.redis 2.12.4",
+  "stylecop.analyzers 1.3.180",
+  "system.buffers 4.6.1",
+  "system.clientmodel 1.17.0",
+  "system.codedom 10.0.10",
+  "system.codedom 7.0.0",
+  "system.collections.immutable 10.0.10",
+  "system.composition 10.0.1",
+  "system.composition.attributedmodel 10.0.1",
+  "system.composition.convention 10.0.1",
+  "system.composition.hosting 10.0.1",
+  "system.composition.runtime 10.0.1",
+  "system.composition.typedparts 10.0.1",
+  "system.configuration.configurationmanager 6.0.0",
+  "system.configuration.configurationmanager 9.0.21",
+  "system.diagnostics.eventlog 11.0.1",
+  "system.diagnostics.eventlog 6.0.0",
+  "system.drawing.common 6.0.0",
+  "system.identitymodel.tokens.jwt 8.16.0",
+  "system.identitymodel.tokens.jwt 8.25.0",
+  "system.interactive.async 7.0.1",
+  "system.io.hashing 10.0.2",
+  "system.linq.async 7.0.1",
+  "system.management 7.0.2",
+  "system.memory 4.6.3",
+  "system.memory.data 10.0.10",
+  "system.numerics.vectors 4.6.1",
+  "system.reactive 7.0.0",
+  "system.reactive.linq 6.1.0",
+  "system.reflection.metadata 10.0.10",
+  "system.runtime.compilerservices.unsafe 6.1.2",
+  "system.security.accesscontrol 6.0.1",
+  "system.security.cryptography.pkcs 11.0.1",
+  "system.security.cryptography.protecteddata 4.7.0",
+  "system.security.cryptography.protecteddata 6.0.0",
+  "system.security.cryptography.protecteddata 9.0.21",
+  "system.security.cryptography.xml 11.0.0",
+  "system.security.permissions 6.0.0",
+  "system.text.encoding.codepages 8.0.0",
+  "system.text.encodings.web 8.0.0",
+  "system.text.json 8.0.5",
+  "system.threading.ratelimiting 8.0.0",
+  "system.threading.ratelimiting 9.0.21",
+  "system.threading.tasks.extensions 4.6.3",
+  "system.windows.extensions 6.0.0",
+  "taglibsharp 2.3.0",
+  "testcontainers 4.17.0",
+  "testcontainers.elasticsearch 4.17.0",
+  "testcontainers.mongodb 4.17.0",
+  "testcontainers.mssql 4.17.0",
+  "testcontainers.mysql 4.17.0",
+  "testcontainers.postgresql 4.17.0",
+  "tusdotnet 2.13.0",
+  "valuetasksupplement 1.1.0",
+  "verify 32.0.1",
+  "verify.xunitv3 32.0.1",
+  "wcwidth 1.0.0",
+  "windowsazure.storage 9.3.3",
+  "xunit.analyzers 2.4.0",
+  "xunit.runner.visualstudio 4.0.2",
+  "xunit.v3.assert 4.0.4",
+  "xunit.v3.common 4.0.4",
+  "xunit.v3.core.mtp-off 4.0.4",
+  "xunit.v3.extensibility.core 4.0.4",
+  "xunit.v3.mtp-off 4.0.4",
+  "xunit.v3.runner.common 4.0.4",
+  "xunit.v3.runner.inproc.console 4.0.4",
+  "yamldotnet 16.3.0",
+  "ydotnet 0.7.0",
+  "ydotnet.extensions 0.7.0",
+  "ydotnet.native 0.7.0",
+  "ydotnet.native.linux 0.7.0",
+  "ydotnet.native.macos 0.7.0",
+  "ydotnet.native.win32 0.7.0",
+  "ydotnet.server 0.7.0",
+  "ydotnet.server.entityframework 0.7.0",
+  "ydotnet.server.mongodb 0.7.0",
+  "ydotnet.server.redis 0.7.0",
+  "ydotnet.server.websockets 0.7.0",
+  "zstdsharp.port 0.7.3"
+ ],
+ "implicit": [],
+ "direct": [
+  "algolia.search 7.58.0",
+  "aspnet.security.oauth.github 11.0.1",
+  "azure.messaging.servicebus 7.21.0",
+  "azure.monitor.opentelemetry.exporter 1.10.0",
+  "azure.search.documents 12.1.0",
+  "confluent.schemaregistry.serdes.avro 2.16.0",
+  "consoletables 2.7.0",
+  "coretweet 1.0.0.483",
+  "coverlet.collector 10.1.1",
+  "csvhelper 33.1.0",
+  "dnsclient 1.8.0",
+  "elasticsearch.net 7.17.5",
+  "fakeiteasy 9.0.1",
+  "ffmpegcore 6.0.0",
+  "fluentassertions 7.0.0",
+  "fluid.core 3.0.1",
+  "geojson.net 1.4.1",
+  "google.cloud.diagnostics.common 5.3.0",
+  "google.cloud.logging.v2 4.5.0",
+  "google.cloud.monitoring.v3 3.16.0",
+  "google.cloud.trace.v2 3.7.0",
+  "graphql 8.8.5",
+  "graphql.dataloader 8.8.5",
+  "graphql.microsoftdi 8.8.5",
+  "graphql.server.transports.aspnetcore 8.3.3",
+  "graphql.systemtextjson 8.8.5",
+  "handlebars.net 2.5.0",
+  "identitymodel 7.0.0",
+  "jint 4.18.2",
+  "lorem.universal.net 5.0.0",
+  "lucene.net.queryparser 4.8.0-beta00018",
+  "magick.net-q8-anycpu 14.17.2",
+  "mailkit 5.1.1",
+  "mcmaster.netcore.plugins 2.0.0",
+  "meziantou.analyzer 3.0.357",
+  "microsoft.aspnetcore.authentication.google 11.0.1",
+  "microsoft.aspnetcore.authentication.microsoftaccount 11.0.1",
+  "microsoft.aspnetcore.authentication.openidconnect 11.0.1",
+  "microsoft.aspnetcore.identity.entityframeworkcore 11.0.1",
+  "microsoft.aspnetcore.mvc.razor.runtimecompilation 11.0.1",
+  "microsoft.aspnetcore.spaservices.extensions 11.0.1",
+  "microsoft.azure.cognitiveservices.vision.computervision 7.0.1",
+  "microsoft.azure.signalr.management 1.34.1",
+  "microsoft.bcl.asyncinterfaces 11.0.1",
+  "microsoft.bcl.cryptography 11.0.1",
+  "microsoft.codeanalysis.analyzers 5.13.0",
+  "microsoft.codeanalysis.csharp 5.12.0",
+  "microsoft.codeanalysis.rulesettoeditorconfigconverter 4.14.0",
+  "microsoft.data.edm 5.8.5",
+  "microsoft.entityframeworkcore.design 11.0.1",
+  "microsoft.entityframeworkcore.relational 11.0.1",
+  "microsoft.entityframeworkcore.sqlserver 11.0.1",
+  "microsoft.entityframeworkcore.sqlserver.nettopologysuite 11.0.1",
+  "microsoft.extensions.caching.hybrid 11.1.0",
+  "microsoft.extensions.caching.memory 11.0.1",
+  "microsoft.extensions.configuration 11.0.1",
+  "microsoft.extensions.configuration.environmentvariables 11.0.1",
+  "microsoft.extensions.configuration.json 11.0.1",
+  "microsoft.extensions.configuration.usersecrets 11.0.1",
+  "microsoft.extensions.diagnostics.healthchecks.abstractions 11.0.1",
+  "microsoft.extensions.diagnostics.healthchecks.entityframeworkcore 11.0.1",
+  "microsoft.extensions.http 11.0.1",
+  "microsoft.extensions.logging 11.0.1",
+  "microsoft.identitymodel.protocols.openidconnect 8.25.0",
+  "microsoft.io.recyclablememorystream 4.0.1",
+  "microsoft.net.test.sdk 18.13.0",
+  "microsoft.odata.core 8.5.0",
+  "microsoft.rest.clientruntime 2.3.24",
+  "microting.entityframeworkcore.mysql 11.0.1",
+  "microting.entityframeworkcore.mysql.json.microsoft 11.0.1",
+  "microting.entityframeworkcore.mysql.nettopologysuite 11.0.1",
+  "modelcontextprotocol.aspnetcore 2.5.0",
+  "mongodb.driver 3.14.2",
+  "mongodb.driver.authentication.aws 3.14.2",
+  "mongodb.driver.core.extensions.diagnosticsources 3.0.0",
+  "netstandard.library 2.0.3",
+  "nettopologysuite 2.6.0",
+  "nettopologysuite.io.geojson4stj 4.0.0",
+  "njsonschema 11.6.2",
+  "nodatime 3.3.7",
+  "nodatime.serialization.jsonnet 3.3.0",
+  "nodatime.serialization.systemtextjson 1.4.0",
+  "notifo.sdk 1.7.5",
+  "npgsql.entityframeworkcore.postgresql 11.0.0",
+  "npgsql.entityframeworkcore.postgresql.nettopologysuite 11.0.0",
+  "npgsql.opentelemetry 11.0.0",
+  "nswag.aspnetcore 14.8.0",
+  "opencover 4.7.1221",
+  "openiddict.aspnetcore 7.10.1",
+  "opensearch.net 2.4.0",
+  "opentelemetry.api 1.22.0",
+  "opentelemetry.exporter.console 1.22.0",
+  "opentelemetry.exporter.opentelemetryprotocol 1.22.0",
+  "opentelemetry.exporter.zipkin 1.21.0",
+  "opentelemetry.extensions.hosting 1.22.0",
+  "opentelemetry.instrumentation.aspnetcore 1.22.0",
+  "opentelemetry.instrumentation.http 1.22.0",
+  "opentelemetry.instrumentation.runtime 1.22.0",
+  "phenx.entityframeworkcore.bulkinsert.mysql 0.6.0",
+  "phenx.entityframeworkcore.bulkinsert.postgresql 0.6.0",
+  "phenx.entityframeworkcore.bulkinsert.sqlserver 0.6.0",
+  "refactoringessentials 5.6.0",
+  "reportgenerator 5.6.3",
+  "sharppwned.net 2.0.1",
+  "squidex.ai 9.0.1",
+  "squidex.ai.entityframework 9.0.1",
+  "squidex.ai.mongo 9.0.1",
+  "squidex.assets 9.0.1",
+  "squidex.assets.azure 9.0.1",
+  "squidex.assets.entityframework 9.0.1",
+  "squidex.assets.ftp 9.0.1",
+  "squidex.assets.googlecloud 9.0.1",
+  "squidex.assets.imagemagick 9.0.1",
+  "squidex.assets.imagesharp 9.0.1",
+  "squidex.assets.mongo 9.0.1",
+  "squidex.assets.s3 9.0.1",
+  "squidex.assets.tusadapter 9.0.1",
+  "squidex.caching 9.0.1",
+  "squidex.cli.core 13.14.0",
+  "squidex.clientlibrary 22.9.0",
+  "squidex.events 9.0.1",
+  "squidex.events.entityframework 9.0.1",
+  "squidex.events.mongo 9.0.1",
+  "squidex.flows 9.0.1",
+  "squidex.flows.entityframework 9.0.1",
+  "squidex.flows.mongo 9.0.1",
+  "squidex.hosting 9.0.1",
+  "squidex.hosting.abstractions 9.0.1",
+  "squidex.log 9.0.1",
+  "squidex.messaging 9.0.1",
+  "squidex.messaging.all 9.0.1",
+  "squidex.messaging.entityframework 9.0.1",
+  "squidex.messaging.kafka 9.0.1",
+  "squidex.messaging.mongo 9.0.1",
+  "squidex.messaging.subscriptions 9.0.1",
+  "squidex.openiddict.entityframework 7.10.1",
+  "squidex.openiddict.mongodb 7.10.1",
+  "squidex.opentelemetry.exporter.stackdriver 0.0.0-alpha.0.395",
+  "squidex.text 9.0.1",
+  "stylecop.analyzers 1.3.180",
+  "system.linq.async 7.0.1",
+  "system.reactive 7.0.0",
+  "system.reactive.linq 6.1.0",
+  "system.security.cryptography.pkcs 11.0.1",
+  "testcontainers.elasticsearch 4.17.0",
+  "testcontainers.mongodb 4.17.0",
+  "testcontainers.mssql 4.17.0",
+  "testcontainers.mysql 4.17.0",
+  "testcontainers.postgresql 4.17.0",
+  "tusdotnet 2.13.0",
+  "valuetasksupplement 1.1.0",
+  "verify.xunitv3 32.0.1",
+  "windowsazure.storage 9.3.3",
+  "xunit.runner.visualstudio 4.0.2",
+  "xunit.v3.mtp-off 4.0.4",
+  "ydotnet 0.7.0",
+  "ydotnet.extensions 0.7.0",
+  "ydotnet.native 0.7.0",
+  "ydotnet.server 0.7.0",
+  "ydotnet.server.entityframework 0.7.0",
+  "ydotnet.server.mongodb 0.7.0",
+  "ydotnet.server.redis 0.7.0",
+  "ydotnet.server.websockets 0.7.0"
+ ],
+ "pinned": [],
+ "graph_depth": 11,
+ "walk_archives": [
+  "acornima 1.9.1",
+  "algolia.search 7.58.0",
+  "apache.avro 1.12.2",
+  "argon 0.37.0",
+  "aspnet.security.oauth.github 11.0.1",
+  "awssdk.core 3.7.100.14",
+  "awssdk.core 4.0.3.19",
+  "awssdk.core 4.0.3.29",
+  "awssdk.s3 4.0.19.1",
+  "awssdk.securitytoken 3.7.100.14",
+  "awssdk.securitytoken 4.0.5.20",
+  "azure.core 1.38.0",
+  "azure.core 1.39.0",
+  "azure.core 1.50.0",
+  "azure.core 1.62.0",
+  "azure.core 1.63.0",
+  "azure.core 1.65.0",
+  "azure.core 1.7.0",
+  "azure.core.amqp 1.3.1",
+  "azure.identity 1.11.4",
+  "azure.messaging.servicebus 7.21.0",
+  "azure.monitor.opentelemetry.exporter 1.10.0",
+  "azure.search.documents 12.1.0",
+  "azure.storage.blobs 12.27.0",
+  "azure.storage.common 12.26.0",
+  "betalgo.ranul.openai 9.2.6",
+  "betalgo.ranul.openai.contracts 9.2.6",
+  "blurhash.core 4.2.1",
+  "blurhash.imagesharp 4.1.1",
+  "bouncycastle.cryptography 2.7.0",
+  "castle.core 5.2.1",
+  "confluent.kafka 2.13.2",
+  "confluent.kafka 2.16.0",
+  "confluent.schemaregistry 2.16.0",
+  "confluent.schemaregistry.serdes.avro 2.16.0",
+  "consoletables 2.7.0",
+  "coretweet 1.0.0.483",
+  "coverlet.collector 10.1.1",
+  "cronos 0.11.1",
+  "csvhelper 33.1.0",
+  "diffengine 20.3.1",
+  "dnsclient 1.6.1",
+  "dnsclient 1.8.0",
+  "docker.dotnet.enhanced 4.3.3",
+  "docker.dotnet.enhanced.handler.abstractions 4.3.3",
+  "docker.dotnet.enhanced.legacyhttp 4.3.3",
+  "docker.dotnet.enhanced.nativehttp 4.3.3",
+  "docker.dotnet.enhanced.npipe 4.3.3",
+  "docker.dotnet.enhanced.unix 4.3.3",
+  "docker.dotnet.enhanced.x509 4.3.3",
+  "elasticsearch.net 7.17.5",
+  "emptyfiles 8.18.2",
+  "fakeiteasy 9.0.1",
+  "ffmpegcore 6.0.0",
+  "fluentassertions 7.0.0",
+  "fluentftp 54.0.2",
+  "fluentmigrator 7.1.0",
+  "fluentmigrator.abstractions 7.1.0",
+  "fluid.core 3.0.1",
+  "geojson.net 1.4.1",
+  "google.api.commonprotos 2.16.0",
+  "google.api.commonprotos 2.17.0",
+  "google.api.gax 4.12.1",
+  "google.api.gax 4.13.1",
+  "google.api.gax 4.9.0",
+  "google.api.gax.grpc 3.5.0",
+  "google.api.gax.grpc 4.12.1",
+  "google.api.gax.grpc 4.13.1",
+  "google.api.gax.grpc 4.8.0",
+  "google.api.gax.grpc 4.9.0",
+  "google.api.gax.grpc.grpccore 3.5.0",
+  "google.api.gax.rest 4.12.1",
+  "google.apis 1.71.0",
+  "google.apis 1.72.0",
+  "google.apis 1.73.0",
+  "google.apis.auth 1.68.0",
+  "google.apis.auth 1.69.0",
+  "google.apis.auth 1.71.0",
+  "google.apis.auth 1.72.0",
+  "google.apis.auth 1.73.0",
+  "google.apis.core 1.71.0",
+  "google.apis.core 1.72.0",
+  "google.apis.core 1.73.0",
+  "google.apis.storage.v1 1.71.0.3920",
+  "google.cloud.diagnostics.common 5.3.0",
+  "google.cloud.iam.v1 3.5.0",
+  "google.cloud.location 2.4.0",
+  "google.cloud.logging.type 4.3.0",
+  "google.cloud.logging.v2 4.4.0",
+  "google.cloud.logging.v2 4.5.0",
+  "google.cloud.monitoring.v3 2.6.0",
+  "google.cloud.monitoring.v3 3.16.0",
+  "google.cloud.pubsub.v1 3.33.0",
+  "google.cloud.storage.v1 4.14.0",
+  "google.cloud.trace.v1 3.4.0",
+  "google.cloud.trace.v2 2.3.0",
+  "google.cloud.trace.v2 3.7.0",
+  "google.cloud.translate.v3 3.10.0",
+  "google.longrunning 3.5.0",
+  "google.protobuf 3.28.2",
+  "google.protobuf 3.31.1",
+  "graphql 8.3.0",
+  "graphql 8.8.5",
+  "graphql-parser 9.5.0",
+  "graphql.analyzers 8.8.5",
+  "graphql.dataloader 8.8.5",
+  "graphql.microsoftdi 8.3.0",
+  "graphql.microsoftdi 8.8.5",
+  "graphql.server.transports.aspnetcore 8.3.3",
+  "graphql.systemtextjson 8.3.0",
+  "graphql.systemtextjson 8.8.5",
+  "grpc.auth 2.66.0",
+  "grpc.auth 2.71.0",
+  "grpc.core 2.38.0",
+  "grpc.core 2.38.1",
+  "grpc.core.api 2.38.1",
+  "grpc.core.api 2.65.0",
+  "grpc.core.api 2.66.0",
+  "grpc.core.api 2.71.0",
+  "grpc.net.client 2.65.0",
+  "grpc.net.client 2.66.0",
+  "grpc.net.client 2.71.0",
+  "grpc.net.clientfactory 2.65.0",
+  "grpc.net.common 2.65.0",
+  "grpc.net.common 2.71.0",
+  "handlebars.net 2.5.0",
+  "htmlperformancekit 1.0.0",
+  "humanizer.core 2.14.1",
+  "humanizer.core 3.0.10",
+  "identitymodel 7.0.0",
+  "instances 3.1.0",
+  "j2n 2.1.0",
+  "jetbrains.annotations 2025.2.4",
+  "jint 4.18.2",
+  "libgit2sharp 0.32.0",
+  "libgit2sharp.nativebinaries 2.0.324",
+  "librdkafka.redist 2.13.2",
+  "librdkafka.redist 2.16.0",
+  "lorem.universal.net 5.0.0",
+  "lucene.net 4.8.0-beta00018",
+  "lucene.net.analysis.common 4.8.0-beta00018",
+  "lucene.net.queries 4.8.0-beta00018",
+  "lucene.net.queryparser 4.8.0-beta00018",
+  "lucene.net.sandbox 4.8.0-beta00018",
+  "magick.net-q8-anycpu 14.16.0",
+  "magick.net-q8-anycpu 14.17.2",
+  "magick.net.core 14.16.0",
+  "magick.net.core 14.17.2",
+  "mailkit 5.1.1",
+  "markdig 1.1.1",
+  "mcmaster.netcore.plugins 2.0.0",
+  "meziantou.analyzer 3.0.357",
+  "microsoft.aspnetcore.authentication.google 11.0.1",
+  "microsoft.aspnetcore.authentication.microsoftaccount 11.0.1",
+  "microsoft.aspnetcore.authentication.openidconnect 11.0.1",
+  "microsoft.aspnetcore.cryptography.internal 11.0.0",
+  "microsoft.aspnetcore.cryptography.internal 11.0.1",
+  "microsoft.aspnetcore.cryptography.keyderivation 11.0.1",
+  "microsoft.aspnetcore.dataprotection 11.0.0",
+  "microsoft.aspnetcore.dataprotection.abstractions 11.0.0",
+  "microsoft.aspnetcore.http 2.3.15",
+  "microsoft.aspnetcore.http.abstractions 2.3.14",
+  "microsoft.aspnetcore.http.features 2.3.13",
+  "microsoft.aspnetcore.identity.entityframeworkcore 11.0.1",
+  "microsoft.aspnetcore.mvc.razor.extensions 6.0.0",
+  "microsoft.aspnetcore.mvc.razor.runtimecompilation 11.0.1",
+  "microsoft.aspnetcore.razor.language 6.0.0",
+  "microsoft.aspnetcore.spaservices.extensions 11.0.1",
+  "microsoft.aspnetcore.webutilities 2.3.14",
+  "microsoft.azure.amqp 2.6.7",
+  "microsoft.azure.amqp 2.7.0",
+  "microsoft.azure.cognitiveservices.vision.computervision 7.0.1",
+  "microsoft.azure.core.newtonsoftjson 1.0.0",
+  "microsoft.azure.signalr 1.34.1",
+  "microsoft.azure.signalr.management 1.34.1",
+  "microsoft.azure.signalr.protocols 1.34.1",
+  "microsoft.bcl.asyncinterfaces 10.0.10",
+  "microsoft.bcl.asyncinterfaces 10.0.12",
+  "microsoft.bcl.asyncinterfaces 11.0.1",
+  "microsoft.bcl.asyncinterfaces 6.0.0",
+  "microsoft.bcl.asyncinterfaces 8.0.0",
+  "microsoft.bcl.asyncinterfaces 9.0.0",
+  "microsoft.bcl.cryptography 10.0.2",
+  "microsoft.bcl.cryptography 11.0.1",
+  "microsoft.bcl.cryptography 9.0.21",
+  "microsoft.build.framework 17.11.48",
+  "microsoft.build.framework 18.9.6",
+  "microsoft.codeanalysis.analyzers 3.3.2",
+  "microsoft.codeanalysis.analyzers 5.13.0",
+  "microsoft.codeanalysis.analyzers 5.9.0-1.26328.17",
+  "microsoft.codeanalysis.common 4.0.0",
+  "microsoft.codeanalysis.common 5.12.0",
+  "microsoft.codeanalysis.common 5.9.0",
+  "microsoft.codeanalysis.csharp 4.0.0",
+  "microsoft.codeanalysis.csharp 5.12.0",
+  "microsoft.codeanalysis.csharp 5.9.0",
+  "microsoft.codeanalysis.csharp.workspaces 5.9.0",
+  "microsoft.codeanalysis.razor 6.0.0",
+  "microsoft.codeanalysis.rulesettoeditorconfigconverter 4.14.0",
+  "microsoft.codeanalysis.workspaces.common 5.9.0",
+  "microsoft.codeanalysis.workspaces.msbuild 5.9.0",
+  "microsoft.codecoverage 18.13.0",
+  "microsoft.csharp 4.7.0",
+  "microsoft.data.edm 5.8.5",
+  "microsoft.data.sqlclient 7.1.1",
+  "microsoft.data.sqlclient 7.1.2",
+  "microsoft.data.sqlclient.extensions.abstractions 7.1.2",
+  "microsoft.data.sqlclient.internal.logging 7.1.2",
+  "microsoft.data.sqlclient.sni.runtime 7.1.2",
+  "microsoft.entityframeworkcore 10.0.0",
+  "microsoft.entityframeworkcore 11.0.0",
+  "microsoft.entityframeworkcore 11.0.1",
+  "microsoft.entityframeworkcore.abstractions 11.0.1",
+  "microsoft.entityframeworkcore.analyzers 11.0.1",
+  "microsoft.entityframeworkcore.design 11.0.1",
+  "microsoft.entityframeworkcore.relational 10.0.0",
+  "microsoft.entityframeworkcore.relational 11.0.0",
+  "microsoft.entityframeworkcore.relational 11.0.1",
+  "microsoft.entityframeworkcore.sqlserver 11.0.0",
+  "microsoft.entityframeworkcore.sqlserver 11.0.1",
+  "microsoft.entityframeworkcore.sqlserver.nettopologysuite 11.0.1",
+  "microsoft.extensions.ai.abstractions 11.1.0",
+  "microsoft.extensions.ai.abstractions 9.5.0",
+  "microsoft.extensions.ambientmetadata.application 11.0.0",
+  "microsoft.extensions.caching.hybrid 11.1.0",
+  "microsoft.extensions.caching.memory 10.0.0",
+  "microsoft.extensions.caching.memory 11.0.0",
+  "microsoft.extensions.caching.memory 11.0.1",
+  "microsoft.extensions.caching.memory 8.0.1",
+  "microsoft.extensions.caching.memory 9.0.21",
+  "microsoft.extensions.compliance.abstractions 11.0.0",
+  "microsoft.extensions.compliance.redaction 11.0.0",
+  "microsoft.extensions.configuration 11.0.0",
+  "microsoft.extensions.configuration 11.0.1",
+  "microsoft.extensions.configuration.binder 10.0.5",
+  "microsoft.extensions.configuration.binder 11.0.0",
+  "microsoft.extensions.configuration.binder 11.0.1",
+  "microsoft.extensions.configuration.binder 9.0.0",
+  "microsoft.extensions.configuration.commandline 11.0.1",
+  "microsoft.extensions.configuration.environmentvariables 11.0.0",
+  "microsoft.extensions.configuration.environmentvariables 11.0.1",
+  "microsoft.extensions.configuration.fileextensions 11.0.1",
+  "microsoft.extensions.configuration.json 11.0.1",
+  "microsoft.extensions.configuration.usersecrets 11.0.1",
+  "microsoft.extensions.dependencyinjection 10.0.1",
+  "microsoft.extensions.dependencyinjection 11.0.1",
+  "microsoft.extensions.dependencyinjection 8.0.0",
+  "microsoft.extensions.dependencyinjection 9.0.3",
+  "microsoft.extensions.dependencyinjection.autoactivation 11.0.0",
+  "microsoft.extensions.dependencymodel 11.0.1",
+  "microsoft.extensions.diagnostics 11.0.0",
+  "microsoft.extensions.diagnostics 11.0.1",
+  "microsoft.extensions.diagnostics.exceptionsummarization 11.0.0",
+  "microsoft.extensions.diagnostics.healthchecks 11.0.1",
+  "microsoft.extensions.diagnostics.healthchecks.abstractions 11.0.1",
+  "microsoft.extensions.diagnostics.healthchecks.entityframeworkcore 11.0.1",
+  "microsoft.extensions.fileproviders.physical 11.0.1",
+  "microsoft.extensions.filesystemglobbing 11.0.1",
+  "microsoft.extensions.hosting 11.0.1",
+  "microsoft.extensions.http 10.0.5",
+  "microsoft.extensions.http 11.0.0",
+  "microsoft.extensions.http 11.0.1",
+  "microsoft.extensions.http 2.1.0",
+  "microsoft.extensions.http 6.0.0",
+  "microsoft.extensions.http 9.0.0",
+  "microsoft.extensions.http.diagnostics 11.0.0",
+  "microsoft.extensions.http.polly 11.0.0",
+  "microsoft.extensions.http.resilience 11.0.0",
+  "microsoft.extensions.identity.core 11.0.1",
+  "microsoft.extensions.identity.stores 11.0.1",
+  "microsoft.extensions.logging 10.0.1",
+  "microsoft.extensions.logging 11.0.0",
+  "microsoft.extensions.logging 11.0.1",
+  "microsoft.extensions.logging 8.0.0",
+  "microsoft.extensions.logging.configuration 11.0.0",
+  "microsoft.extensions.logging.configuration 11.0.1",
+  "microsoft.extensions.logging.console 11.0.1",
+  "microsoft.extensions.logging.debug 11.0.1",
+  "microsoft.extensions.logging.eventlog 11.0.1",
+  "microsoft.extensions.logging.eventsource 11.0.1",
+  "microsoft.extensions.objectpool 10.0.5",
+  "microsoft.extensions.objectpool 11.0.0",
+  "microsoft.extensions.objectpool 11.0.1",
+  "microsoft.extensions.objectpool 6.0.3",
+  "microsoft.extensions.objectpool 8.0.11",
+  "microsoft.extensions.options.configurationextensions 10.0.5",
+  "microsoft.extensions.options.configurationextensions 11.0.0",
+  "microsoft.extensions.options.configurationextensions 11.0.1",
+  "microsoft.extensions.options.configurationextensions 9.0.0",
+  "microsoft.extensions.resilience 11.0.0",
+  "microsoft.extensions.telemetry 11.0.0",
+  "microsoft.extensions.telemetry.abstractions 11.0.0",
+  "microsoft.identity.client 4.61.3",
+  "microsoft.identity.client 4.84.2",
+  "microsoft.identity.client 4.90.0",
+  "microsoft.identity.client 4.92.0",
+  "microsoft.identity.client.extensions.msal 4.61.3",
+  "microsoft.identity.client.extensions.msal 4.84.2",
+  "microsoft.identity.client.extensions.msal 4.90.0",
+  "microsoft.identity.client.extensions.msal 4.92.0",
+  "microsoft.identitymodel.abstractions 8.14.0",
+  "microsoft.identitymodel.abstractions 8.23.0",
+  "microsoft.identitymodel.abstractions 8.25.0",
+  "microsoft.identitymodel.jsonwebtokens 8.16.0",
+  "microsoft.identitymodel.jsonwebtokens 8.23.0",
+  "microsoft.identitymodel.jsonwebtokens 8.25.0",
+  "microsoft.identitymodel.logging 8.16.0",
+  "microsoft.identitymodel.logging 8.23.0",
+  "microsoft.identitymodel.logging 8.25.0",
+  "microsoft.identitymodel.protocols 8.16.0",
+  "microsoft.identitymodel.protocols 8.23.0",
+  "microsoft.identitymodel.protocols 8.25.0",
+  "microsoft.identitymodel.protocols.openidconnect 8.16.0",
+  "microsoft.identitymodel.protocols.openidconnect 8.19.2",
+  "microsoft.identitymodel.protocols.openidconnect 8.25.0",
+  "microsoft.identitymodel.tokens 8.16.0",
+  "microsoft.identitymodel.tokens 8.23.0",
+  "microsoft.identitymodel.tokens 8.25.0",
+  "microsoft.io.recyclablememorystream 3.0.1",
+  "microsoft.io.recyclablememorystream 4.0.1",
+  "microsoft.net.http.headers 2.3.13",
+  "microsoft.net.http.headers 2.3.14",
+  "microsoft.net.stringtools 18.9.6",
+  "microsoft.net.test.sdk 18.13.0",
+  "microsoft.netcore.platforms 1.1.0",
+  "microsoft.odata.core 8.5.0",
+  "microsoft.odata.edm 8.5.0",
+  "microsoft.rest.clientruntime 2.3.17",
+  "microsoft.rest.clientruntime 2.3.20",
+  "microsoft.rest.clientruntime 2.3.24",
+  "microsoft.rest.clientruntime.azure 3.3.18",
+  "microsoft.spatial 8.5.0",
+  "microsoft.sqlserver.server 1.0.0",
+  "microsoft.sqlserver.types 160.1000.6",
+  "microsoft.testplatform.objectmodel 18.13.0",
+  "microsoft.testplatform.testhost 18.13.0",
+  "microsoft.visualstudio.solutionpersistence 1.0.52",
+  "microsoft.win32.registry 5.0.0",
+  "microsoft.win32.systemevents 6.0.0",
+  "microting.entityframeworkcore.mysql 11.0.0",
+  "microting.entityframeworkcore.mysql 11.0.1",
+  "microting.entityframeworkcore.mysql.json.microsoft 11.0.1",
+  "microting.entityframeworkcore.mysql.nettopologysuite 11.0.1",
+  "mimekit.core 5.1.1",
+  "mimetypesmap 1.0.9",
+  "mjmlnet.htmlperformancekit 1.1.0",
+  "modelcontextprotocol 2.5.0",
+  "modelcontextprotocol.aspnetcore 2.5.0",
+  "modelcontextprotocol.core 2.5.0",
+  "mongodb.bson 3.14.2",
+  "mongodb.driver 3.0.0",
+  "mongodb.driver 3.10.0",
+  "mongodb.driver 3.14.1",
+  "mongodb.driver 3.14.2",
+  "mongodb.driver 3.5.1",
+  "mongodb.driver.authentication.aws 3.14.2",
+  "mongodb.driver.core.extensions.diagnosticsources 3.0.0",
+  "mono.texttemplating 3.0.0",
+  "mysqlconnector 3.0.0",
+  "namotion.reflection 3.5.0",
+  "namotion.reflection 3.5.1",
+  "netstandard.library 2.0.3",
+  "nettopologysuite 2.0.0",
+  "nettopologysuite 2.6.0",
+  "nettopologysuite.features 2.1.0",
+  "nettopologysuite.io.geojson4stj 4.0.0",
+  "nettopologysuite.io.postgis 2.1.0",
+  "nettopologysuite.io.sqlserverbytes 2.1.0",
+  "newtonsoft.json 10.0.2",
+  "newtonsoft.json 10.0.3",
+  "newtonsoft.json 13.0.1",
+  "newtonsoft.json 13.0.3",
+  "newtonsoft.json 13.0.4",
+  "newtonsoft.json 9.0.1",
+  "njsonschema 11.6.1",
+  "njsonschema 11.6.2",
+  "njsonschema.annotations 11.6.1",
+  "njsonschema.annotations 11.6.2",
+  "njsonschema.newtonsoftjson 11.6.1",
+  "njsonschema.newtonsoftjson 11.6.2",
+  "njsonschema.yaml 11.6.2",
+  "nodatime 3.0.0",
+  "nodatime 3.3.1",
+  "nodatime 3.3.7",
+  "nodatime.serialization.jsonnet 3.3.0",
+  "nodatime.serialization.systemtextjson 1.4.0",
+  "notifo.sdk 1.7.5",
+  "npgsql 11.0.0",
+  "npgsql.entityframeworkcore.postgresql 11.0.0",
+  "npgsql.entityframeworkcore.postgresql.nettopologysuite 11.0.0",
+  "npgsql.nettopologysuite 11.0.0",
+  "npgsql.opentelemetry 11.0.0",
+  "nswag.annotations 14.8.0",
+  "nswag.aspnetcore 14.8.0",
+  "nswag.core 14.8.0",
+  "nswag.core.yaml 14.8.0",
+  "nswag.generation 14.8.0",
+  "nswag.generation.aspnetcore 14.8.0",
+  "opencover 4.7.1221",
+  "openiddict 7.10.1",
+  "openiddict.abstractions 7.10.1",
+  "openiddict.aspnetcore 7.10.1",
+  "openiddict.client 7.10.1",
+  "openiddict.client.aspnetcore 7.10.1",
+  "openiddict.client.dataprotection 7.10.1",
+  "openiddict.client.systemintegration 7.10.1",
+  "openiddict.client.systemnethttp 7.10.1",
+  "openiddict.client.webintegration 7.10.1",
+  "openiddict.core 7.10.1",
+  "openiddict.server 7.10.1",
+  "openiddict.server.aspnetcore 7.10.1",
+  "openiddict.server.dataprotection 7.10.1",
+  "openiddict.validation 7.10.1",
+  "openiddict.validation.aspnetcore 7.10.1",
+  "openiddict.validation.dataprotection 7.10.1",
+  "openiddict.validation.serverintegration 7.10.1",
+  "openiddict.validation.systemnethttp 7.10.1",
+  "opensearch.net 2.4.0",
+  "opentelemetry 1.21.0",
+  "opentelemetry 1.22.0",
+  "opentelemetry 1.3.1",
+  "opentelemetry.api 1.20.1",
+  "opentelemetry.api 1.22.0",
+  "opentelemetry.api.providerbuilderextensions 1.22.0",
+  "opentelemetry.exporter.console 1.22.0",
+  "opentelemetry.exporter.opentelemetryprotocol 1.22.0",
+  "opentelemetry.exporter.zipkin 1.21.0",
+  "opentelemetry.extensions.hosting 1.18.0",
+  "opentelemetry.extensions.hosting 1.22.0",
+  "opentelemetry.instrumentation.aspnetcore 1.22.0",
+  "opentelemetry.instrumentation.http 1.22.0",
+  "opentelemetry.instrumentation.runtime 1.22.0",
+  "opentelemetry.persistentstorage.abstractions 1.1.1",
+  "opentelemetry.persistentstorage.filesystem 1.1.1",
+  "parlot 2.5.1",
+  "phenx.entityframeworkcore.bulkinsert 0.6.0",
+  "phenx.entityframeworkcore.bulkinsert.mysql 0.6.0",
+  "phenx.entityframeworkcore.bulkinsert.postgresql 0.6.0",
+  "phenx.entityframeworkcore.bulkinsert.sqlserver 0.6.0",
+  "pinecone.net 3.0.0",
+  "pipelines.sockets.unofficial 2.2.8",
+  "polly 7.1.0",
+  "polly 7.2.4",
+  "polly.core 8.4.2",
+  "polly.extensions 8.4.2",
+  "polly.extensions.http 3.0.0",
+  "polly.ratelimiting 8.4.2",
+  "protobuf-net 3.2.56",
+  "protobuf-net.core 3.2.56",
+  "rabbitmq.client 7.2.1",
+  "refactoringessentials 5.6.0",
+  "reportgenerator 5.6.3",
+  "sharpcompress 0.48.1",
+  "sharppwned.net 2.0.1",
+  "sharpziplib 1.4.2",
+  "simpleinfoname 3.2.0",
+  "sixlabors.imagesharp 4.1.1",
+  "sixlabors.imagesharp 4.1.3",
+  "slugify.core 5.1.1",
+  "snappier 1.3.1",
+  "squidex.ai 9.0.1",
+  "squidex.ai.entityframework 9.0.1",
+  "squidex.ai.mongo 9.0.1",
+  "squidex.assets 9.0.1",
+  "squidex.assets.azure 9.0.1",
+  "squidex.assets.entityframework 9.0.1",
+  "squidex.assets.ftp 9.0.1",
+  "squidex.assets.googlecloud 9.0.1",
+  "squidex.assets.imagemagick 9.0.1",
+  "squidex.assets.imagesharp 9.0.1",
+  "squidex.assets.mongo 9.0.1",
+  "squidex.assets.s3 9.0.1",
+  "squidex.assets.tusadapter 9.0.1",
+  "squidex.assets.tusclient 8.0.4",
+  "squidex.caching 9.0.1",
+  "squidex.cli.core 13.14.0",
+  "squidex.clientlibrary 22.9.0",
+  "squidex.events 9.0.1",
+  "squidex.events.entityframework 9.0.1",
+  "squidex.events.mongo 9.0.1",
+  "squidex.flows 9.0.1",
+  "squidex.flows.entityframework 9.0.1",
+  "squidex.flows.mongo 9.0.1",
+  "squidex.hosting 9.0.1",
+  "squidex.hosting.abstractions 8.0.4",
+  "squidex.hosting.abstractions 9.0.1",
+  "squidex.log 9.0.1",
+  "squidex.messaging 9.0.1",
+  "squidex.messaging.all 9.0.1",
+  "squidex.messaging.entityframework 9.0.1",
+  "squidex.messaging.googlecloud 9.0.1",
+  "squidex.messaging.kafka 9.0.1",
+  "squidex.messaging.mongo 9.0.1",
+  "squidex.messaging.rabbitmq 9.0.1",
+  "squidex.messaging.redis 9.0.1",
+  "squidex.messaging.subscriptions 9.0.1",
+  "squidex.openiddict.entityframework 7.10.1",
+  "squidex.openiddict.mongodb 7.10.1",
+  "squidex.opentelemetry.exporter.stackdriver 0.0.0-alpha.0.395",
+  "squidex.text 8.0.4",
+  "squidex.text 9.0.1",
+  "squidex.tusdotnet 3.0.0",
+  "ssh.net 2026.0.0",
+  "stackexchange.redis 2.10.1",
+  "stackexchange.redis 2.12.4",
+  "stylecop.analyzers 1.3.180",
+  "system.buffers 4.5.1",
+  "system.buffers 4.6.1",
+  "system.clientmodel 1.15.0",
+  "system.clientmodel 1.16.0",
+  "system.clientmodel 1.17.0",
+  "system.clientmodel 1.8.0",
+  "system.codedom 10.0.10",
+  "system.codedom 6.0.0",
+  "system.codedom 7.0.0",
+  "system.collections.immutable 10.0.10",
+  "system.composition 10.0.1",
+  "system.composition.attributedmodel 10.0.1",
+  "system.composition.convention 10.0.1",
+  "system.composition.hosting 10.0.1",
+  "system.composition.runtime 10.0.1",
+  "system.composition.typedparts 10.0.1",
+  "system.configuration.configurationmanager 6.0.0",
+  "system.configuration.configurationmanager 9.0.21",
+  "system.diagnostics.eventlog 11.0.1",
+  "system.diagnostics.eventlog 6.0.0",
+  "system.diagnostics.eventlog 9.0.21",
+  "system.drawing.common 6.0.0",
+  "system.identitymodel.tokens.jwt 8.16.0",
+  "system.identitymodel.tokens.jwt 8.25.0",
+  "system.interactive.async 7.0.0",
+  "system.interactive.async 7.0.1",
+  "system.io.hashing 10.0.1",
+  "system.io.hashing 10.0.2",
+  "system.io.hashing 8.0.0",
+  "system.io.hashing 9.0.10",
+  "system.linq.async 7.0.1",
+  "system.management 7.0.2",
+  "system.memory 4.5.5",
+  "system.memory 4.6.3",
+  "system.memory.data 1.0.2",
+  "system.memory.data 10.0.10",
+  "system.memory.data 8.0.1",
+  "system.numerics.vectors 4.6.1",
+  "system.reactive 6.1.0",
+  "system.reactive 7.0.0",
+  "system.reactive.linq 6.1.0",
+  "system.reflection.metadata 10.0.10",
+  "system.runtime.compilerservices.unsafe 6.0.0",
+  "system.runtime.compilerservices.unsafe 6.1.2",
+  "system.security.accesscontrol 6.0.1",
+  "system.security.cryptography.pkcs 11.0.0",
+  "system.security.cryptography.pkcs 11.0.1",
+  "system.security.cryptography.pkcs 9.0.21",
+  "system.security.cryptography.protecteddata 4.5.0",
+  "system.security.cryptography.protecteddata 4.7.0",
+  "system.security.cryptography.protecteddata 6.0.0",
+  "system.security.cryptography.protecteddata 9.0.21",
+  "system.security.cryptography.xml 11.0.0",
+  "system.security.permissions 6.0.0",
+  "system.text.encoding.codepages 8.0.0",
+  "system.text.encodings.web 8.0.0",
+  "system.text.json 8.0.5",
+  "system.threading.ratelimiting 8.0.0",
+  "system.threading.ratelimiting 9.0.21",
+  "system.threading.tasks.extensions 4.5.4",
+  "system.threading.tasks.extensions 4.6.3",
+  "system.windows.extensions 6.0.0",
+  "taglibsharp 2.3.0",
+  "testcontainers 4.17.0",
+  "testcontainers.elasticsearch 4.17.0",
+  "testcontainers.mongodb 4.17.0",
+  "testcontainers.mssql 4.17.0",
+  "testcontainers.mysql 4.17.0",
+  "testcontainers.postgresql 4.17.0",
+  "tusdotnet 2.13.0",
+  "valuetasksupplement 1.1.0",
+  "verify 32.0.1",
+  "verify.xunitv3 32.0.1",
+  "wcwidth 1.0.0",
+  "windowsazure.storage 9.3.3",
+  "xunit.analyzers 2.4.0",
+  "xunit.runner.visualstudio 4.0.2",
+  "xunit.v3.assert 4.0.4",
+  "xunit.v3.common 3.2.2",
+  "xunit.v3.common 4.0.4",
+  "xunit.v3.core.mtp-off 4.0.4",
+  "xunit.v3.extensibility.core 3.2.2",
+  "xunit.v3.extensibility.core 4.0.4",
+  "xunit.v3.mtp-off 4.0.4",
+  "xunit.v3.runner.common 4.0.4",
+  "xunit.v3.runner.inproc.console 4.0.4",
+  "yamldotnet 16.3.0",
+  "ydotnet 0.7.0",
+  "ydotnet.extensions 0.7.0",
+  "ydotnet.native 0.7.0",
+  "ydotnet.native.linux 0.7.0",
+  "ydotnet.native.macos 0.7.0",
+  "ydotnet.native.win32 0.7.0",
+  "ydotnet.server 0.7.0",
+  "ydotnet.server.entityframework 0.7.0",
+  "ydotnet.server.mongodb 0.7.0",
+  "ydotnet.server.redis 0.7.0",
+  "ydotnet.server.websockets 0.7.0",
+  "zstdsharp.port 0.7.3"
+ ],
+ "walk_unused_archives": [
+  "awssdk.core 4.0.3.19",
+  "azure.core 1.38.0",
+  "azure.core 1.39.0",
+  "azure.core 1.50.0",
+  "azure.core 1.62.0",
+  "azure.core 1.63.0",
+  "azure.core 1.7.0",
+  "confluent.kafka 2.13.2",
+  "dnsclient 1.6.1",
+  "google.api.commonprotos 2.16.0",
+  "google.api.gax 4.9.0",
+  "google.api.gax.grpc 3.5.0",
+  "google.api.gax.grpc 4.8.0",
+  "google.api.gax.grpc 4.9.0",
+  "google.apis 1.71.0",
+  "google.apis.auth 1.68.0",
+  "google.apis.auth 1.69.0",
+  "google.apis.auth 1.71.0",
+  "google.apis.core 1.71.0",
+  "google.cloud.logging.v2 4.4.0",
+  "google.cloud.monitoring.v3 2.6.0",
+  "google.protobuf 3.28.2",
+  "graphql 8.3.0",
+  "graphql.systemtextjson 8.3.0",
+  "grpc.auth 2.66.0",
+  "grpc.core 2.38.0",
+  "grpc.core.api 2.38.1",
+  "grpc.core.api 2.65.0",
+  "grpc.core.api 2.66.0",
+  "grpc.net.client 2.65.0",
+  "grpc.net.client 2.66.0",
+  "grpc.net.common 2.65.0",
+  "htmlperformancekit 1.0.0",
+  "humanizer.core 2.14.1",
+  "librdkafka.redist 2.13.2",
+  "magick.net-q8-anycpu 14.16.0",
+  "magick.net.core 14.16.0",
+  "microsoft.azure.amqp 2.6.7",
+  "microsoft.bcl.asyncinterfaces 6.0.0",
+  "microsoft.bcl.cryptography 10.0.2",
+  "microsoft.bcl.cryptography 9.0.21",
+  "microsoft.build.framework 17.11.48",
+  "microsoft.data.sqlclient 7.1.1",
+  "microsoft.entityframeworkcore 10.0.0",
+  "microsoft.entityframeworkcore 11.0.0",
+  "microsoft.entityframeworkcore.relational 10.0.0",
+  "microsoft.entityframeworkcore.relational 11.0.0",
+  "microsoft.entityframeworkcore.sqlserver 11.0.0",
+  "microsoft.extensions.caching.memory 10.0.0",
+  "microsoft.extensions.caching.memory 11.0.0",
+  "microsoft.extensions.caching.memory 8.0.1",
+  "microsoft.extensions.caching.memory 9.0.21",
+  "microsoft.extensions.configuration 11.0.0",
+  "microsoft.extensions.configuration.binder 10.0.5",
+  "microsoft.extensions.configuration.binder 11.0.0",
+  "microsoft.extensions.configuration.binder 9.0.0",
+  "microsoft.extensions.configuration.environmentvariables 11.0.0",
+  "microsoft.extensions.dependencyinjection 10.0.1",
+  "microsoft.extensions.dependencyinjection 8.0.0",
+  "microsoft.extensions.dependencyinjection 9.0.3",
+  "microsoft.extensions.diagnostics 11.0.0",
+  "microsoft.extensions.http 10.0.5",
+  "microsoft.extensions.http 11.0.0",
+  "microsoft.extensions.http 2.1.0",
+  "microsoft.extensions.http 6.0.0",
+  "microsoft.extensions.http 9.0.0",
+  "microsoft.extensions.logging 10.0.1",
+  "microsoft.extensions.logging 11.0.0",
+  "microsoft.extensions.logging 8.0.0",
+  "microsoft.extensions.objectpool 10.0.5",
+  "microsoft.extensions.objectpool 11.0.0",
+  "microsoft.extensions.objectpool 6.0.3",
+  "microsoft.extensions.objectpool 8.0.11",
+  "microsoft.extensions.options.configurationextensions 10.0.5",
+  "microsoft.extensions.options.configurationextensions 11.0.0",
+  "microsoft.extensions.options.configurationextensions 9.0.0",
+  "microsoft.identity.client 4.61.3",
+  "microsoft.identity.client 4.84.2",
+  "microsoft.identity.client 4.90.0",
+  "microsoft.identity.client.extensions.msal 4.61.3",
+  "microsoft.identity.client.extensions.msal 4.84.2",
+  "microsoft.identity.client.extensions.msal 4.90.0",
+  "microsoft.identitymodel.abstractions 8.14.0",
+  "microsoft.identitymodel.jsonwebtokens 8.16.0",
+  "microsoft.identitymodel.logging 8.16.0",
+  "microsoft.identitymodel.protocols 8.16.0",
+  "microsoft.identitymodel.protocols.openidconnect 8.19.2",
+  "microsoft.identitymodel.tokens 8.16.0",
+  "microsoft.io.recyclablememorystream 3.0.1",
+  "microsoft.net.http.headers 2.3.13",
+  "microsoft.rest.clientruntime 2.3.17",
+  "microsoft.rest.clientruntime 2.3.20",
+  "microting.entityframeworkcore.mysql 11.0.0",
+  "mongodb.driver 3.0.0",
+  "mongodb.driver 3.10.0",
+  "mongodb.driver 3.14.1",
+  "mongodb.driver 3.5.1",
+  "nettopologysuite 2.0.0",
+  "newtonsoft.json 10.0.2",
+  "newtonsoft.json 10.0.3",
+  "newtonsoft.json 13.0.1",
+  "newtonsoft.json 13.0.3",
+  "newtonsoft.json 9.0.1",
+  "njsonschema 11.6.1",
+  "njsonschema.annotations 11.6.1",
+  "nodatime 3.0.0",
+  "nodatime 3.3.1",
+  "opentelemetry 1.21.0",
+  "opentelemetry 1.3.1",
+  "opentelemetry.api 1.20.1",
+  "opentelemetry.extensions.hosting 1.18.0",
+  "polly 7.1.0",
+  "sixlabors.imagesharp 4.1.1",
+  "squidex.hosting.abstractions 8.0.4",
+  "squidex.text 8.0.4",
+  "stackexchange.redis 2.10.1",
+  "system.buffers 4.5.1",
+  "system.clientmodel 1.15.0",
+  "system.clientmodel 1.16.0",
+  "system.clientmodel 1.8.0",
+  "system.codedom 6.0.0",
+  "system.diagnostics.eventlog 9.0.21",
+  "system.interactive.async 7.0.0",
+  "system.io.hashing 10.0.1",
+  "system.io.hashing 8.0.0",
+  "system.io.hashing 9.0.10",
+  "system.memory 4.5.5",
+  "system.memory.data 1.0.2",
+  "system.memory.data 8.0.1",
+  "system.reactive 6.1.0",
+  "system.runtime.compilerservices.unsafe 6.0.0",
+  "system.security.cryptography.pkcs 11.0.0",
+  "system.security.cryptography.pkcs 9.0.21",
+  "system.security.cryptography.protecteddata 4.5.0",
+  "system.threading.tasks.extensions 4.5.4",
+  "xunit.v3.common 3.2.2",
+  "xunit.v3.extensibility.core 3.2.2"
+ ],
+ "version_lists": [
+  "acornima",
+  "algolia.search",
+  "apache.avro",
+  "argon",
+  "aspnet.security.oauth.github",
+  "awssdk.core",
+  "awssdk.s3",
+  "awssdk.securitytoken",
+  "azure.core",
+  "azure.core.amqp",
+  "azure.identity",
+  "azure.messaging.servicebus",
+  "azure.monitor.opentelemetry.exporter",
+  "azure.search.documents",
+  "azure.storage.blobs",
+  "azure.storage.common",
+  "betalgo.ranul.openai",
+  "betalgo.ranul.openai.contracts",
+  "blurhash.core",
+  "blurhash.imagesharp",
+  "bouncycastle.cryptography",
+  "castle.core",
+  "confluent.kafka",
+  "confluent.schemaregistry",
+  "confluent.schemaregistry.serdes.avro",
+  "consoletables",
+  "coretweet",
+  "coverlet.collector",
+  "cronos",
+  "csvhelper",
+  "diffengine",
+  "dnsclient",
+  "docker.dotnet.enhanced",
+  "docker.dotnet.enhanced.handler.abstractions",
+  "docker.dotnet.enhanced.legacyhttp",
+  "docker.dotnet.enhanced.nativehttp",
+  "docker.dotnet.enhanced.npipe",
+  "docker.dotnet.enhanced.unix",
+  "docker.dotnet.enhanced.x509",
+  "elasticsearch.net",
+  "emptyfiles",
+  "fakeiteasy",
+  "ffmpegcore",
+  "fluentassertions",
+  "fluentftp",
+  "fluentmigrator",
+  "fluentmigrator.abstractions",
+  "fluid.core",
+  "geojson.net",
+  "google.api.commonprotos",
+  "google.api.gax",
+  "google.api.gax.grpc",
+  "google.api.gax.grpc.grpccore",
+  "google.api.gax.rest",
+  "google.apis",
+  "google.apis.auth",
+  "google.apis.core",
+  "google.apis.storage.v1",
+  "google.cloud.diagnostics.common",
+  "google.cloud.iam.v1",
+  "google.cloud.location",
+  "google.cloud.logging.type",
+  "google.cloud.logging.v2",
+  "google.cloud.monitoring.v3",
+  "google.cloud.pubsub.v1",
+  "google.cloud.storage.v1",
+  "google.cloud.trace.v1",
+  "google.cloud.trace.v2",
+  "google.cloud.translate.v3",
+  "google.longrunning",
+  "google.protobuf",
+  "graphql",
+  "graphql-parser",
+  "graphql.analyzers",
+  "graphql.dataloader",
+  "graphql.microsoftdi",
+  "graphql.server.transports.aspnetcore",
+  "graphql.systemtextjson",
+  "grpc.auth",
+  "grpc.core",
+  "grpc.core.api",
+  "grpc.net.client",
+  "grpc.net.clientfactory",
+  "grpc.net.common",
+  "handlebars.net",
+  "htmlperformancekit",
+  "humanizer.core",
+  "identitymodel",
+  "instances",
+  "j2n",
+  "jetbrains.annotations",
+  "jint",
+  "libgit2sharp",
+  "libgit2sharp.nativebinaries",
+  "librdkafka.redist",
+  "lorem.universal.net",
+  "lucene.net",
+  "lucene.net.analysis.common",
+  "lucene.net.queries",
+  "lucene.net.queryparser",
+  "lucene.net.sandbox",
+  "magick.net-q8-anycpu",
+  "magick.net.core",
+  "mailkit",
+  "markdig",
+  "mcmaster.netcore.plugins",
+  "meziantou.analyzer",
+  "microsoft.aspnetcore.authentication.google",
+  "microsoft.aspnetcore.authentication.microsoftaccount",
+  "microsoft.aspnetcore.authentication.openidconnect",
+  "microsoft.aspnetcore.cryptography.internal",
+  "microsoft.aspnetcore.cryptography.keyderivation",
+  "microsoft.aspnetcore.dataprotection",
+  "microsoft.aspnetcore.dataprotection.abstractions",
+  "microsoft.aspnetcore.http",
+  "microsoft.aspnetcore.http.abstractions",
+  "microsoft.aspnetcore.http.features",
+  "microsoft.aspnetcore.identity.entityframeworkcore",
+  "microsoft.aspnetcore.mvc.razor.extensions",
+  "microsoft.aspnetcore.mvc.razor.runtimecompilation",
+  "microsoft.aspnetcore.razor.language",
+  "microsoft.aspnetcore.spaservices.extensions",
+  "microsoft.aspnetcore.webutilities",
+  "microsoft.azure.amqp",
+  "microsoft.azure.cognitiveservices.vision.computervision",
+  "microsoft.azure.core.newtonsoftjson",
+  "microsoft.azure.signalr",
+  "microsoft.azure.signalr.management",
+  "microsoft.azure.signalr.protocols",
+  "microsoft.bcl.asyncinterfaces",
+  "microsoft.bcl.cryptography",
+  "microsoft.build.framework",
+  "microsoft.codeanalysis.analyzers",
+  "microsoft.codeanalysis.common",
+  "microsoft.codeanalysis.csharp",
+  "microsoft.codeanalysis.csharp.workspaces",
+  "microsoft.codeanalysis.razor",
+  "microsoft.codeanalysis.rulesettoeditorconfigconverter",
+  "microsoft.codeanalysis.workspaces.common",
+  "microsoft.codeanalysis.workspaces.msbuild",
+  "microsoft.codecoverage",
+  "microsoft.csharp",
+  "microsoft.data.edm",
+  "microsoft.data.sqlclient",
+  "microsoft.data.sqlclient.extensions.abstractions",
+  "microsoft.data.sqlclient.internal.logging",
+  "microsoft.data.sqlclient.sni.runtime",
+  "microsoft.entityframeworkcore",
+  "microsoft.entityframeworkcore.abstractions",
+  "microsoft.entityframeworkcore.analyzers",
+  "microsoft.entityframeworkcore.design",
+  "microsoft.entityframeworkcore.relational",
+  "microsoft.entityframeworkcore.sqlserver",
+  "microsoft.entityframeworkcore.sqlserver.nettopologysuite",
+  "microsoft.extensions.ai.abstractions",
+  "microsoft.extensions.ambientmetadata.application",
+  "microsoft.extensions.caching.hybrid",
+  "microsoft.extensions.caching.memory",
+  "microsoft.extensions.compliance.abstractions",
+  "microsoft.extensions.compliance.redaction",
+  "microsoft.extensions.configuration",
+  "microsoft.extensions.configuration.binder",
+  "microsoft.extensions.configuration.commandline",
+  "microsoft.extensions.configuration.environmentvariables",
+  "microsoft.extensions.configuration.fileextensions",
+  "microsoft.extensions.configuration.json",
+  "microsoft.extensions.configuration.usersecrets",
+  "microsoft.extensions.dependencyinjection",
+  "microsoft.extensions.dependencyinjection.autoactivation",
+  "microsoft.extensions.dependencymodel",
+  "microsoft.extensions.diagnostics",
+  "microsoft.extensions.diagnostics.exceptionsummarization",
+  "microsoft.extensions.diagnostics.healthchecks",
+  "microsoft.extensions.diagnostics.healthchecks.abstractions",
+  "microsoft.extensions.diagnostics.healthchecks.entityframeworkcore",
+  "microsoft.extensions.fileproviders.physical",
+  "microsoft.extensions.filesystemglobbing",
+  "microsoft.extensions.hosting",
+  "microsoft.extensions.http",
+  "microsoft.extensions.http.diagnostics",
+  "microsoft.extensions.http.polly",
+  "microsoft.extensions.http.resilience",
+  "microsoft.extensions.identity.core",
+  "microsoft.extensions.identity.stores",
+  "microsoft.extensions.logging",
+  "microsoft.extensions.logging.configuration",
+  "microsoft.extensions.logging.console",
+  "microsoft.extensions.logging.debug",
+  "microsoft.extensions.logging.eventlog",
+  "microsoft.extensions.logging.eventsource",
+  "microsoft.extensions.objectpool",
+  "microsoft.extensions.options.configurationextensions",
+  "microsoft.extensions.resilience",
+  "microsoft.extensions.telemetry",
+  "microsoft.extensions.telemetry.abstractions",
+  "microsoft.identity.client",
+  "microsoft.identity.client.extensions.msal",
+  "microsoft.identitymodel.abstractions",
+  "microsoft.identitymodel.jsonwebtokens",
+  "microsoft.identitymodel.logging",
+  "microsoft.identitymodel.protocols",
+  "microsoft.identitymodel.protocols.openidconnect",
+  "microsoft.identitymodel.tokens",
+  "microsoft.io.recyclablememorystream",
+  "microsoft.net.http.headers",
+  "microsoft.net.stringtools",
+  "microsoft.net.test.sdk",
+  "microsoft.netcore.platforms",
+  "microsoft.odata.core",
+  "microsoft.odata.edm",
+  "microsoft.rest.clientruntime",
+  "microsoft.rest.clientruntime.azure",
+  "microsoft.spatial",
+  "microsoft.sqlserver.server",
+  "microsoft.sqlserver.types",
+  "microsoft.testplatform.objectmodel",
+  "microsoft.testplatform.testhost",
+  "microsoft.visualstudio.solutionpersistence",
+  "microsoft.win32.registry",
+  "microsoft.win32.systemevents",
+  "microting.entityframeworkcore.mysql",
+  "microting.entityframeworkcore.mysql.json.microsoft",
+  "microting.entityframeworkcore.mysql.nettopologysuite",
+  "mimekit.core",
+  "mimetypesmap",
+  "mjmlnet.htmlperformancekit",
+  "modelcontextprotocol",
+  "modelcontextprotocol.aspnetcore",
+  "modelcontextprotocol.core",
+  "mongodb.bson",
+  "mongodb.driver",
+  "mongodb.driver.authentication.aws",
+  "mongodb.driver.core.extensions.diagnosticsources",
+  "mono.texttemplating",
+  "mysqlconnector",
+  "namotion.reflection",
+  "netstandard.library",
+  "nettopologysuite",
+  "nettopologysuite.features",
+  "nettopologysuite.io.geojson4stj",
+  "nettopologysuite.io.postgis",
+  "nettopologysuite.io.sqlserverbytes",
+  "newtonsoft.json",
+  "njsonschema",
+  "njsonschema.annotations",
+  "njsonschema.newtonsoftjson",
+  "njsonschema.yaml",
+  "nodatime",
+  "nodatime.serialization.jsonnet",
+  "nodatime.serialization.systemtextjson",
+  "notifo.sdk",
+  "npgsql",
+  "npgsql.entityframeworkcore.postgresql",
+  "npgsql.entityframeworkcore.postgresql.nettopologysuite",
+  "npgsql.nettopologysuite",
+  "npgsql.opentelemetry",
+  "nswag.annotations",
+  "nswag.aspnetcore",
+  "nswag.core",
+  "nswag.core.yaml",
+  "nswag.generation",
+  "nswag.generation.aspnetcore",
+  "opencover",
+  "openiddict",
+  "openiddict.abstractions",
+  "openiddict.aspnetcore",
+  "openiddict.client",
+  "openiddict.client.aspnetcore",
+  "openiddict.client.dataprotection",
+  "openiddict.client.systemintegration",
+  "openiddict.client.systemnethttp",
+  "openiddict.client.webintegration",
+  "openiddict.core",
+  "openiddict.server",
+  "openiddict.server.aspnetcore",
+  "openiddict.server.dataprotection",
+  "openiddict.validation",
+  "openiddict.validation.aspnetcore",
+  "openiddict.validation.dataprotection",
+  "openiddict.validation.serverintegration",
+  "openiddict.validation.systemnethttp",
+  "opensearch.net",
+  "opentelemetry",
+  "opentelemetry.api",
+  "opentelemetry.api.providerbuilderextensions",
+  "opentelemetry.exporter.console",
+  "opentelemetry.exporter.opentelemetryprotocol",
+  "opentelemetry.exporter.zipkin",
+  "opentelemetry.extensions.hosting",
+  "opentelemetry.instrumentation.aspnetcore",
+  "opentelemetry.instrumentation.http",
+  "opentelemetry.instrumentation.runtime",
+  "opentelemetry.persistentstorage.abstractions",
+  "opentelemetry.persistentstorage.filesystem",
+  "parlot",
+  "phenx.entityframeworkcore.bulkinsert",
+  "phenx.entityframeworkcore.bulkinsert.mysql",
+  "phenx.entityframeworkcore.bulkinsert.postgresql",
+  "phenx.entityframeworkcore.bulkinsert.sqlserver",
+  "pinecone.net",
+  "pipelines.sockets.unofficial",
+  "polly",
+  "polly.core",
+  "polly.extensions",
+  "polly.extensions.http",
+  "polly.ratelimiting",
+  "protobuf-net",
+  "protobuf-net.core",
+  "rabbitmq.client",
+  "refactoringessentials",
+  "reportgenerator",
+  "sharpcompress",
+  "sharppwned.net",
+  "sharpziplib",
+  "simpleinfoname",
+  "sixlabors.imagesharp",
+  "slugify.core",
+  "snappier",
+  "squidex.ai",
+  "squidex.ai.entityframework",
+  "squidex.ai.mongo",
+  "squidex.assets",
+  "squidex.assets.azure",
+  "squidex.assets.entityframework",
+  "squidex.assets.ftp",
+  "squidex.assets.googlecloud",
+  "squidex.assets.imagemagick",
+  "squidex.assets.imagesharp",
+  "squidex.assets.mongo",
+  "squidex.assets.s3",
+  "squidex.assets.tusadapter",
+  "squidex.assets.tusclient",
+  "squidex.caching",
+  "squidex.cli.core",
+  "squidex.clientlibrary",
+  "squidex.events",
+  "squidex.events.entityframework",
+  "squidex.events.mongo",
+  "squidex.flows",
+  "squidex.flows.entityframework",
+  "squidex.flows.mongo",
+  "squidex.hosting",
+  "squidex.hosting.abstractions",
+  "squidex.log",
+  "squidex.messaging",
+  "squidex.messaging.all",
+  "squidex.messaging.entityframework",
+  "squidex.messaging.googlecloud",
+  "squidex.messaging.kafka",
+  "squidex.messaging.mongo",
+  "squidex.messaging.rabbitmq",
+  "squidex.messaging.redis",
+  "squidex.messaging.subscriptions",
+  "squidex.openiddict.entityframework",
+  "squidex.openiddict.mongodb",
+  "squidex.opentelemetry.exporter.stackdriver",
+  "squidex.text",
+  "squidex.tusdotnet",
+  "ssh.net",
+  "stackexchange.redis",
+  "stylecop.analyzers",
+  "system.buffers",
+  "system.clientmodel",
+  "system.codedom",
+  "system.collections.immutable",
+  "system.composition",
+  "system.composition.attributedmodel",
+  "system.composition.convention",
+  "system.composition.hosting",
+  "system.composition.runtime",
+  "system.composition.typedparts",
+  "system.configuration.configurationmanager",
+  "system.diagnostics.eventlog",
+  "system.drawing.common",
+  "system.identitymodel.tokens.jwt",
+  "system.interactive.async",
+  "system.io.hashing",
+  "system.linq.async",
+  "system.management",
+  "system.memory",
+  "system.memory.data",
+  "system.numerics.vectors",
+  "system.reactive",
+  "system.reactive.linq",
+  "system.reflection.metadata",
+  "system.runtime.compilerservices.unsafe",
+  "system.security.accesscontrol",
+  "system.security.cryptography.pkcs",
+  "system.security.cryptography.protecteddata",
+  "system.security.cryptography.xml",
+  "system.security.permissions",
+  "system.text.encoding.codepages",
+  "system.text.encodings.web",
+  "system.text.json",
+  "system.threading.ratelimiting",
+  "system.threading.tasks.extensions",
+  "system.windows.extensions",
+  "taglibsharp",
+  "testcontainers",
+  "testcontainers.elasticsearch",
+  "testcontainers.mongodb",
+  "testcontainers.mssql",
+  "testcontainers.mysql",
+  "testcontainers.postgresql",
+  "tusdotnet",
+  "valuetasksupplement",
+  "verify",
+  "verify.xunitv3",
+  "wcwidth",
+  "windowsazure.storage",
+  "xunit.analyzers",
+  "xunit.runner.visualstudio",
+  "xunit.v3.assert",
+  "xunit.v3.common",
+  "xunit.v3.core.mtp-off",
+  "xunit.v3.extensibility.core",
+  "xunit.v3.mtp-off",
+  "xunit.v3.runner.common",
+  "xunit.v3.runner.inproc.console",
+  "yamldotnet",
+  "ydotnet",
+  "ydotnet.extensions",
+  "ydotnet.native",
+  "ydotnet.native.linux",
+  "ydotnet.native.macos",
+  "ydotnet.native.win32",
+  "ydotnet.server",
+  "ydotnet.server.entityframework",
+  "ydotnet.server.mongodb",
+  "ydotnet.server.redis",
+  "ydotnet.server.websockets",
+  "zstdsharp.port"
+ ],
+ "files": {
+  "acornima 1.9.1": [
+   "lib/net9.0/Acornima.dll"
+  ],
+  "algolia.search 7.58.0": [
+   "lib/netstandard2.1/Algolia.Search.dll"
+  ],
+  "apache.avro 1.12.2": [
+   "lib/netstandard2.1/Avro.dll"
+  ],
+  "argon 0.37.0": [
+   "lib/net11.0/Argon.dll"
+  ],
+  "aspnet.security.oauth.github 11.0.1": [
+   "lib/net11.0/AspNet.Security.OAuth.GitHub.dll"
+  ],
+  "awssdk.core 3.7.100.14": [
+   "lib/netcoreapp3.1/AWSSDK.Core.dll",
+   "lib/netcoreapp3.1/AWSSDK.Core.pdb"
+  ],
+  "awssdk.core 4.0.3.29": [
+   "lib/net8.0/AWSSDK.Core.dll"
+  ],
+  "awssdk.s3 4.0.19.1": [
+   "analyzers/dotnet/cs/AWSSDK.S3.CodeAnalysis.dll",
+   "analyzers/dotnet/cs/SharedAnalysisCode.dll",
+   "lib/net8.0/AWSSDK.S3.dll"
+  ],
+  "awssdk.securitytoken 3.7.100.14": [
+   "analyzers/dotnet/cs/AWSSDK.SecurityToken.CodeAnalysis.dll",
+   "lib/netcoreapp3.1/AWSSDK.SecurityToken.dll",
+   "lib/netcoreapp3.1/AWSSDK.SecurityToken.pdb"
+  ],
+  "awssdk.securitytoken 4.0.5.20": [
+   "analyzers/dotnet/cs/AWSSDK.SecurityToken.CodeAnalysis.dll",
+   "analyzers/dotnet/cs/SharedAnalysisCode.dll",
+   "lib/net8.0/AWSSDK.SecurityToken.dll"
+  ],
+  "azure.core 1.65.0": [
+   "buildTransitive/net10.0/Azure.Core.targets",
+   "lib/net10.0/Azure.Core.dll"
+  ],
+  "azure.core.amqp 1.3.1": [
+   "lib/netstandard2.0/Azure.Core.Amqp.dll"
+  ],
+  "azure.identity 1.11.4": [
+   "lib/netstandard2.0/Azure.Identity.dll"
+  ],
+  "azure.messaging.servicebus 7.21.0": [
+   "lib/net10.0/Azure.Messaging.ServiceBus.dll"
+  ],
+  "azure.monitor.opentelemetry.exporter 1.10.0": [
+   "lib/net10.0/Azure.Monitor.OpenTelemetry.Exporter.dll"
+  ],
+  "azure.search.documents 12.1.0": [
+   "buildTransitive/net10.0/Azure.Search.Documents.targets",
+   "lib/net10.0/Azure.Search.Documents.dll"
+  ],
+  "azure.storage.blobs 12.27.0": [
+   "lib/net10.0/Azure.Storage.Blobs.dll"
+  ],
+  "azure.storage.common 12.26.0": [
+   "lib/net10.0/Azure.Storage.Common.dll"
+  ],
+  "betalgo.ranul.openai 9.2.6": [
+   "lib/net9.0/Betalgo.Ranul.OpenAI.dll"
+  ],
+  "betalgo.ranul.openai.contracts 9.2.6": [
+   "lib/net9.0/Betalgo.Ranul.OpenAI.Contracts.dll"
+  ],
+  "blurhash.core 4.2.1": [
+   "lib/netstandard2.0/Blurhash.Core.dll"
+  ],
+  "blurhash.imagesharp 4.1.1": [
+   "lib/net8.0/Blurhash.ImageSharp.dll"
+  ],
+  "bouncycastle.cryptography 2.7.0": [
+   "lib/net6.0/BouncyCastle.Cryptography.dll"
+  ],
+  "castle.core 5.2.1": [
+   "lib/net6.0/Castle.Core.dll"
+  ],
+  "confluent.kafka 2.16.0": [
+   "lib/net10.0/Confluent.Kafka.dll"
+  ],
+  "confluent.schemaregistry 2.16.0": [
+   "lib/net10.0/Confluent.SchemaRegistry.dll"
+  ],
+  "confluent.schemaregistry.serdes.avro 2.16.0": [
+   "lib/net10.0/Confluent.SchemaRegistry.Serdes.Avro.dll"
+  ],
+  "consoletables 2.7.0": [
+   "lib/netstandard2.1/ConsoleTables.dll",
+   "lib/netstandard2.1/ConsoleTables.pdb"
+  ],
+  "coretweet 1.0.0.483": [
+   "lib/netstandard2.0/CoreTweet.dll"
+  ],
+  "coverlet.collector 10.1.1": [
+   "build/net10.0/coverlet.collector.targets"
+  ],
+  "cronos 0.11.1": [
+   "lib/net6.0/Cronos.dll"
+  ],
+  "csvhelper 33.1.0": [
+   "lib/net9.0/CsvHelper.dll"
+  ],
+  "diffengine 20.3.1": [
+   "buildTransitive/DiffEngine.targets",
+   "lib/net10.0/DiffEngine.dll"
+  ],
+  "dnsclient 1.8.0": [
+   "lib/net8.0/DnsClient.dll"
+  ],
+  "docker.dotnet.enhanced 4.3.3": [
+   "lib/net10.0/Docker.DotNet.dll"
+  ],
+  "docker.dotnet.enhanced.handler.abstractions 4.3.3": [
+   "lib/net10.0/Docker.DotNet.Handler.Abstractions.dll"
+  ],
+  "docker.dotnet.enhanced.legacyhttp 4.3.3": [
+   "lib/net10.0/Docker.DotNet.LegacyHttp.dll",
+   "lib/net10.0/Microsoft.Net.Http.Client.dll"
+  ],
+  "docker.dotnet.enhanced.nativehttp 4.3.3": [
+   "lib/net10.0/Docker.DotNet.NativeHttp.dll"
+  ],
+  "docker.dotnet.enhanced.npipe 4.3.3": [
+   "lib/net10.0/Docker.DotNet.NPipe.dll",
+   "lib/net10.0/Microsoft.Net.Http.Client.dll"
+  ],
+  "docker.dotnet.enhanced.unix 4.3.3": [
+   "lib/net10.0/Docker.DotNet.Unix.dll",
+   "lib/net10.0/Microsoft.Net.Http.Client.dll"
+  ],
+  "docker.dotnet.enhanced.x509 4.3.3": [
+   "lib/net10.0/Docker.DotNet.X509.dll",
+   "lib/net10.0/Microsoft.Net.Http.Client.dll"
+  ],
+  "elasticsearch.net 7.17.5": [
+   "lib/netstandard2.1/Elasticsearch.Net.dll",
+   "lib/netstandard2.1/Elasticsearch.Net.pdb"
+  ],
+  "emptyfiles 8.18.2": [
+   "lib/net11.0/EmptyFiles.dll"
+  ],
+  "fakeiteasy 9.0.1": [
+   "lib/net10.0/FakeItEasy.dll"
+  ],
+  "ffmpegcore 6.0.0": [
+   "lib/netstandard2.0/FFMpegCore.dll"
+  ],
+  "fluentassertions 7.0.0": [
+   "lib/net6.0/FluentAssertions.dll",
+   "lib/net6.0/FluentAssertions.pdb"
+  ],
+  "fluentftp 54.0.2": [
+   "lib/net9.0/FluentFTP.dll"
+  ],
+  "fluentmigrator 7.1.0": [
+   "lib/netstandard2.0/FluentMigrator.dll",
+   "lib/netstandard2.0/FluentMigrator.pdb"
+  ],
+  "fluentmigrator.abstractions 7.1.0": [
+   "lib/netstandard2.0/FluentMigrator.Abstractions.dll",
+   "lib/netstandard2.0/FluentMigrator.Abstractions.pdb",
+   "lib/netstandard2.0/de-DE/FluentMigrator.Abstractions.resources.dll"
+  ],
+  "fluid.core 3.0.1": [
+   "lib/net11.0/Fluid.dll",
+   "lib/net11.0/Fluid.pdb"
+  ],
+  "geojson.net 1.4.1": [
+   "lib/net8.0/GeoJSON.Net.dll"
+  ],
+  "google.api.commonprotos 2.17.0": [
+   "lib/netstandard2.0/Google.Api.CommonProtos.dll",
+   "lib/netstandard2.0/Google.Api.CommonProtos.pdb"
+  ],
+  "google.api.gax 4.12.1": [
+   "lib/netstandard2.0/Google.Api.Gax.dll",
+   "lib/netstandard2.0/Google.Api.Gax.pdb"
+  ],
+  "google.api.gax 4.13.1": [
+   "lib/netstandard2.0/Google.Api.Gax.dll",
+   "lib/netstandard2.0/Google.Api.Gax.pdb"
+  ],
+  "google.api.gax.grpc 4.12.1": [
+   "lib/netstandard2.0/Google.Api.Gax.Grpc.dll",
+   "lib/netstandard2.0/Google.Api.Gax.Grpc.pdb"
+  ],
+  "google.api.gax.grpc 4.13.1": [
+   "lib/netstandard2.0/Google.Api.Gax.Grpc.dll",
+   "lib/netstandard2.0/Google.Api.Gax.Grpc.pdb"
+  ],
+  "google.api.gax.grpc.grpccore 3.5.0": [
+   "lib/netstandard2.0/Google.Api.Gax.Grpc.GrpcCore.dll",
+   "lib/netstandard2.0/Google.Api.Gax.Grpc.GrpcCore.pdb"
+  ],
+  "google.api.gax.rest 4.12.1": [
+   "lib/netstandard2.0/Google.Api.Gax.Rest.dll",
+   "lib/netstandard2.0/Google.Api.Gax.Rest.pdb"
+  ],
+  "google.apis 1.72.0": [
+   "lib/net6.0/Google.Apis.dll",
+   "lib/net6.0/Google.Apis.pdb"
+  ],
+  "google.apis 1.73.0": [
+   "lib/net6.0/Google.Apis.dll",
+   "lib/net6.0/Google.Apis.pdb"
+  ],
+  "google.apis.auth 1.72.0": [
+   "lib/net6.0/Google.Apis.Auth.dll",
+   "lib/net6.0/Google.Apis.Auth.pdb"
+  ],
+  "google.apis.auth 1.73.0": [
+   "lib/net6.0/Google.Apis.Auth.dll",
+   "lib/net6.0/Google.Apis.Auth.pdb"
+  ],
+  "google.apis.core 1.72.0": [
+   "lib/net6.0/Google.Apis.Core.dll",
+   "lib/net6.0/Google.Apis.Core.pdb"
+  ],
+  "google.apis.core 1.73.0": [
+   "lib/net6.0/Google.Apis.Core.dll",
+   "lib/net6.0/Google.Apis.Core.pdb"
+  ],
+  "google.apis.storage.v1 1.71.0.3920": [
+   "lib/net6.0/Google.Apis.Storage.v1.dll",
+   "lib/net6.0/Google.Apis.Storage.v1.pdb"
+  ],
+  "google.cloud.diagnostics.common 5.3.0": [
+   "lib/netstandard2.0/Google.Cloud.Diagnostics.Common.dll",
+   "lib/netstandard2.0/Google.Cloud.Diagnostics.Common.pdb"
+  ],
+  "google.cloud.iam.v1 3.5.0": [
+   "lib/netstandard2.0/Google.Cloud.Iam.V1.dll",
+   "lib/netstandard2.0/Google.Cloud.Iam.V1.pdb"
+  ],
+  "google.cloud.location 2.4.0": [
+   "lib/netstandard2.0/Google.Cloud.Location.dll",
+   "lib/netstandard2.0/Google.Cloud.Location.pdb"
+  ],
+  "google.cloud.logging.type 4.3.0": [
+   "lib/netstandard2.0/Google.Cloud.Logging.Type.dll",
+   "lib/netstandard2.0/Google.Cloud.Logging.Type.pdb"
+  ],
+  "google.cloud.logging.v2 4.5.0": [
+   "lib/netstandard2.0/Google.Cloud.Logging.V2.dll",
+   "lib/netstandard2.0/Google.Cloud.Logging.V2.pdb"
+  ],
+  "google.cloud.monitoring.v3 3.16.0": [
+   "lib/netstandard2.0/Google.Cloud.Monitoring.V3.dll",
+   "lib/netstandard2.0/Google.Cloud.Monitoring.V3.pdb"
+  ],
+  "google.cloud.pubsub.v1 3.33.0": [
+   "lib/netstandard2.0/Google.Cloud.PubSub.V1.dll",
+   "lib/netstandard2.0/Google.Cloud.PubSub.V1.pdb"
+  ],
+  "google.cloud.storage.v1 4.14.0": [
+   "lib/netstandard2.0/Google.Cloud.Storage.V1.dll",
+   "lib/netstandard2.0/Google.Cloud.Storage.V1.pdb"
+  ],
+  "google.cloud.trace.v1 3.4.0": [
+   "lib/netstandard2.0/Google.Cloud.Trace.V1.dll",
+   "lib/netstandard2.0/Google.Cloud.Trace.V1.pdb"
+  ],
+  "google.cloud.trace.v2 2.3.0": [
+   "lib/netstandard2.0/Google.Cloud.Trace.V2.dll",
+   "lib/netstandard2.0/Google.Cloud.Trace.V2.pdb"
+  ],
+  "google.cloud.trace.v2 3.7.0": [
+   "lib/netstandard2.0/Google.Cloud.Trace.V2.dll",
+   "lib/netstandard2.0/Google.Cloud.Trace.V2.pdb"
+  ],
+  "google.cloud.translate.v3 3.10.0": [
+   "lib/netstandard2.0/Google.Cloud.Translate.V3.dll",
+   "lib/netstandard2.0/Google.Cloud.Translate.V3.pdb"
+  ],
+  "google.longrunning 3.5.0": [
+   "lib/netstandard2.0/Google.LongRunning.dll",
+   "lib/netstandard2.0/Google.LongRunning.pdb"
+  ],
+  "google.protobuf 3.31.1": [
+   "lib/net5.0/Google.Protobuf.dll",
+   "lib/net5.0/Google.Protobuf.pdb"
+  ],
+  "graphql 8.8.5": [
+   "lib/net6.0/GraphQL.dll"
+  ],
+  "graphql-parser 9.5.0": [
+   "lib/net6.0/GraphQLParser.dll"
+  ],
+  "graphql.analyzers 8.8.5": [
+   "analyzers/dotnet/cs/GraphQL.Analyzers.CodeFixes.dll",
+   "analyzers/dotnet/cs/GraphQL.Analyzers.dll"
+  ],
+  "graphql.dataloader 8.8.5": [
+   "lib/netstandard2.1/GraphQL.DataLoader.dll"
+  ],
+  "graphql.microsoftdi 8.3.0": [
+   "lib/net5.0/GraphQL.MicrosoftDI.dll"
+  ],
+  "graphql.microsoftdi 8.8.5": [
+   "lib/net5.0/GraphQL.MicrosoftDI.dll"
+  ],
+  "graphql.server.transports.aspnetcore 8.3.3": [
+   "lib/net8.0/GraphQL.Server.Transports.AspNetCore.dll"
+  ],
+  "graphql.systemtextjson 8.8.5": [
+   "lib/net6.0/GraphQL.SystemTextJson.dll"
+  ],
+  "grpc.auth 2.71.0": [
+   "lib/netstandard2.0/Grpc.Auth.dll",
+   "lib/netstandard2.0/Grpc.Auth.pdb"
+  ],
+  "grpc.core 2.38.1": [
+   "lib/netstandard2.0/Grpc.Core.dll",
+   "lib/netstandard2.0/Grpc.Core.pdb",
+   "runtimes/linux-arm64/native/libgrpc_csharp_ext.arm64.so",
+   "runtimes/linux-x64/native/libgrpc_csharp_ext.x64.so",
+   "runtimes/osx-x64/native/libgrpc_csharp_ext.x64.dylib",
+   "runtimes/win-x64/native/grpc_csharp_ext.x64.dll",
+   "runtimes/win-x86/native/grpc_csharp_ext.x86.dll"
+  ],
+  "grpc.core.api 2.71.0": [
+   "lib/netstandard2.1/Grpc.Core.Api.dll",
+   "lib/netstandard2.1/Grpc.Core.Api.pdb"
+  ],
+  "grpc.net.client 2.71.0": [
+   "lib/net8.0/Grpc.Net.Client.dll",
+   "lib/net8.0/Grpc.Net.Client.pdb"
+  ],
+  "grpc.net.clientfactory 2.65.0": [
+   "lib/net8.0/Grpc.Net.ClientFactory.dll",
+   "lib/net8.0/Grpc.Net.ClientFactory.pdb"
+  ],
+  "grpc.net.common 2.71.0": [
+   "lib/net8.0/Grpc.Net.Common.dll",
+   "lib/net8.0/Grpc.Net.Common.pdb"
+  ],
+  "handlebars.net 2.5.0": [
+   "lib/netstandard2.0/Handlebars.dll"
+  ],
+  "humanizer.core 3.0.10": [
+   "analyzers/dotnet/roslyn3.8/cs/Humanizer.Analyzers.dll",
+   "analyzers/dotnet/roslyn4.14/cs/Humanizer.Analyzers.dll",
+   "analyzers/dotnet/roslyn4.8/cs/Humanizer.Analyzers.dll",
+   "buildTransitive/Humanizer.Core.targets",
+   "lib/net10.0/Humanizer.dll"
+  ],
+  "identitymodel 7.0.0": [
+   "lib/net6.0/IdentityModel.dll",
+   "lib/net6.0/IdentityModel.pdb"
+  ],
+  "instances 3.1.0": [
+   "lib/netstandard2.0/Instances.dll"
+  ],
+  "j2n 2.1.0": [
+   "lib/net8.0/J2N.dll"
+  ],
+  "jetbrains.annotations 2025.2.4": [
+   "lib/netstandard2.0/JetBrains.Annotations.deps.json",
+   "lib/netstandard2.0/JetBrains.Annotations.dll"
+  ],
+  "jint 4.18.2": [
+   "lib/net10.0/Jint.dll"
+  ],
+  "libgit2sharp 0.32.0": [
+   "lib/net8.0/LibGit2Sharp.dll"
+  ],
+  "libgit2sharp.nativebinaries 2.0.324": [
+   "runtimes/linux-arm/native/libgit2-5853918.so",
+   "runtimes/linux-arm64/native/libgit2-5853918.so",
+   "runtimes/linux-musl-arm/native/libgit2-5853918.so",
+   "runtimes/linux-musl-arm64/native/libgit2-5853918.so",
+   "runtimes/linux-musl-x64/native/libgit2-5853918.so",
+   "runtimes/linux-ppc64le/native/libgit2-5853918.so",
+   "runtimes/linux-x64/native/libgit2-5853918.so",
+   "runtimes/osx-arm64/native/libgit2-5853918.dylib",
+   "runtimes/osx-x64/native/libgit2-5853918.dylib",
+   "runtimes/win-arm64/native/git2-5853918.dll",
+   "runtimes/win-x64/native/git2-5853918.dll",
+   "runtimes/win-x86/native/git2-5853918.dll"
+  ],
+  "librdkafka.redist 2.16.0": [
+   "runtimes/linux-arm64/native/alpine-librdkafka.so",
+   "runtimes/linux-arm64/native/librdkafka.so",
+   "runtimes/linux-s390x/native/librdkafka.so",
+   "runtimes/linux-x64/native/alpine-librdkafka.so",
+   "runtimes/linux-x64/native/centos8-librdkafka.so",
+   "runtimes/linux-x64/native/librdkafka.so",
+   "runtimes/osx-arm64/native/librdkafka.dylib",
+   "runtimes/osx-x64/native/librdkafka.dylib",
+   "runtimes/win-x64/native/libcrypto-3-x64.dll",
+   "runtimes/win-x64/native/libcurl.dll",
+   "runtimes/win-x64/native/librdkafka.dll",
+   "runtimes/win-x64/native/librdkafkacpp.dll",
+   "runtimes/win-x64/native/libssl-3-x64.dll",
+   "runtimes/win-x64/native/msvcp140.dll",
+   "runtimes/win-x64/native/vcruntime140.dll",
+   "runtimes/win-x64/native/z.dll",
+   "runtimes/win-x64/native/zstd.dll",
+   "runtimes/win-x86/native/libcrypto-3.dll",
+   "runtimes/win-x86/native/libcurl.dll",
+   "runtimes/win-x86/native/librdkafka.dll",
+   "runtimes/win-x86/native/librdkafkacpp.dll",
+   "runtimes/win-x86/native/libssl-3.dll",
+   "runtimes/win-x86/native/msvcp140.dll",
+   "runtimes/win-x86/native/vcruntime140.dll",
+   "runtimes/win-x86/native/z.dll",
+   "runtimes/win-x86/native/zstd.dll"
+  ],
+  "lorem.universal.net 5.0.0": [
+   "lib/net9.0/Lorem.NET.dll"
+  ],
+  "lucene.net 4.8.0-beta00018": [
+   "analyzers/dotnet/cs/Lucene.Net.CodeAnalysis.CSharp.dll",
+   "analyzers/dotnet/vb/Lucene.Net.CodeAnalysis.VisualBasic.dll",
+   "lib/net8.0/Lucene.Net.dll"
+  ],
+  "lucene.net.analysis.common 4.8.0-beta00018": [
+   "lib/net8.0/Lucene.Net.Analysis.Common.dll"
+  ],
+  "lucene.net.queries 4.8.0-beta00018": [
+   "lib/net8.0/Lucene.Net.Queries.dll"
+  ],
+  "lucene.net.queryparser 4.8.0-beta00018": [
+   "lib/net8.0/Lucene.Net.QueryParser.dll"
+  ],
+  "lucene.net.sandbox 4.8.0-beta00018": [
+   "lib/net8.0/Lucene.Net.Sandbox.dll"
+  ],
+  "magick.net-q8-anycpu 14.17.2": [
+   "buildTransitive/netstandard20/Magick.NET-Q8-AnyCPU.targets",
+   "lib/net8.0/Magick.NET-Q8-AnyCPU.dll",
+   "runtimes/linux-arm64/native/Magick.Native-Q8-arm64.dll.so",
+   "runtimes/linux-musl-x64/native/Magick.Native-Q8-x64.dll.so",
+   "runtimes/linux-x64/native/Magick.Native-Q8-x64.dll.so",
+   "runtimes/osx-arm64/native/Magick.Native-Q8-arm64.dll.dylib",
+   "runtimes/osx-x64/native/Magick.Native-Q8-x64.dll.dylib",
+   "runtimes/win-arm64/native/Magick.Native-Q8-arm64.dll",
+   "runtimes/win-x64/native/Magick.Native-Q8-x64.dll",
+   "runtimes/win-x86/native/Magick.Native-Q8-x86.dll"
+  ],
+  "magick.net.core 14.17.2": [
+   "lib/net8.0/Magick.NET.Core.dll"
+  ],
+  "mailkit 5.1.1": [
+   "lib/net10.0/MailKit.dll",
+   "lib/net10.0/MailKit.dll.config",
+   "lib/net10.0/MailKit.pdb"
+  ],
+  "markdig 1.1.1": [
+   "lib/net10.0/Markdig.dll"
+  ],
+  "mcmaster.netcore.plugins 2.0.0": [
+   "lib/net8.0/McMaster.NETCore.Plugins.dll"
+  ],
+  "meziantou.analyzer 3.0.357": [
+   "analyzers/dotnet/roslyn5.0/cs/Meziantou.Analyzer.CodeFixers.dll",
+   "analyzers/dotnet/roslyn5.0/cs/Meziantou.Analyzer.dll",
+   "analyzers/dotnet/roslyn5.6/cs/Meziantou.Analyzer.CodeFixers.dll",
+   "analyzers/dotnet/roslyn5.6/cs/Meziantou.Analyzer.dll",
+   "analyzers/dotnet/roslyn5.9/cs/Meziantou.Analyzer.CodeFixers.dll",
+   "analyzers/dotnet/roslyn5.9/cs/Meziantou.Analyzer.dll",
+   "buildMultiTargeting/Meziantou.Analyzer.props",
+   "buildTransitive/Meziantou.Analyzer.props"
+  ],
+  "microsoft.aspnetcore.authentication.google 11.0.1": [
+   "lib/net11.0/Microsoft.AspNetCore.Authentication.Google.dll"
+  ],
+  "microsoft.aspnetcore.authentication.microsoftaccount 11.0.1": [
+   "lib/net11.0/Microsoft.AspNetCore.Authentication.MicrosoftAccount.dll"
+  ],
+  "microsoft.aspnetcore.authentication.openidconnect 11.0.1": [
+   "lib/net11.0/Microsoft.AspNetCore.Authentication.OpenIdConnect.dll"
+  ],
+  "microsoft.aspnetcore.cryptography.internal 11.0.0": [
+   "lib/net11.0/Microsoft.AspNetCore.Cryptography.Internal.dll"
+  ],
+  "microsoft.aspnetcore.cryptography.internal 11.0.1": [
+   "lib/net11.0/Microsoft.AspNetCore.Cryptography.Internal.dll"
+  ],
+  "microsoft.aspnetcore.cryptography.keyderivation 11.0.1": [
+   "lib/net11.0/Microsoft.AspNetCore.Cryptography.KeyDerivation.dll"
+  ],
+  "microsoft.aspnetcore.dataprotection 11.0.0": [
+   "lib/net11.0/Microsoft.AspNetCore.DataProtection.dll"
+  ],
+  "microsoft.aspnetcore.dataprotection.abstractions 11.0.0": [
+   "lib/net11.0/Microsoft.AspNetCore.DataProtection.Abstractions.dll"
+  ],
+  "microsoft.aspnetcore.http 2.3.15": [
+   "lib/netstandard2.0/Microsoft.AspNetCore.Http.dll"
+  ],
+  "microsoft.aspnetcore.http.abstractions 2.3.14": [
+   "lib/netstandard2.0/Microsoft.AspNetCore.Http.Abstractions.dll"
+  ],
+  "microsoft.aspnetcore.http.features 2.3.13": [
+   "lib/netstandard2.0/Microsoft.AspNetCore.Http.Features.dll"
+  ],
+  "microsoft.aspnetcore.identity.entityframeworkcore 11.0.1": [
+   "lib/net11.0/Microsoft.AspNetCore.Identity.EntityFrameworkCore.dll"
+  ],
+  "microsoft.aspnetcore.mvc.razor.extensions 6.0.0": [
+   "lib/netstandard2.0/Microsoft.AspNetCore.Mvc.Razor.Extensions.dll"
+  ],
+  "microsoft.aspnetcore.mvc.razor.runtimecompilation 11.0.1": [
+   "buildTransitive/net11.0/Microsoft.AspNetCore.Mvc.Razor.RuntimeCompilation.targets",
+   "lib/net11.0/Microsoft.AspNetCore.Mvc.Razor.RuntimeCompilation.dll"
+  ],
+  "microsoft.aspnetcore.razor.language 6.0.0": [
+   "lib/netstandard2.0/Microsoft.AspNetCore.Razor.Language.dll"
+  ],
+  "microsoft.aspnetcore.spaservices.extensions 11.0.1": [
+   "lib/net11.0/Microsoft.AspNetCore.SpaServices.Extensions.dll"
+  ],
+  "microsoft.aspnetcore.webutilities 2.3.14": [
+   "lib/netstandard2.0/Microsoft.AspNetCore.WebUtilities.dll"
+  ],
+  "microsoft.azure.amqp 2.7.0": [
+   "lib/net8.0/Microsoft.Azure.Amqp.dll"
+  ],
+  "microsoft.azure.cognitiveservices.vision.computervision 7.0.1": [
+   "lib/netstandard2.0/Microsoft.Azure.CognitiveServices.Vision.ComputerVision.dll"
+  ],
+  "microsoft.azure.core.newtonsoftjson 1.0.0": [
+   "lib/netstandard2.0/Microsoft.Azure.Core.NewtonsoftJson.dll"
+  ],
+  "microsoft.azure.signalr 1.34.1": [
+   "lib/net11.0/Microsoft.Azure.SignalR.Common.dll",
+   "lib/net11.0/Microsoft.Azure.SignalR.dll"
+  ],
+  "microsoft.azure.signalr.management 1.34.1": [
+   "lib/net8.0/Microsoft.Azure.SignalR.Common.dll",
+   "lib/net8.0/Microsoft.Azure.SignalR.Management.dll"
+  ],
+  "microsoft.azure.signalr.protocols 1.34.1": [
+   "lib/netstandard2.0/Microsoft.Azure.SignalR.Protocols.dll"
+  ],
+  "microsoft.bcl.asyncinterfaces 10.0.10": [
+   "lib/netstandard2.1/Microsoft.Bcl.AsyncInterfaces.dll"
+  ],
+  "microsoft.bcl.asyncinterfaces 10.0.12": [
+   "lib/netstandard2.1/Microsoft.Bcl.AsyncInterfaces.dll"
+  ],
+  "microsoft.bcl.asyncinterfaces 11.0.1": [
+   "lib/netstandard2.1/Microsoft.Bcl.AsyncInterfaces.dll"
+  ],
+  "microsoft.bcl.asyncinterfaces 8.0.0": [
+   "lib/netstandard2.0/Microsoft.Bcl.AsyncInterfaces.dll",
+   "lib/netstandard2.1/Microsoft.Bcl.AsyncInterfaces.dll"
+  ],
+  "microsoft.bcl.asyncinterfaces 9.0.0": [
+   "lib/netstandard2.1/Microsoft.Bcl.AsyncInterfaces.dll"
+  ],
+  "microsoft.bcl.cryptography 11.0.1": [
+   "lib/net11.0/Microsoft.Bcl.Cryptography.dll"
+  ],
+  "microsoft.build.framework 18.9.6": [
+   "lib/net10.0/Microsoft.Build.Framework.dll",
+   "lib/net10.0/Microsoft.Build.Framework.pdb"
+  ],
+  "microsoft.codeanalysis.analyzers 3.3.2": [
+   "analyzers/dotnet/cs/Microsoft.CodeAnalysis.Analyzers.dll",
+   "analyzers/dotnet/cs/Microsoft.CodeAnalysis.CSharp.Analyzers.dll",
+   "analyzers/dotnet/cs/cs/Microsoft.CodeAnalysis.Analyzers.resources.dll",
+   "analyzers/dotnet/cs/de/Microsoft.CodeAnalysis.Analyzers.resources.dll",
+   "analyzers/dotnet/cs/es/Microsoft.CodeAnalysis.Analyzers.resources.dll",
+   "analyzers/dotnet/cs/fr/Microsoft.CodeAnalysis.Analyzers.resources.dll",
+   "analyzers/dotnet/cs/it/Microsoft.CodeAnalysis.Analyzers.resources.dll",
+   "analyzers/dotnet/cs/ja/Microsoft.CodeAnalysis.Analyzers.resources.dll",
+   "analyzers/dotnet/cs/ko/Microsoft.CodeAnalysis.Analyzers.resources.dll",
+   "analyzers/dotnet/cs/pl/Microsoft.CodeAnalysis.Analyzers.resources.dll",
+   "analyzers/dotnet/cs/pt-BR/Microsoft.CodeAnalysis.Analyzers.resources.dll",
+   "analyzers/dotnet/cs/ru/Microsoft.CodeAnalysis.Analyzers.resources.dll",
+   "analyzers/dotnet/cs/tr/Microsoft.CodeAnalysis.Analyzers.resources.dll",
+   "analyzers/dotnet/cs/zh-Hans/Microsoft.CodeAnalysis.Analyzers.resources.dll",
+   "analyzers/dotnet/cs/zh-Hant/Microsoft.CodeAnalysis.Analyzers.resources.dll",
+   "analyzers/dotnet/vb/Microsoft.CodeAnalysis.Analyzers.dll",
+   "analyzers/dotnet/vb/Microsoft.CodeAnalysis.VisualBasic.Analyzers.dll",
+   "analyzers/dotnet/vb/cs/Microsoft.CodeAnalysis.Analyzers.resources.dll",
+   "analyzers/dotnet/vb/de/Microsoft.CodeAnalysis.Analyzers.resources.dll",
+   "analyzers/dotnet/vb/es/Microsoft.CodeAnalysis.Analyzers.resources.dll",
+   "analyzers/dotnet/vb/fr/Microsoft.CodeAnalysis.Analyzers.resources.dll",
+   "analyzers/dotnet/vb/it/Microsoft.CodeAnalysis.Analyzers.resources.dll",
+   "analyzers/dotnet/vb/ja/Microsoft.CodeAnalysis.Analyzers.resources.dll",
+   "analyzers/dotnet/vb/ko/Microsoft.CodeAnalysis.Analyzers.resources.dll",
+   "analyzers/dotnet/vb/pl/Microsoft.CodeAnalysis.Analyzers.resources.dll",
+   "analyzers/dotnet/vb/pt-BR/Microsoft.CodeAnalysis.Analyzers.resources.dll",
+   "analyzers/dotnet/vb/ru/Microsoft.CodeAnalysis.Analyzers.resources.dll",
+   "analyzers/dotnet/vb/tr/Microsoft.CodeAnalysis.Analyzers.resources.dll",
+   "analyzers/dotnet/vb/zh-Hans/Microsoft.CodeAnalysis.Analyzers.resources.dll",
+   "analyzers/dotnet/vb/zh-Hant/Microsoft.CodeAnalysis.Analyzers.resources.dll"
+  ],
+  "microsoft.codeanalysis.analyzers 5.13.0": [
+   "analyzers/dotnet/cs/Microsoft.CodeAnalysis.Analyzers.dll",
+   "analyzers/dotnet/cs/Microsoft.CodeAnalysis.CSharp.Analyzers.dll",
+   "analyzers/dotnet/cs/cs/Microsoft.CodeAnalysis.Analyzers.resources.dll",
+   "analyzers/dotnet/cs/de/Microsoft.CodeAnalysis.Analyzers.resources.dll",
+   "analyzers/dotnet/cs/es/Microsoft.CodeAnalysis.Analyzers.resources.dll",
+   "analyzers/dotnet/cs/fr/Microsoft.CodeAnalysis.Analyzers.resources.dll",
+   "analyzers/dotnet/cs/it/Microsoft.CodeAnalysis.Analyzers.resources.dll",
+   "analyzers/dotnet/cs/ja/Microsoft.CodeAnalysis.Analyzers.resources.dll",
+   "analyzers/dotnet/cs/ko/Microsoft.CodeAnalysis.Analyzers.resources.dll",
+   "analyzers/dotnet/cs/pl/Microsoft.CodeAnalysis.Analyzers.resources.dll",
+   "analyzers/dotnet/cs/pt-BR/Microsoft.CodeAnalysis.Analyzers.resources.dll",
+   "analyzers/dotnet/cs/ru/Microsoft.CodeAnalysis.Analyzers.resources.dll",
+   "analyzers/dotnet/cs/tr/Microsoft.CodeAnalysis.Analyzers.resources.dll",
+   "analyzers/dotnet/cs/zh-Hans/Microsoft.CodeAnalysis.Analyzers.resources.dll",
+   "analyzers/dotnet/cs/zh-Hant/Microsoft.CodeAnalysis.Analyzers.resources.dll",
+   "analyzers/dotnet/vb/Microsoft.CodeAnalysis.Analyzers.dll",
+   "analyzers/dotnet/vb/Microsoft.CodeAnalysis.VisualBasic.Analyzers.dll",
+   "analyzers/dotnet/vb/cs/Microsoft.CodeAnalysis.Analyzers.resources.dll",
+   "analyzers/dotnet/vb/de/Microsoft.CodeAnalysis.Analyzers.resources.dll",
+   "analyzers/dotnet/vb/es/Microsoft.CodeAnalysis.Analyzers.resources.dll",
+   "analyzers/dotnet/vb/fr/Microsoft.CodeAnalysis.Analyzers.resources.dll",
+   "analyzers/dotnet/vb/it/Microsoft.CodeAnalysis.Analyzers.resources.dll",
+   "analyzers/dotnet/vb/ja/Microsoft.CodeAnalysis.Analyzers.resources.dll",
+   "analyzers/dotnet/vb/ko/Microsoft.CodeAnalysis.Analyzers.resources.dll",
+   "analyzers/dotnet/vb/pl/Microsoft.CodeAnalysis.Analyzers.resources.dll",
+   "analyzers/dotnet/vb/pt-BR/Microsoft.CodeAnalysis.Analyzers.resources.dll",
+   "analyzers/dotnet/vb/ru/Microsoft.CodeAnalysis.Analyzers.resources.dll",
+   "analyzers/dotnet/vb/tr/Microsoft.CodeAnalysis.Analyzers.resources.dll",
+   "analyzers/dotnet/vb/zh-Hans/Microsoft.CodeAnalysis.Analyzers.resources.dll",
+   "analyzers/dotnet/vb/zh-Hant/Microsoft.CodeAnalysis.Analyzers.resources.dll",
+   "buildTransitive/Microsoft.CodeAnalysis.Analyzers.props",
+   "buildTransitive/Microsoft.CodeAnalysis.Analyzers.targets"
+  ],
+  "microsoft.codeanalysis.analyzers 5.9.0-1.26328.17": [
+   "analyzers/dotnet/cs/Microsoft.CodeAnalysis.Analyzers.dll",
+   "analyzers/dotnet/cs/Microsoft.CodeAnalysis.CSharp.Analyzers.dll",
+   "analyzers/dotnet/cs/cs/Microsoft.CodeAnalysis.Analyzers.resources.dll",
+   "analyzers/dotnet/cs/de/Microsoft.CodeAnalysis.Analyzers.resources.dll",
+   "analyzers/dotnet/cs/es/Microsoft.CodeAnalysis.Analyzers.resources.dll",
+   "analyzers/dotnet/cs/fr/Microsoft.CodeAnalysis.Analyzers.resources.dll",
+   "analyzers/dotnet/cs/it/Microsoft.CodeAnalysis.Analyzers.resources.dll",
+   "analyzers/dotnet/cs/ja/Microsoft.CodeAnalysis.Analyzers.resources.dll",
+   "analyzers/dotnet/cs/ko/Microsoft.CodeAnalysis.Analyzers.resources.dll",
+   "analyzers/dotnet/cs/pl/Microsoft.CodeAnalysis.Analyzers.resources.dll",
+   "analyzers/dotnet/cs/pt-BR/Microsoft.CodeAnalysis.Analyzers.resources.dll",
+   "analyzers/dotnet/cs/ru/Microsoft.CodeAnalysis.Analyzers.resources.dll",
+   "analyzers/dotnet/cs/tr/Microsoft.CodeAnalysis.Analyzers.resources.dll",
+   "analyzers/dotnet/cs/zh-Hans/Microsoft.CodeAnalysis.Analyzers.resources.dll",
+   "analyzers/dotnet/cs/zh-Hant/Microsoft.CodeAnalysis.Analyzers.resources.dll",
+   "analyzers/dotnet/vb/Microsoft.CodeAnalysis.Analyzers.dll",
+   "analyzers/dotnet/vb/Microsoft.CodeAnalysis.VisualBasic.Analyzers.dll",
+   "analyzers/dotnet/vb/cs/Microsoft.CodeAnalysis.Analyzers.resources.dll",
+   "analyzers/dotnet/vb/de/Microsoft.CodeAnalysis.Analyzers.resources.dll",
+   "analyzers/dotnet/vb/es/Microsoft.CodeAnalysis.Analyzers.resources.dll",
+   "analyzers/dotnet/vb/fr/Microsoft.CodeAnalysis.Analyzers.resources.dll",
+   "analyzers/dotnet/vb/it/Microsoft.CodeAnalysis.Analyzers.resources.dll",
+   "analyzers/dotnet/vb/ja/Microsoft.CodeAnalysis.Analyzers.resources.dll",
+   "analyzers/dotnet/vb/ko/Microsoft.CodeAnalysis.Analyzers.resources.dll",
+   "analyzers/dotnet/vb/pl/Microsoft.CodeAnalysis.Analyzers.resources.dll",
+   "analyzers/dotnet/vb/pt-BR/Microsoft.CodeAnalysis.Analyzers.resources.dll",
+   "analyzers/dotnet/vb/ru/Microsoft.CodeAnalysis.Analyzers.resources.dll",
+   "analyzers/dotnet/vb/tr/Microsoft.CodeAnalysis.Analyzers.resources.dll",
+   "analyzers/dotnet/vb/zh-Hans/Microsoft.CodeAnalysis.Analyzers.resources.dll",
+   "analyzers/dotnet/vb/zh-Hant/Microsoft.CodeAnalysis.Analyzers.resources.dll",
+   "buildTransitive/Microsoft.CodeAnalysis.Analyzers.props",
+   "buildTransitive/Microsoft.CodeAnalysis.Analyzers.targets"
+  ],
+  "microsoft.codeanalysis.common 4.0.0": [
+   "lib/netcoreapp3.1/Microsoft.CodeAnalysis.dll",
+   "lib/netcoreapp3.1/Microsoft.CodeAnalysis.pdb",
+   "lib/netcoreapp3.1/cs/Microsoft.CodeAnalysis.resources.dll",
+   "lib/netcoreapp3.1/de/Microsoft.CodeAnalysis.resources.dll",
+   "lib/netcoreapp3.1/es/Microsoft.CodeAnalysis.resources.dll",
+   "lib/netcoreapp3.1/fr/Microsoft.CodeAnalysis.resources.dll",
+   "lib/netcoreapp3.1/it/Microsoft.CodeAnalysis.resources.dll",
+   "lib/netcoreapp3.1/ja/Microsoft.CodeAnalysis.resources.dll",
+   "lib/netcoreapp3.1/ko/Microsoft.CodeAnalysis.resources.dll",
+   "lib/netcoreapp3.1/pl/Microsoft.CodeAnalysis.resources.dll",
+   "lib/netcoreapp3.1/pt-BR/Microsoft.CodeAnalysis.resources.dll",
+   "lib/netcoreapp3.1/ru/Microsoft.CodeAnalysis.resources.dll",
+   "lib/netcoreapp3.1/tr/Microsoft.CodeAnalysis.resources.dll",
+   "lib/netcoreapp3.1/zh-Hans/Microsoft.CodeAnalysis.resources.dll",
+   "lib/netcoreapp3.1/zh-Hant/Microsoft.CodeAnalysis.resources.dll"
+  ],
+  "microsoft.codeanalysis.common 5.12.0": [
+   "lib/netstandard2.0/Microsoft.CodeAnalysis.dll",
+   "lib/netstandard2.0/Microsoft.CodeAnalysis.pdb",
+   "lib/netstandard2.0/cs/Microsoft.CodeAnalysis.resources.dll",
+   "lib/netstandard2.0/de/Microsoft.CodeAnalysis.resources.dll",
+   "lib/netstandard2.0/es/Microsoft.CodeAnalysis.resources.dll",
+   "lib/netstandard2.0/fr/Microsoft.CodeAnalysis.resources.dll",
+   "lib/netstandard2.0/it/Microsoft.CodeAnalysis.resources.dll",
+   "lib/netstandard2.0/ja/Microsoft.CodeAnalysis.resources.dll",
+   "lib/netstandard2.0/ko/Microsoft.CodeAnalysis.resources.dll",
+   "lib/netstandard2.0/pl/Microsoft.CodeAnalysis.resources.dll",
+   "lib/netstandard2.0/pt-BR/Microsoft.CodeAnalysis.resources.dll",
+   "lib/netstandard2.0/ru/Microsoft.CodeAnalysis.resources.dll",
+   "lib/netstandard2.0/tr/Microsoft.CodeAnalysis.resources.dll",
+   "lib/netstandard2.0/zh-Hans/Microsoft.CodeAnalysis.resources.dll",
+   "lib/netstandard2.0/zh-Hant/Microsoft.CodeAnalysis.resources.dll"
+  ],
+  "microsoft.codeanalysis.common 5.9.0": [
+   "lib/net10.0/Microsoft.CodeAnalysis.dll",
+   "lib/net10.0/Microsoft.CodeAnalysis.pdb",
+   "lib/net10.0/cs/Microsoft.CodeAnalysis.resources.dll",
+   "lib/net10.0/de/Microsoft.CodeAnalysis.resources.dll",
+   "lib/net10.0/es/Microsoft.CodeAnalysis.resources.dll",
+   "lib/net10.0/fr/Microsoft.CodeAnalysis.resources.dll",
+   "lib/net10.0/it/Microsoft.CodeAnalysis.resources.dll",
+   "lib/net10.0/ja/Microsoft.CodeAnalysis.resources.dll",
+   "lib/net10.0/ko/Microsoft.CodeAnalysis.resources.dll",
+   "lib/net10.0/pl/Microsoft.CodeAnalysis.resources.dll",
+   "lib/net10.0/pt-BR/Microsoft.CodeAnalysis.resources.dll",
+   "lib/net10.0/ru/Microsoft.CodeAnalysis.resources.dll",
+   "lib/net10.0/tr/Microsoft.CodeAnalysis.resources.dll",
+   "lib/net10.0/zh-Hans/Microsoft.CodeAnalysis.resources.dll",
+   "lib/net10.0/zh-Hant/Microsoft.CodeAnalysis.resources.dll"
+  ],
+  "microsoft.codeanalysis.csharp 4.0.0": [
+   "lib/netcoreapp3.1/Microsoft.CodeAnalysis.CSharp.dll",
+   "lib/netcoreapp3.1/Microsoft.CodeAnalysis.CSharp.pdb",
+   "lib/netcoreapp3.1/cs/Microsoft.CodeAnalysis.CSharp.resources.dll",
+   "lib/netcoreapp3.1/de/Microsoft.CodeAnalysis.CSharp.resources.dll",
+   "lib/netcoreapp3.1/es/Microsoft.CodeAnalysis.CSharp.resources.dll",
+   "lib/netcoreapp3.1/fr/Microsoft.CodeAnalysis.CSharp.resources.dll",
+   "lib/netcoreapp3.1/it/Microsoft.CodeAnalysis.CSharp.resources.dll",
+   "lib/netcoreapp3.1/ja/Microsoft.CodeAnalysis.CSharp.resources.dll",
+   "lib/netcoreapp3.1/ko/Microsoft.CodeAnalysis.CSharp.resources.dll",
+   "lib/netcoreapp3.1/pl/Microsoft.CodeAnalysis.CSharp.resources.dll",
+   "lib/netcoreapp3.1/pt-BR/Microsoft.CodeAnalysis.CSharp.resources.dll",
+   "lib/netcoreapp3.1/ru/Microsoft.CodeAnalysis.CSharp.resources.dll",
+   "lib/netcoreapp3.1/tr/Microsoft.CodeAnalysis.CSharp.resources.dll",
+   "lib/netcoreapp3.1/zh-Hans/Microsoft.CodeAnalysis.CSharp.resources.dll",
+   "lib/netcoreapp3.1/zh-Hant/Microsoft.CodeAnalysis.CSharp.resources.dll"
+  ],
+  "microsoft.codeanalysis.csharp 5.12.0": [
+   "lib/netstandard2.0/Microsoft.CodeAnalysis.CSharp.dll",
+   "lib/netstandard2.0/Microsoft.CodeAnalysis.CSharp.pdb",
+   "lib/netstandard2.0/cs/Microsoft.CodeAnalysis.CSharp.resources.dll",
+   "lib/netstandard2.0/de/Microsoft.CodeAnalysis.CSharp.resources.dll",
+   "lib/netstandard2.0/es/Microsoft.CodeAnalysis.CSharp.resources.dll",
+   "lib/netstandard2.0/fr/Microsoft.CodeAnalysis.CSharp.resources.dll",
+   "lib/netstandard2.0/it/Microsoft.CodeAnalysis.CSharp.resources.dll",
+   "lib/netstandard2.0/ja/Microsoft.CodeAnalysis.CSharp.resources.dll",
+   "lib/netstandard2.0/ko/Microsoft.CodeAnalysis.CSharp.resources.dll",
+   "lib/netstandard2.0/pl/Microsoft.CodeAnalysis.CSharp.resources.dll",
+   "lib/netstandard2.0/pt-BR/Microsoft.CodeAnalysis.CSharp.resources.dll",
+   "lib/netstandard2.0/ru/Microsoft.CodeAnalysis.CSharp.resources.dll",
+   "lib/netstandard2.0/tr/Microsoft.CodeAnalysis.CSharp.resources.dll",
+   "lib/netstandard2.0/zh-Hans/Microsoft.CodeAnalysis.CSharp.resources.dll",
+   "lib/netstandard2.0/zh-Hant/Microsoft.CodeAnalysis.CSharp.resources.dll"
+  ],
+  "microsoft.codeanalysis.csharp 5.9.0": [
+   "lib/net10.0/Microsoft.CodeAnalysis.CSharp.dll",
+   "lib/net10.0/Microsoft.CodeAnalysis.CSharp.pdb",
+   "lib/net10.0/cs/Microsoft.CodeAnalysis.CSharp.resources.dll",
+   "lib/net10.0/de/Microsoft.CodeAnalysis.CSharp.resources.dll",
+   "lib/net10.0/es/Microsoft.CodeAnalysis.CSharp.resources.dll",
+   "lib/net10.0/fr/Microsoft.CodeAnalysis.CSharp.resources.dll",
+   "lib/net10.0/it/Microsoft.CodeAnalysis.CSharp.resources.dll",
+   "lib/net10.0/ja/Microsoft.CodeAnalysis.CSharp.resources.dll",
+   "lib/net10.0/ko/Microsoft.CodeAnalysis.CSharp.resources.dll",
+   "lib/net10.0/pl/Microsoft.CodeAnalysis.CSharp.resources.dll",
+   "lib/net10.0/pt-BR/Microsoft.CodeAnalysis.CSharp.resources.dll",
+   "lib/net10.0/ru/Microsoft.CodeAnalysis.CSharp.resources.dll",
+   "lib/net10.0/tr/Microsoft.CodeAnalysis.CSharp.resources.dll",
+   "lib/net10.0/zh-Hans/Microsoft.CodeAnalysis.CSharp.resources.dll",
+   "lib/net10.0/zh-Hant/Microsoft.CodeAnalysis.CSharp.resources.dll"
+  ],
+  "microsoft.codeanalysis.csharp.workspaces 5.9.0": [
+   "lib/net10.0/Microsoft.CodeAnalysis.CSharp.Workspaces.dll",
+   "lib/net10.0/Microsoft.CodeAnalysis.CSharp.Workspaces.pdb",
+   "lib/net10.0/cs/Microsoft.CodeAnalysis.CSharp.Workspaces.resources.dll",
+   "lib/net10.0/de/Microsoft.CodeAnalysis.CSharp.Workspaces.resources.dll",
+   "lib/net10.0/es/Microsoft.CodeAnalysis.CSharp.Workspaces.resources.dll",
+   "lib/net10.0/fr/Microsoft.CodeAnalysis.CSharp.Workspaces.resources.dll",
+   "lib/net10.0/it/Microsoft.CodeAnalysis.CSharp.Workspaces.resources.dll",
+   "lib/net10.0/ja/Microsoft.CodeAnalysis.CSharp.Workspaces.resources.dll",
+   "lib/net10.0/ko/Microsoft.CodeAnalysis.CSharp.Workspaces.resources.dll",
+   "lib/net10.0/pl/Microsoft.CodeAnalysis.CSharp.Workspaces.resources.dll",
+   "lib/net10.0/pt-BR/Microsoft.CodeAnalysis.CSharp.Workspaces.resources.dll",
+   "lib/net10.0/ru/Microsoft.CodeAnalysis.CSharp.Workspaces.resources.dll",
+   "lib/net10.0/tr/Microsoft.CodeAnalysis.CSharp.Workspaces.resources.dll",
+   "lib/net10.0/zh-Hans/Microsoft.CodeAnalysis.CSharp.Workspaces.resources.dll",
+   "lib/net10.0/zh-Hant/Microsoft.CodeAnalysis.CSharp.Workspaces.resources.dll"
+  ],
+  "microsoft.codeanalysis.razor 6.0.0": [
+   "lib/netstandard2.0/Microsoft.CodeAnalysis.Razor.dll"
+  ],
+  "microsoft.codeanalysis.rulesettoeditorconfigconverter 4.14.0": [],
+  "microsoft.codeanalysis.workspaces.common 5.9.0": [
+   "lib/net10.0/Microsoft.CodeAnalysis.Workspaces.dll",
+   "lib/net10.0/Microsoft.CodeAnalysis.Workspaces.pdb",
+   "lib/net10.0/cs/Microsoft.CodeAnalysis.Workspaces.resources.dll",
+   "lib/net10.0/de/Microsoft.CodeAnalysis.Workspaces.resources.dll",
+   "lib/net10.0/es/Microsoft.CodeAnalysis.Workspaces.resources.dll",
+   "lib/net10.0/fr/Microsoft.CodeAnalysis.Workspaces.resources.dll",
+   "lib/net10.0/it/Microsoft.CodeAnalysis.Workspaces.resources.dll",
+   "lib/net10.0/ja/Microsoft.CodeAnalysis.Workspaces.resources.dll",
+   "lib/net10.0/ko/Microsoft.CodeAnalysis.Workspaces.resources.dll",
+   "lib/net10.0/pl/Microsoft.CodeAnalysis.Workspaces.resources.dll",
+   "lib/net10.0/pt-BR/Microsoft.CodeAnalysis.Workspaces.resources.dll",
+   "lib/net10.0/ru/Microsoft.CodeAnalysis.Workspaces.resources.dll",
+   "lib/net10.0/tr/Microsoft.CodeAnalysis.Workspaces.resources.dll",
+   "lib/net10.0/zh-Hans/Microsoft.CodeAnalysis.Workspaces.resources.dll",
+   "lib/net10.0/zh-Hant/Microsoft.CodeAnalysis.Workspaces.resources.dll"
+  ],
+  "microsoft.codeanalysis.workspaces.msbuild 5.9.0": [
+   "lib/net10.0/Microsoft.CodeAnalysis.ExternalAccess.RazorCompiler.dll",
+   "lib/net10.0/Microsoft.CodeAnalysis.Workspaces.MSBuild.Contracts.dll",
+   "lib/net10.0/Microsoft.CodeAnalysis.Workspaces.MSBuild.dll",
+   "lib/net10.0/Microsoft.CodeAnalysis.Workspaces.MSBuild.pdb",
+   "lib/net10.0/cs/Microsoft.CodeAnalysis.Workspaces.MSBuild.resources.dll",
+   "lib/net10.0/de/Microsoft.CodeAnalysis.Workspaces.MSBuild.resources.dll",
+   "lib/net10.0/es/Microsoft.CodeAnalysis.Workspaces.MSBuild.resources.dll",
+   "lib/net10.0/fr/Microsoft.CodeAnalysis.Workspaces.MSBuild.resources.dll",
+   "lib/net10.0/it/Microsoft.CodeAnalysis.Workspaces.MSBuild.resources.dll",
+   "lib/net10.0/ja/Microsoft.CodeAnalysis.Workspaces.MSBuild.resources.dll",
+   "lib/net10.0/ko/Microsoft.CodeAnalysis.Workspaces.MSBuild.resources.dll",
+   "lib/net10.0/pl/Microsoft.CodeAnalysis.Workspaces.MSBuild.resources.dll",
+   "lib/net10.0/pt-BR/Microsoft.CodeAnalysis.Workspaces.MSBuild.resources.dll",
+   "lib/net10.0/ru/Microsoft.CodeAnalysis.Workspaces.MSBuild.resources.dll",
+   "lib/net10.0/tr/Microsoft.CodeAnalysis.Workspaces.MSBuild.resources.dll",
+   "lib/net10.0/zh-Hans/Microsoft.CodeAnalysis.Workspaces.MSBuild.resources.dll",
+   "lib/net10.0/zh-Hant/Microsoft.CodeAnalysis.Workspaces.MSBuild.resources.dll"
+  ],
+  "microsoft.codecoverage 18.13.0": [
+   "build/netstandard2.0/Microsoft.CodeCoverage.props",
+   "build/netstandard2.0/Microsoft.CodeCoverage.targets",
+   "lib/net8.0/Microsoft.VisualStudio.CodeCoverage.Shim.dll"
+  ],
+  "microsoft.csharp 4.7.0": [
+   "lib/netstandard2.0/Microsoft.CSharp.dll",
+   "ref/netstandard2.0/Microsoft.CSharp.dll"
+  ],
+  "microsoft.data.edm 5.8.5": [
+   "lib/netstandard1.1/Microsoft.Data.Edm.dll",
+   "lib/netstandard1.1/de/Microsoft.Data.Edm.resources.dll",
+   "lib/netstandard1.1/es/Microsoft.Data.Edm.resources.dll",
+   "lib/netstandard1.1/fr/Microsoft.Data.Edm.resources.dll",
+   "lib/netstandard1.1/it/Microsoft.Data.Edm.resources.dll",
+   "lib/netstandard1.1/ja/Microsoft.Data.Edm.resources.dll",
+   "lib/netstandard1.1/ko/Microsoft.Data.Edm.resources.dll",
+   "lib/netstandard1.1/ru/Microsoft.Data.Edm.resources.dll",
+   "lib/netstandard1.1/zh-Hans/Microsoft.Data.Edm.resources.dll",
+   "lib/netstandard1.1/zh-Hant/Microsoft.Data.Edm.resources.dll"
+  ],
+  "microsoft.data.sqlclient 7.1.2": [
+   "lib/net9.0/Microsoft.Data.SqlClient.dll",
+   "lib/net9.0/cs/Microsoft.Data.SqlClient.resources.dll",
+   "lib/net9.0/de/Microsoft.Data.SqlClient.resources.dll",
+   "lib/net9.0/es/Microsoft.Data.SqlClient.resources.dll",
+   "lib/net9.0/fr/Microsoft.Data.SqlClient.resources.dll",
+   "lib/net9.0/it/Microsoft.Data.SqlClient.resources.dll",
+   "lib/net9.0/ja/Microsoft.Data.SqlClient.resources.dll",
+   "lib/net9.0/ko/Microsoft.Data.SqlClient.resources.dll",
+   "lib/net9.0/pl/Microsoft.Data.SqlClient.resources.dll",
+   "lib/net9.0/pt-BR/Microsoft.Data.SqlClient.resources.dll",
+   "lib/net9.0/ru/Microsoft.Data.SqlClient.resources.dll",
+   "lib/net9.0/tr/Microsoft.Data.SqlClient.resources.dll",
+   "lib/net9.0/zh-Hans/Microsoft.Data.SqlClient.resources.dll",
+   "lib/net9.0/zh-Hant/Microsoft.Data.SqlClient.resources.dll",
+   "ref/net9.0/Microsoft.Data.SqlClient.dll",
+   "runtimes/unix/lib/net9.0/Microsoft.Data.SqlClient.dll",
+   "runtimes/win/lib/net9.0/Microsoft.Data.SqlClient.dll"
+  ],
+  "microsoft.data.sqlclient.extensions.abstractions 7.1.2": [
+   "lib/netstandard2.0/Microsoft.Data.SqlClient.Extensions.Abstractions.dll"
+  ],
+  "microsoft.data.sqlclient.internal.logging 7.1.2": [
+   "lib/netstandard2.0/Microsoft.Data.SqlClient.Internal.Logging.dll"
+  ],
+  "microsoft.data.sqlclient.sni.runtime 7.1.2": [
+   "runtimes/win-arm64/native/Microsoft.Data.SqlClient.SNI.dll",
+   "runtimes/win-x64/native/Microsoft.Data.SqlClient.SNI.dll",
+   "runtimes/win-x86/native/Microsoft.Data.SqlClient.SNI.dll"
+  ],
+  "microsoft.entityframeworkcore 11.0.1": [
+   "buildTransitive/net11.0/Microsoft.EntityFrameworkCore.props",
+   "lib/net11.0/Microsoft.EntityFrameworkCore.dll"
+  ],
+  "microsoft.entityframeworkcore.abstractions 11.0.1": [
+   "lib/net10.0/Microsoft.EntityFrameworkCore.Abstractions.dll"
+  ],
+  "microsoft.entityframeworkcore.analyzers 11.0.1": [
+   "analyzers/dotnet/cs/Microsoft.EntityFrameworkCore.Analyzers.dll"
+  ],
+  "microsoft.entityframeworkcore.design 11.0.1": [
+   "build/net11.0/Microsoft.EntityFrameworkCore.Design.props",
+   "lib/net11.0/Microsoft.EntityFrameworkCore.Design.dll"
+  ],
+  "microsoft.entityframeworkcore.relational 11.0.1": [
+   "lib/net11.0/Microsoft.EntityFrameworkCore.Relational.dll"
+  ],
+  "microsoft.entityframeworkcore.sqlserver 11.0.1": [
+   "lib/net11.0/Microsoft.EntityFrameworkCore.SqlServer.dll"
+  ],
+  "microsoft.entityframeworkcore.sqlserver.nettopologysuite 11.0.1": [
+   "build/net11.0/Microsoft.EntityFrameworkCore.SqlServer.NetTopologySuite.targets",
+   "lib/net11.0/Microsoft.EntityFrameworkCore.SqlServer.NetTopologySuite.dll"
+  ],
+  "microsoft.extensions.ai.abstractions 11.1.0": [
+   "lib/net11.0/Microsoft.Extensions.AI.Abstractions.dll"
+  ],
+  "microsoft.extensions.ai.abstractions 9.5.0": [
+   "lib/net9.0/Microsoft.Extensions.AI.Abstractions.dll"
+  ],
+  "microsoft.extensions.ambientmetadata.application 11.0.0": [
+   "lib/net11.0/Microsoft.Extensions.AmbientMetadata.Application.dll"
+  ],
+  "microsoft.extensions.caching.hybrid 11.1.0": [
+   "lib/net11.0/Microsoft.Extensions.Caching.Hybrid.dll"
+  ],
+  "microsoft.extensions.caching.memory 11.0.1": [
+   "lib/net11.0/Microsoft.Extensions.Caching.Memory.dll"
+  ],
+  "microsoft.extensions.compliance.abstractions 11.0.0": [
+   "lib/net11.0/Microsoft.Extensions.Compliance.Abstractions.dll"
+  ],
+  "microsoft.extensions.compliance.redaction 11.0.0": [
+   "lib/net11.0/Microsoft.Extensions.Compliance.Redaction.dll"
+  ],
+  "microsoft.extensions.configuration 11.0.1": [
+   "lib/net11.0/Microsoft.Extensions.Configuration.dll"
+  ],
+  "microsoft.extensions.configuration.binder 11.0.1": [
+   "analyzers/dotnet/cs/Microsoft.Extensions.Configuration.Binder.SourceGeneration.dll",
+   "analyzers/dotnet/cs/cs/Microsoft.Extensions.Configuration.Binder.SourceGeneration.resources.dll",
+   "analyzers/dotnet/cs/de/Microsoft.Extensions.Configuration.Binder.SourceGeneration.resources.dll",
+   "analyzers/dotnet/cs/es/Microsoft.Extensions.Configuration.Binder.SourceGeneration.resources.dll",
+   "analyzers/dotnet/cs/fr/Microsoft.Extensions.Configuration.Binder.SourceGeneration.resources.dll",
+   "analyzers/dotnet/cs/it/Microsoft.Extensions.Configuration.Binder.SourceGeneration.resources.dll",
+   "analyzers/dotnet/cs/ja/Microsoft.Extensions.Configuration.Binder.SourceGeneration.resources.dll",
+   "analyzers/dotnet/cs/ko/Microsoft.Extensions.Configuration.Binder.SourceGeneration.resources.dll",
+   "analyzers/dotnet/cs/pl/Microsoft.Extensions.Configuration.Binder.SourceGeneration.resources.dll",
+   "analyzers/dotnet/cs/pt-BR/Microsoft.Extensions.Configuration.Binder.SourceGeneration.resources.dll",
+   "analyzers/dotnet/cs/ru/Microsoft.Extensions.Configuration.Binder.SourceGeneration.resources.dll",
+   "analyzers/dotnet/cs/tr/Microsoft.Extensions.Configuration.Binder.SourceGeneration.resources.dll",
+   "analyzers/dotnet/cs/zh-Hans/Microsoft.Extensions.Configuration.Binder.SourceGeneration.resources.dll",
+   "analyzers/dotnet/cs/zh-Hant/Microsoft.Extensions.Configuration.Binder.SourceGeneration.resources.dll",
+   "buildTransitive/netstandard2.0/Microsoft.Extensions.Configuration.Binder.targets",
+   "lib/net11.0/Microsoft.Extensions.Configuration.Binder.dll"
+  ],
+  "microsoft.extensions.configuration.commandline 11.0.1": [
+   "lib/net11.0/Microsoft.Extensions.Configuration.CommandLine.dll"
+  ],
+  "microsoft.extensions.configuration.environmentvariables 11.0.1": [
+   "lib/net11.0/Microsoft.Extensions.Configuration.EnvironmentVariables.dll"
+  ],
+  "microsoft.extensions.configuration.fileextensions 11.0.1": [
+   "lib/net11.0/Microsoft.Extensions.Configuration.FileExtensions.dll"
+  ],
+  "microsoft.extensions.configuration.json 11.0.1": [
+   "lib/net11.0/Microsoft.Extensions.Configuration.Json.dll"
+  ],
+  "microsoft.extensions.configuration.usersecrets 11.0.1": [
+   "buildTransitive/net10.0/Microsoft.Extensions.Configuration.UserSecrets.props",
+   "buildTransitive/net10.0/Microsoft.Extensions.Configuration.UserSecrets.targets",
+   "lib/net11.0/Microsoft.Extensions.Configuration.UserSecrets.dll"
+  ],
+  "microsoft.extensions.dependencyinjection 11.0.1": [
+   "lib/net11.0/Microsoft.Extensions.DependencyInjection.dll"
+  ],
+  "microsoft.extensions.dependencyinjection.autoactivation 11.0.0": [
+   "lib/net11.0/Microsoft.Extensions.DependencyInjection.AutoActivation.dll"
+  ],
+  "microsoft.extensions.dependencymodel 11.0.1": [
+   "lib/net11.0/Microsoft.Extensions.DependencyModel.dll"
+  ],
+  "microsoft.extensions.diagnostics 11.0.1": [
+   "lib/net11.0/Microsoft.Extensions.Diagnostics.dll"
+  ],
+  "microsoft.extensions.diagnostics.exceptionsummarization 11.0.0": [
+   "lib/net11.0/Microsoft.Extensions.Diagnostics.ExceptionSummarization.dll"
+  ],
+  "microsoft.extensions.diagnostics.healthchecks 11.0.1": [
+   "lib/net11.0/Microsoft.Extensions.Diagnostics.HealthChecks.dll"
+  ],
+  "microsoft.extensions.diagnostics.healthchecks.abstractions 11.0.1": [
+   "lib/net11.0/Microsoft.Extensions.Diagnostics.HealthChecks.Abstractions.dll"
+  ],
+  "microsoft.extensions.diagnostics.healthchecks.entityframeworkcore 11.0.1": [
+   "lib/net11.0/Microsoft.Extensions.Diagnostics.HealthChecks.EntityFrameworkCore.dll"
+  ],
+  "microsoft.extensions.fileproviders.physical 11.0.1": [
+   "lib/net11.0/Microsoft.Extensions.FileProviders.Physical.dll"
+  ],
+  "microsoft.extensions.filesystemglobbing 11.0.1": [
+   "lib/net11.0/Microsoft.Extensions.FileSystemGlobbing.dll"
+  ],
+  "microsoft.extensions.hosting 11.0.1": [
+   "lib/net11.0/Microsoft.Extensions.Hosting.dll"
+  ],
+  "microsoft.extensions.http 11.0.1": [
+   "lib/net11.0/Microsoft.Extensions.Http.dll"
+  ],
+  "microsoft.extensions.http.diagnostics 11.0.0": [
+   "lib/net11.0/Microsoft.Extensions.Http.Diagnostics.dll"
+  ],
+  "microsoft.extensions.http.polly 11.0.0": [
+   "lib/netstandard2.0/Microsoft.Extensions.Http.Polly.dll"
+  ],
+  "microsoft.extensions.http.resilience 11.0.0": [
+   "buildTransitive/net8.0/Microsoft.Extensions.Http.Resilience.targets",
+   "lib/net11.0/Microsoft.Extensions.Http.Resilience.dll"
+  ],
+  "microsoft.extensions.identity.core 11.0.1": [
+   "lib/net11.0/Microsoft.Extensions.Identity.Core.dll"
+  ],
+  "microsoft.extensions.identity.stores 11.0.1": [
+   "lib/net11.0/Microsoft.Extensions.Identity.Stores.dll"
+  ],
+  "microsoft.extensions.logging 11.0.1": [
+   "lib/net11.0/Microsoft.Extensions.Logging.dll"
+  ],
+  "microsoft.extensions.logging.configuration 11.0.0": [
+   "lib/net11.0/Microsoft.Extensions.Logging.Configuration.dll"
+  ],
+  "microsoft.extensions.logging.configuration 11.0.1": [
+   "lib/net11.0/Microsoft.Extensions.Logging.Configuration.dll"
+  ],
+  "microsoft.extensions.logging.console 11.0.1": [
+   "lib/net11.0/Microsoft.Extensions.Logging.Console.dll"
+  ],
+  "microsoft.extensions.logging.debug 11.0.1": [
+   "lib/net11.0/Microsoft.Extensions.Logging.Debug.dll"
+  ],
+  "microsoft.extensions.logging.eventlog 11.0.1": [
+   "lib/net11.0/Microsoft.Extensions.Logging.EventLog.dll"
+  ],
+  "microsoft.extensions.logging.eventsource 11.0.1": [
+   "lib/net11.0/Microsoft.Extensions.Logging.EventSource.dll"
+  ],
+  "microsoft.extensions.objectpool 11.0.1": [
+   "lib/net11.0/Microsoft.Extensions.ObjectPool.dll"
+  ],
+  "microsoft.extensions.options.configurationextensions 11.0.1": [
+   "lib/net11.0/Microsoft.Extensions.Options.ConfigurationExtensions.dll"
+  ],
+  "microsoft.extensions.resilience 11.0.0": [
+   "lib/net11.0/Microsoft.Extensions.Resilience.dll"
+  ],
+  "microsoft.extensions.telemetry 11.0.0": [
+   "lib/net11.0/Microsoft.Extensions.Telemetry.dll"
+  ],
+  "microsoft.extensions.telemetry.abstractions 11.0.0": [
+   "analyzers/dotnet/cs/Microsoft.Gen.Logging.dll",
+   "analyzers/dotnet/cs/Microsoft.Gen.Metrics.dll",
+   "buildTransitive/net8.0/Microsoft.Extensions.Telemetry.Abstractions.props",
+   "buildTransitive/net8.0/Microsoft.Extensions.Telemetry.Abstractions.targets",
+   "lib/net11.0/Microsoft.Extensions.Telemetry.Abstractions.dll"
+  ],
+  "microsoft.identity.client 4.92.0": [
+   "lib/net8.0/Microsoft.Identity.Client.dll"
+  ],
+  "microsoft.identity.client.extensions.msal 4.92.0": [
+   "lib/net8.0/Microsoft.Identity.Client.Extensions.Msal.dll"
+  ],
+  "microsoft.identitymodel.abstractions 8.23.0": [
+   "lib/net10.0/Microsoft.IdentityModel.Abstractions.dll"
+  ],
+  "microsoft.identitymodel.abstractions 8.25.0": [
+   "lib/net10.0/Microsoft.IdentityModel.Abstractions.dll"
+  ],
+  "microsoft.identitymodel.jsonwebtokens 8.23.0": [
+   "lib/net10.0/Microsoft.IdentityModel.JsonWebTokens.dll"
+  ],
+  "microsoft.identitymodel.jsonwebtokens 8.25.0": [
+   "lib/net10.0/Microsoft.IdentityModel.JsonWebTokens.dll"
+  ],
+  "microsoft.identitymodel.logging 8.23.0": [
+   "lib/net10.0/Microsoft.IdentityModel.Logging.dll"
+  ],
+  "microsoft.identitymodel.logging 8.25.0": [
+   "lib/net10.0/Microsoft.IdentityModel.Logging.dll"
+  ],
+  "microsoft.identitymodel.protocols 8.23.0": [
+   "lib/net10.0/Microsoft.IdentityModel.Protocols.dll"
+  ],
+  "microsoft.identitymodel.protocols 8.25.0": [
+   "lib/net10.0/Microsoft.IdentityModel.Protocols.dll"
+  ],
+  "microsoft.identitymodel.protocols.openidconnect 8.16.0": [
+   "lib/net10.0/Microsoft.IdentityModel.Protocols.OpenIdConnect.dll"
+  ],
+  "microsoft.identitymodel.protocols.openidconnect 8.25.0": [
+   "lib/net10.0/Microsoft.IdentityModel.Protocols.OpenIdConnect.dll"
+  ],
+  "microsoft.identitymodel.tokens 8.23.0": [
+   "lib/net10.0/Microsoft.IdentityModel.Tokens.dll"
+  ],
+  "microsoft.identitymodel.tokens 8.25.0": [
+   "lib/net10.0/Microsoft.IdentityModel.Tokens.dll"
+  ],
+  "microsoft.io.recyclablememorystream 4.0.1": [
+   "lib/net8.0/Microsoft.IO.RecyclableMemoryStream.dll"
+  ],
+  "microsoft.net.http.headers 2.3.14": [
+   "lib/netstandard2.0/Microsoft.Net.Http.Headers.dll"
+  ],
+  "microsoft.net.stringtools 18.9.6": [
+   "lib/net10.0/Microsoft.NET.StringTools.dll",
+   "lib/net10.0/Microsoft.NET.StringTools.pdb"
+  ],
+  "microsoft.net.test.sdk 18.13.0": [
+   "build/net8.0/Microsoft.NET.Test.Sdk.props",
+   "build/net8.0/Microsoft.NET.Test.Sdk.targets"
+  ],
+  "microsoft.netcore.platforms 1.1.0": [],
+  "microsoft.odata.core 8.5.0": [
+   "lib/net8.0/Microsoft.OData.Core.dll"
+  ],
+  "microsoft.odata.edm 8.5.0": [
+   "lib/net8.0/Microsoft.OData.Edm.dll"
+  ],
+  "microsoft.rest.clientruntime 2.3.24": [
+   "lib/netstandard2.0/Microsoft.Rest.ClientRuntime.dll",
+   "lib/netstandard2.0/Microsoft.Rest.ClientRuntime.runtimeconfig.json"
+  ],
+  "microsoft.rest.clientruntime.azure 3.3.18": [
+   "lib/netstandard1.4/Microsoft.Rest.ClientRuntime.Azure.dll",
+   "lib/netstandard1.4/Microsoft.Rest.ClientRuntime.Azure.runtimeconfig.json"
+  ],
+  "microsoft.spatial 8.5.0": [
+   "lib/net8.0/Microsoft.Spatial.dll"
+  ],
+  "microsoft.sqlserver.server 1.0.0": [
+   "lib/netstandard2.0/Microsoft.SqlServer.Server.dll",
+   "lib/netstandard2.0/Microsoft.SqlServer.Server.pdb"
+  ],
+  "microsoft.sqlserver.types 160.1000.6": [
+   "lib/netstandard2.1/Microsoft.SqlServer.Types.dll",
+   "lib/netstandard2.1/de/Microsoft.SqlServer.Types.resources.dll",
+   "lib/netstandard2.1/es/Microsoft.SqlServer.Types.resources.dll",
+   "lib/netstandard2.1/fr/Microsoft.SqlServer.Types.resources.dll",
+   "lib/netstandard2.1/it/Microsoft.SqlServer.Types.resources.dll",
+   "lib/netstandard2.1/ja/Microsoft.SqlServer.Types.resources.dll",
+   "lib/netstandard2.1/ko/Microsoft.SqlServer.Types.resources.dll",
+   "lib/netstandard2.1/pt-BR/Microsoft.SqlServer.Types.resources.dll",
+   "lib/netstandard2.1/ru/Microsoft.SqlServer.Types.resources.dll",
+   "lib/netstandard2.1/zh-Hans/Microsoft.SqlServer.Types.resources.dll",
+   "lib/netstandard2.1/zh-Hant/Microsoft.SqlServer.Types.resources.dll",
+   "runtimes/win-x64/native/SqlServerSpatial160.dll",
+   "runtimes/win-x86/native/SqlServerSpatial160.dll"
+  ],
+  "microsoft.testplatform.objectmodel 18.13.0": [
+   "lib/net8.0/Microsoft.TestPlatform.CoreUtilities.dll",
+   "lib/net8.0/Microsoft.TestPlatform.PlatformAbstractions.dll",
+   "lib/net8.0/Microsoft.VisualStudio.TestPlatform.ObjectModel.dll",
+   "lib/net8.0/cs/Microsoft.TestPlatform.CoreUtilities.resources.dll",
+   "lib/net8.0/cs/Microsoft.VisualStudio.TestPlatform.ObjectModel.resources.dll",
+   "lib/net8.0/de/Microsoft.TestPlatform.CoreUtilities.resources.dll",
+   "lib/net8.0/de/Microsoft.VisualStudio.TestPlatform.ObjectModel.resources.dll",
+   "lib/net8.0/es/Microsoft.TestPlatform.CoreUtilities.resources.dll",
+   "lib/net8.0/es/Microsoft.VisualStudio.TestPlatform.ObjectModel.resources.dll",
+   "lib/net8.0/fr/Microsoft.TestPlatform.CoreUtilities.resources.dll",
+   "lib/net8.0/fr/Microsoft.VisualStudio.TestPlatform.ObjectModel.resources.dll",
+   "lib/net8.0/it/Microsoft.TestPlatform.CoreUtilities.resources.dll",
+   "lib/net8.0/it/Microsoft.VisualStudio.TestPlatform.ObjectModel.resources.dll",
+   "lib/net8.0/ja/Microsoft.TestPlatform.CoreUtilities.resources.dll",
+   "lib/net8.0/ja/Microsoft.VisualStudio.TestPlatform.ObjectModel.resources.dll",
+   "lib/net8.0/ko/Microsoft.TestPlatform.CoreUtilities.resources.dll",
+   "lib/net8.0/ko/Microsoft.VisualStudio.TestPlatform.ObjectModel.resources.dll",
+   "lib/net8.0/pl/Microsoft.TestPlatform.CoreUtilities.resources.dll",
+   "lib/net8.0/pl/Microsoft.VisualStudio.TestPlatform.ObjectModel.resources.dll",
+   "lib/net8.0/pt-BR/Microsoft.TestPlatform.CoreUtilities.resources.dll",
+   "lib/net8.0/pt-BR/Microsoft.VisualStudio.TestPlatform.ObjectModel.resources.dll",
+   "lib/net8.0/ru/Microsoft.TestPlatform.CoreUtilities.resources.dll",
+   "lib/net8.0/ru/Microsoft.VisualStudio.TestPlatform.ObjectModel.resources.dll",
+   "lib/net8.0/tr/Microsoft.TestPlatform.CoreUtilities.resources.dll",
+   "lib/net8.0/tr/Microsoft.VisualStudio.TestPlatform.ObjectModel.resources.dll",
+   "lib/net8.0/zh-Hans/Microsoft.TestPlatform.CoreUtilities.resources.dll",
+   "lib/net8.0/zh-Hans/Microsoft.VisualStudio.TestPlatform.ObjectModel.resources.dll",
+   "lib/net8.0/zh-Hant/Microsoft.TestPlatform.CoreUtilities.resources.dll",
+   "lib/net8.0/zh-Hant/Microsoft.VisualStudio.TestPlatform.ObjectModel.resources.dll"
+  ],
+  "microsoft.testplatform.testhost 18.13.0": [
+   "build/net8.0/Microsoft.TestPlatform.TestHost.props",
+   "build/net8.0/Microsoft.TestPlatform.TestHost.targets",
+   "lib/net8.0/Microsoft.TestPlatform.CommunicationUtilities.dll",
+   "lib/net8.0/Microsoft.TestPlatform.CoreUtilities.dll",
+   "lib/net8.0/Microsoft.TestPlatform.CrossPlatEngine.dll",
+   "lib/net8.0/Microsoft.TestPlatform.PlatformAbstractions.dll",
+   "lib/net8.0/Microsoft.TestPlatform.Utilities.dll",
+   "lib/net8.0/Microsoft.VisualStudio.TestPlatform.Common.dll",
+   "lib/net8.0/Microsoft.VisualStudio.TestPlatform.ObjectModel.dll",
+   "lib/net8.0/cs/Microsoft.TestPlatform.CommunicationUtilities.resources.dll",
+   "lib/net8.0/cs/Microsoft.TestPlatform.CrossPlatEngine.resources.dll",
+   "lib/net8.0/cs/Microsoft.VisualStudio.TestPlatform.Common.resources.dll",
+   "lib/net8.0/de/Microsoft.TestPlatform.CommunicationUtilities.resources.dll",
+   "lib/net8.0/de/Microsoft.TestPlatform.CrossPlatEngine.resources.dll",
+   "lib/net8.0/de/Microsoft.VisualStudio.TestPlatform.Common.resources.dll",
+   "lib/net8.0/es/Microsoft.TestPlatform.CommunicationUtilities.resources.dll",
+   "lib/net8.0/es/Microsoft.TestPlatform.CrossPlatEngine.resources.dll",
+   "lib/net8.0/es/Microsoft.VisualStudio.TestPlatform.Common.resources.dll",
+   "lib/net8.0/fr/Microsoft.TestPlatform.CommunicationUtilities.resources.dll",
+   "lib/net8.0/fr/Microsoft.TestPlatform.CrossPlatEngine.resources.dll",
+   "lib/net8.0/fr/Microsoft.VisualStudio.TestPlatform.Common.resources.dll",
+   "lib/net8.0/it/Microsoft.TestPlatform.CommunicationUtilities.resources.dll",
+   "lib/net8.0/it/Microsoft.TestPlatform.CrossPlatEngine.resources.dll",
+   "lib/net8.0/it/Microsoft.VisualStudio.TestPlatform.Common.resources.dll",
+   "lib/net8.0/ja/Microsoft.TestPlatform.CommunicationUtilities.resources.dll",
+   "lib/net8.0/ja/Microsoft.TestPlatform.CrossPlatEngine.resources.dll",
+   "lib/net8.0/ja/Microsoft.VisualStudio.TestPlatform.Common.resources.dll",
+   "lib/net8.0/ko/Microsoft.TestPlatform.CommunicationUtilities.resources.dll",
+   "lib/net8.0/ko/Microsoft.TestPlatform.CrossPlatEngine.resources.dll",
+   "lib/net8.0/ko/Microsoft.VisualStudio.TestPlatform.Common.resources.dll",
+   "lib/net8.0/pl/Microsoft.TestPlatform.CommunicationUtilities.resources.dll",
+   "lib/net8.0/pl/Microsoft.TestPlatform.CrossPlatEngine.resources.dll",
+   "lib/net8.0/pl/Microsoft.VisualStudio.TestPlatform.Common.resources.dll",
+   "lib/net8.0/pt-BR/Microsoft.TestPlatform.CommunicationUtilities.resources.dll",
+   "lib/net8.0/pt-BR/Microsoft.TestPlatform.CrossPlatEngine.resources.dll",
+   "lib/net8.0/pt-BR/Microsoft.VisualStudio.TestPlatform.Common.resources.dll",
+   "lib/net8.0/ru/Microsoft.TestPlatform.CommunicationUtilities.resources.dll",
+   "lib/net8.0/ru/Microsoft.TestPlatform.CrossPlatEngine.resources.dll",
+   "lib/net8.0/ru/Microsoft.VisualStudio.TestPlatform.Common.resources.dll",
+   "lib/net8.0/testhost.deps.json",
+   "lib/net8.0/testhost.dll",
+   "lib/net8.0/tr/Microsoft.TestPlatform.CommunicationUtilities.resources.dll",
+   "lib/net8.0/tr/Microsoft.TestPlatform.CrossPlatEngine.resources.dll",
+   "lib/net8.0/tr/Microsoft.VisualStudio.TestPlatform.Common.resources.dll",
+   "lib/net8.0/zh-Hans/Microsoft.TestPlatform.CommunicationUtilities.resources.dll",
+   "lib/net8.0/zh-Hans/Microsoft.TestPlatform.CrossPlatEngine.resources.dll",
+   "lib/net8.0/zh-Hans/Microsoft.VisualStudio.TestPlatform.Common.resources.dll",
+   "lib/net8.0/zh-Hant/Microsoft.TestPlatform.CommunicationUtilities.resources.dll",
+   "lib/net8.0/zh-Hant/Microsoft.TestPlatform.CrossPlatEngine.resources.dll",
+   "lib/net8.0/zh-Hant/Microsoft.VisualStudio.TestPlatform.Common.resources.dll"
+  ],
+  "microsoft.visualstudio.solutionpersistence 1.0.52": [
+   "lib/net8.0/Microsoft.VisualStudio.SolutionPersistence.dll"
+  ],
+  "microsoft.win32.registry 5.0.0": [
+   "lib/netstandard2.0/Microsoft.Win32.Registry.dll",
+   "ref/netstandard2.0/Microsoft.Win32.Registry.dll",
+   "runtimes/win/lib/netstandard2.0/Microsoft.Win32.Registry.dll"
+  ],
+  "microsoft.win32.systemevents 6.0.0": [
+   "lib/net6.0/Microsoft.Win32.SystemEvents.dll",
+   "runtimes/win/lib/net6.0/Microsoft.Win32.SystemEvents.dll"
+  ],
+  "microting.entityframeworkcore.mysql 11.0.1": [
+   "lib/net11.0/Microting.EntityFrameworkCore.MySql.dll"
+  ],
+  "microting.entityframeworkcore.mysql.json.microsoft 11.0.1": [
+   "build/Microting.EntityFrameworkCore.MySql.Json.Microsoft.targets",
+   "lib/net11.0/Microting.EntityFrameworkCore.MySql.Json.Microsoft.dll"
+  ],
+  "microting.entityframeworkcore.mysql.nettopologysuite 11.0.1": [
+   "build/Microting.EntityFrameworkCore.MySql.NetTopologySuite.targets",
+   "lib/net11.0/Microting.EntityFrameworkCore.MySql.NetTopologySuite.dll"
+  ],
+  "mimekit.core 5.1.1": [
+   "lib/net10.0/MimeKit.Core.dll",
+   "lib/net10.0/MimeKit.Core.dll.config",
+   "lib/net10.0/MimeKit.Core.pdb"
+  ],
+  "mimetypesmap 1.0.9": [
+   "lib/netstandard2.0/MimeTypesMap.dll"
+  ],
+  "mjmlnet.htmlperformancekit 1.1.0": [
+   "lib/netstandard2.0/HtmlPerformanceKit.dll"
+  ],
+  "modelcontextprotocol 2.5.0": [
+   "lib/net11.0/ModelContextProtocol.dll"
+  ],
+  "modelcontextprotocol.aspnetcore 2.5.0": [
+   "lib/net11.0/ModelContextProtocol.AspNetCore.dll"
+  ],
+  "modelcontextprotocol.core 2.5.0": [
+   "analyzers/dotnet/cs/ModelContextProtocol.Analyzers.dll",
+   "lib/net11.0/ModelContextProtocol.Core.dll"
+  ],
+  "mongodb.bson 3.14.2": [
+   "lib/net6.0/MongoDB.Bson.dll"
+  ],
+  "mongodb.driver 3.14.2": [
+   "lib/net6.0/MongoDB.Driver.dll"
+  ],
+  "mongodb.driver.authentication.aws 3.14.2": [
+   "lib/net6.0/MongoDB.Driver.Authentication.AWS.dll"
+  ],
+  "mongodb.driver.core.extensions.diagnosticsources 3.0.0": [
+   "lib/net10.0/MongoDB.Driver.Core.Extensions.DiagnosticSources.dll"
+  ],
+  "mono.texttemplating 3.0.0": [
+   "buildTransitive/Mono.TextTemplating.targets",
+   "lib/net6.0/Mono.TextTemplating.dll"
+  ],
+  "mysqlconnector 3.0.0": [
+   "lib/net11.0/MySqlConnector.dll"
+  ],
+  "namotion.reflection 3.5.0": [
+   "lib/net8.0/Namotion.Reflection.dll"
+  ],
+  "namotion.reflection 3.5.1": [
+   "lib/net8.0/Namotion.Reflection.dll"
+  ],
+  "netstandard.library 2.0.3": [
+   "build/netstandard2.0/NETStandard.Library.targets"
+  ],
+  "nettopologysuite 2.6.0": [
+   "lib/netstandard2.1/NetTopologySuite.dll"
+  ],
+  "nettopologysuite.features 2.1.0": [
+   "lib/netstandard2.0/NetTopologySuite.Features.dll"
+  ],
+  "nettopologysuite.io.geojson4stj 4.0.0": [
+   "lib/netstandard2.0/NetTopologySuite.IO.GeoJSON4STJ.dll"
+  ],
+  "nettopologysuite.io.postgis 2.1.0": [
+   "lib/netstandard2.1/NetTopologySuite.IO.PostGis.dll"
+  ],
+  "nettopologysuite.io.sqlserverbytes 2.1.0": [
+   "lib/netstandard2.0/NetTopologySuite.IO.SqlServerBytes.dll"
+  ],
+  "newtonsoft.json 13.0.4": [
+   "lib/net6.0/Newtonsoft.Json.dll"
+  ],
+  "njsonschema 11.6.2": [
+   "lib/net8.0/NJsonSchema.dll"
+  ],
+  "njsonschema.annotations 11.6.2": [
+   "lib/netstandard2.0/NJsonSchema.Annotations.dll"
+  ],
+  "njsonschema.newtonsoftjson 11.6.1": [
+   "lib/net8.0/NJsonSchema.NewtonsoftJson.dll"
+  ],
+  "njsonschema.newtonsoftjson 11.6.2": [
+   "lib/net8.0/NJsonSchema.NewtonsoftJson.dll"
+  ],
+  "njsonschema.yaml 11.6.2": [
+   "lib/net8.0/NJsonSchema.Yaml.dll"
+  ],
+  "nodatime 3.3.7": [
+   "lib/net8.0/NodaTime.dll",
+   "lib/net8.0/NodaTime.pdb"
+  ],
+  "nodatime.serialization.jsonnet 3.3.0": [
+   "lib/netstandard2.0/NodaTime.Serialization.JsonNet.dll",
+   "lib/netstandard2.0/NodaTime.Serialization.JsonNet.pdb"
+  ],
+  "nodatime.serialization.systemtextjson 1.4.0": [
+   "lib/net6.0/NodaTime.Serialization.SystemTextJson.dll",
+   "lib/net6.0/NodaTime.Serialization.SystemTextJson.pdb"
+  ],
+  "notifo.sdk 1.7.5": [
+   "lib/netstandard2.1/Notifo.SDK.dll"
+  ],
+  "npgsql 11.0.0": [
+   "lib/net10.0/Npgsql.dll"
+  ],
+  "npgsql.entityframeworkcore.postgresql 11.0.0": [
+   "lib/net11.0/Npgsql.EntityFrameworkCore.PostgreSQL.dll"
+  ],
+  "npgsql.entityframeworkcore.postgresql.nettopologysuite 11.0.0": [
+   "build/netstandard2.0/Npgsql.EntityFrameworkCore.PostgreSQL.NetTopologySuite.targets",
+   "lib/net11.0/Npgsql.EntityFrameworkCore.PostgreSQL.NetTopologySuite.dll"
+  ],
+  "npgsql.nettopologysuite 11.0.0": [
+   "lib/net10.0/Npgsql.NetTopologySuite.dll"
+  ],
+  "npgsql.opentelemetry 11.0.0": [
+   "lib/net10.0/Npgsql.OpenTelemetry.dll"
+  ],
+  "nswag.annotations 14.8.0": [
+   "lib/netstandard2.0/NSwag.Annotations.dll"
+  ],
+  "nswag.aspnetcore 14.8.0": [
+   "build/NSwag.AspNetCore.props",
+   "build/NSwag.AspNetCore.targets",
+   "buildMultiTargeting/NSwag.AspNetCore.props",
+   "buildMultiTargeting/NSwag.AspNetCore.targets",
+   "lib/net11.0/NSwag.AspNetCore.dll"
+  ],
+  "nswag.core 14.8.0": [
+   "lib/net8.0/NSwag.Core.dll"
+  ],
+  "nswag.core.yaml 14.8.0": [
+   "lib/net8.0/NSwag.Core.Yaml.dll"
+  ],
+  "nswag.generation 14.8.0": [
+   "lib/net8.0/NSwag.Generation.dll"
+  ],
+  "nswag.generation.aspnetcore 14.8.0": [
+   "lib/net11.0/NSwag.Generation.AspNetCore.dll"
+  ],
+  "opencover 4.7.1221": [
+   "build/OpenCover.targets"
+  ],
+  "openiddict 7.10.1": [],
+  "openiddict.abstractions 7.10.1": [
+   "lib/net11.0/OpenIddict.Abstractions.dll"
+  ],
+  "openiddict.aspnetcore 7.10.1": [],
+  "openiddict.client 7.10.1": [
+   "lib/net11.0/OpenIddict.Client.dll"
+  ],
+  "openiddict.client.aspnetcore 7.10.1": [
+   "lib/net11.0/OpenIddict.Client.AspNetCore.dll"
+  ],
+  "openiddict.client.dataprotection 7.10.1": [
+   "lib/net11.0/OpenIddict.Client.DataProtection.dll"
+  ],
+  "openiddict.client.systemintegration 7.10.1": [
+   "lib/net11.0/OpenIddict.Client.SystemIntegration.dll"
+  ],
+  "openiddict.client.systemnethttp 7.10.1": [
+   "lib/net11.0/OpenIddict.Client.SystemNetHttp.dll"
+  ],
+  "openiddict.client.webintegration 7.10.1": [
+   "lib/net11.0/OpenIddict.Client.WebIntegration.dll"
+  ],
+  "openiddict.core 7.10.1": [
+   "lib/net11.0/OpenIddict.Core.dll"
+  ],
+  "openiddict.server 7.10.1": [
+   "lib/net11.0/OpenIddict.Server.dll"
+  ],
+  "openiddict.server.aspnetcore 7.10.1": [
+   "lib/net11.0/OpenIddict.Server.AspNetCore.dll"
+  ],
+  "openiddict.server.dataprotection 7.10.1": [
+   "lib/net11.0/OpenIddict.Server.DataProtection.dll"
+  ],
+  "openiddict.validation 7.10.1": [
+   "lib/net11.0/OpenIddict.Validation.dll"
+  ],
+  "openiddict.validation.aspnetcore 7.10.1": [
+   "lib/net11.0/OpenIddict.Validation.AspNetCore.dll"
+  ],
+  "openiddict.validation.dataprotection 7.10.1": [
+   "lib/net11.0/OpenIddict.Validation.DataProtection.dll"
+  ],
+  "openiddict.validation.serverintegration 7.10.1": [
+   "lib/net11.0/OpenIddict.Validation.ServerIntegration.dll"
+  ],
+  "openiddict.validation.systemnethttp 7.10.1": [
+   "lib/net11.0/OpenIddict.Validation.SystemNetHttp.dll"
+  ],
+  "opensearch.net 2.4.0": [
+   "lib/net10.0/OpenSearch.Net.dll",
+   "lib/net10.0/OpenSearch.Net.pdb"
+  ],
+  "opentelemetry 1.22.0": [
+   "lib/net11.0/OpenTelemetry.dll",
+   "lib/net11.0/OpenTelemetry.dll.sigstore.json"
+  ],
+  "opentelemetry.api 1.22.0": [
+   "lib/net11.0/OpenTelemetry.Api.dll",
+   "lib/net11.0/OpenTelemetry.Api.dll.sigstore.json"
+  ],
+  "opentelemetry.api.providerbuilderextensions 1.22.0": [
+   "lib/net11.0/OpenTelemetry.Api.ProviderBuilderExtensions.dll",
+   "lib/net11.0/OpenTelemetry.Api.ProviderBuilderExtensions.dll.sigstore.json"
+  ],
+  "opentelemetry.exporter.console 1.22.0": [
+   "lib/net11.0/OpenTelemetry.Exporter.Console.dll",
+   "lib/net11.0/OpenTelemetry.Exporter.Console.dll.sigstore.json"
+  ],
+  "opentelemetry.exporter.opentelemetryprotocol 1.22.0": [
+   "lib/net11.0/OpenTelemetry.Exporter.OpenTelemetryProtocol.dll",
+   "lib/net11.0/OpenTelemetry.Exporter.OpenTelemetryProtocol.dll.sigstore.json"
+  ],
+  "opentelemetry.exporter.zipkin 1.21.0": [
+   "lib/net11.0/OpenTelemetry.Exporter.Zipkin.dll",
+   "lib/net11.0/OpenTelemetry.Exporter.Zipkin.dll.sigstore.json"
+  ],
+  "opentelemetry.extensions.hosting 1.22.0": [
+   "lib/net11.0/OpenTelemetry.Extensions.Hosting.dll",
+   "lib/net11.0/OpenTelemetry.Extensions.Hosting.dll.sigstore.json"
+  ],
+  "opentelemetry.instrumentation.aspnetcore 1.22.0": [
+   "lib/net11.0/OpenTelemetry.Instrumentation.AspNetCore.dll",
+   "lib/net11.0/OpenTelemetry.Instrumentation.AspNetCore.dll.sigstore.json"
+  ],
+  "opentelemetry.instrumentation.http 1.22.0": [
+   "lib/net11.0/OpenTelemetry.Instrumentation.Http.dll",
+   "lib/net11.0/OpenTelemetry.Instrumentation.Http.dll.sigstore.json"
+  ],
+  "opentelemetry.instrumentation.runtime 1.22.0": [
+   "lib/net11.0/OpenTelemetry.Instrumentation.Runtime.dll",
+   "lib/net11.0/OpenTelemetry.Instrumentation.Runtime.dll.sigstore.json"
+  ],
+  "opentelemetry.persistentstorage.abstractions 1.1.1": [
+   "lib/net10.0/OpenTelemetry.PersistentStorage.Abstractions.dll",
+   "lib/net10.0/OpenTelemetry.PersistentStorage.Abstractions.dll.sigstore.json"
+  ],
+  "opentelemetry.persistentstorage.filesystem 1.1.1": [
+   "lib/net10.0/OpenTelemetry.PersistentStorage.FileSystem.dll",
+   "lib/net10.0/OpenTelemetry.PersistentStorage.FileSystem.dll.sigstore.json"
+  ],
+  "parlot 2.5.1": [
+   "buildTransitive/Parlot.props",
+   "lib/net10.0/Parlot.dll"
+  ],
+  "phenx.entityframeworkcore.bulkinsert 0.6.0": [
+   "lib/net11.0/PhenX.EntityFrameworkCore.BulkInsert.dll",
+   "lib/net11.0/PhenX.EntityFrameworkCore.BulkInsert.pdb"
+  ],
+  "phenx.entityframeworkcore.bulkinsert.mysql 0.6.0": [
+   "lib/net11.0/PhenX.EntityFrameworkCore.BulkInsert.MySql.dll",
+   "lib/net11.0/PhenX.EntityFrameworkCore.BulkInsert.MySql.pdb"
+  ],
+  "phenx.entityframeworkcore.bulkinsert.postgresql 0.6.0": [
+   "lib/net11.0/PhenX.EntityFrameworkCore.BulkInsert.PostgreSql.dll",
+   "lib/net11.0/PhenX.EntityFrameworkCore.BulkInsert.PostgreSql.pdb"
+  ],
+  "phenx.entityframeworkcore.bulkinsert.sqlserver 0.6.0": [
+   "lib/net11.0/PhenX.EntityFrameworkCore.BulkInsert.SqlServer.dll",
+   "lib/net11.0/PhenX.EntityFrameworkCore.BulkInsert.SqlServer.pdb"
+  ],
+  "pinecone.net 3.0.0": [
+   "lib/net8.0/Pinecone.dll"
+  ],
+  "pipelines.sockets.unofficial 2.2.8": [
+   "lib/net5.0/Pipelines.Sockets.Unofficial.dll"
+  ],
+  "polly 7.2.4": [
+   "lib/netstandard2.0/Polly.dll",
+   "lib/netstandard2.0/Polly.pdb"
+  ],
+  "polly.core 8.4.2": [
+   "lib/net8.0/Polly.Core.dll",
+   "lib/net8.0/Polly.Core.pdb"
+  ],
+  "polly.extensions 8.4.2": [
+   "lib/net8.0/Polly.Extensions.dll",
+   "lib/net8.0/Polly.Extensions.pdb"
+  ],
+  "polly.extensions.http 3.0.0": [
+   "lib/netstandard2.0/Polly.Extensions.Http.dll"
+  ],
+  "polly.ratelimiting 8.4.2": [
+   "lib/net8.0/Polly.RateLimiting.dll",
+   "lib/net8.0/Polly.RateLimiting.pdb"
+  ],
+  "protobuf-net 3.2.56": [
+   "lib/net8.0/protobuf-net.dll"
+  ],
+  "protobuf-net.core 3.2.56": [
+   "lib/net8.0/protobuf-net.Core.dll"
+  ],
+  "rabbitmq.client 7.2.1": [
+   "lib/net8.0/RabbitMQ.Client.dll"
+  ],
+  "refactoringessentials 5.6.0": [
+   "analyzers/dotnet/RefactoringEssentials.dll"
+  ],
+  "reportgenerator 5.6.3": [
+   "build/netstandard2.0/ReportGenerator.props"
+  ],
+  "sharpcompress 0.48.1": [
+   "lib/net10.0/SharpCompress.dll"
+  ],
+  "sharppwned.net 2.0.1": [
+   "lib/netstandard2.1/SharpPwned.NET.dll"
+  ],
+  "sharpziplib 1.4.2": [
+   "lib/net6.0/ICSharpCode.SharpZipLib.dll",
+   "lib/net6.0/ICSharpCode.SharpZipLib.pdb"
+  ],
+  "simpleinfoname 3.2.0": [
+   "lib/net10.0/SimpleInfoName.dll"
+  ],
+  "sixlabors.imagesharp 4.1.3": [
+   "lib/net8.0/SixLabors.ImageSharp.dll"
+  ],
+  "slugify.core 5.1.1": [
+   "lib/netstandard2.0/Slugify.Core.dll"
+  ],
+  "snappier 1.3.1": [
+   "lib/net8.0/Snappier.dll"
+  ],
+  "squidex.ai 9.0.1": [
+   "lib/net11.0/Squidex.AI.dll"
+  ],
+  "squidex.ai.entityframework 9.0.1": [
+   "lib/net11.0/Squidex.AI.EntityFramework.dll"
+  ],
+  "squidex.ai.mongo 9.0.1": [
+   "lib/net11.0/Squidex.AI.Mongo.dll"
+  ],
+  "squidex.assets 9.0.1": [
+   "lib/net11.0/Squidex.Assets.dll"
+  ],
+  "squidex.assets.azure 9.0.1": [
+   "lib/net11.0/Squidex.Assets.Azure.dll"
+  ],
+  "squidex.assets.entityframework 9.0.1": [
+   "lib/net11.0/Squidex.Assets.EntityFramework.dll"
+  ],
+  "squidex.assets.ftp 9.0.1": [
+   "lib/net11.0/Squidex.Assets.FTP.dll"
+  ],
+  "squidex.assets.googlecloud 9.0.1": [
+   "lib/net11.0/Squidex.Assets.GoogleCloud.dll"
+  ],
+  "squidex.assets.imagemagick 9.0.1": [
+   "lib/net11.0/Squidex.Assets.ImageMagick.dll"
+  ],
+  "squidex.assets.imagesharp 9.0.1": [
+   "lib/net11.0/Squidex.Assets.ImageSharp.dll"
+  ],
+  "squidex.assets.mongo 9.0.1": [
+   "lib/net11.0/Squidex.Assets.Mongo.dll"
+  ],
+  "squidex.assets.s3 9.0.1": [
+   "lib/net11.0/Squidex.Assets.S3.dll"
+  ],
+  "squidex.assets.tusadapter 9.0.1": [
+   "lib/net11.0/Squidex.Assets.TusAdapter.dll"
+  ],
+  "squidex.assets.tusclient 8.0.4": [
+   "lib/net10.0/Squidex.Assets.TusClient.dll"
+  ],
+  "squidex.caching 9.0.1": [
+   "lib/net11.0/Squidex.Caching.dll"
+  ],
+  "squidex.cli.core 13.14.0": [
+   "lib/net10.0/Squidex.CLI.Core.dll"
+  ],
+  "squidex.clientlibrary 22.9.0": [
+   "lib/net10.0/Squidex.ClientLibrary.dll"
+  ],
+  "squidex.events 9.0.1": [
+   "lib/net11.0/Squidex.Events.dll"
+  ],
+  "squidex.events.entityframework 9.0.1": [
+   "lib/net11.0/Squidex.Events.EntityFramework.dll"
+  ],
+  "squidex.events.mongo 9.0.1": [
+   "lib/net11.0/Squidex.Events.Mongo.dll"
+  ],
+  "squidex.flows 9.0.1": [
+   "lib/net11.0/Squidex.Flows.dll"
+  ],
+  "squidex.flows.entityframework 9.0.1": [
+   "lib/net11.0/Squidex.Flows.EntityFramework.dll"
+  ],
+  "squidex.flows.mongo 9.0.1": [
+   "lib/net11.0/Squidex.Flows.Mongo.dll"
+  ],
+  "squidex.hosting 9.0.1": [
+   "lib/net11.0/Squidex.Hosting.dll"
+  ],
+  "squidex.hosting.abstractions 9.0.1": [
+   "lib/net11.0/Squidex.Hosting.Abstractions.dll"
+  ],
+  "squidex.log 9.0.1": [
+   "lib/net11.0/Squidex.Log.dll"
+  ],
+  "squidex.messaging 9.0.1": [
+   "lib/net11.0/Squidex.Messaging.dll"
+  ],
+  "squidex.messaging.all 9.0.1": [
+   "lib/net11.0/Squidex.Messaging.All.dll"
+  ],
+  "squidex.messaging.entityframework 9.0.1": [
+   "lib/net11.0/Squidex.Messaging.EntityFramework.dll"
+  ],
+  "squidex.messaging.googlecloud 9.0.1": [
+   "lib/net11.0/Squidex.Messaging.GoogleCloud.dll"
+  ],
+  "squidex.messaging.kafka 9.0.1": [
+   "lib/net11.0/Squidex.Messaging.Kafka.dll"
+  ],
+  "squidex.messaging.mongo 9.0.1": [
+   "lib/net11.0/Squidex.Messaging.Mongo.dll"
+  ],
+  "squidex.messaging.rabbitmq 9.0.1": [
+   "lib/net11.0/Squidex.Messaging.RabbitMq.dll"
+  ],
+  "squidex.messaging.redis 9.0.1": [
+   "lib/net11.0/Squidex.Messaging.Redis.dll"
+  ],
+  "squidex.messaging.subscriptions 9.0.1": [
+   "lib/net11.0/Squidex.Messaging.Subscriptions.dll"
+  ],
+  "squidex.openiddict.entityframework 7.10.1": [
+   "lib/net11.0/Squidex.OpenIdDict.EntityFramework.dll"
+  ],
+  "squidex.openiddict.mongodb 7.10.1": [
+   "lib/net11.0/Squidex.OpenIdDict.MongoDb.dll"
+  ],
+  "squidex.opentelemetry.exporter.stackdriver 0.0.0-alpha.0.395": [
+   "lib/netstandard2.0/OpenTelemetry.Exporter.Stackdriver.dll"
+  ],
+  "squidex.text 9.0.1": [
+   "lib/net11.0/Squidex.Text.dll"
+  ],
+  "squidex.tusdotnet 3.0.0": [
+   "lib/net8.0/tusdotnet.dll"
+  ],
+  "ssh.net 2026.0.0": [
+   "lib/net10.0/Renci.SshNet.dll"
+  ],
+  "stackexchange.redis 2.12.4": [
+   "lib/net10.0/StackExchange.Redis.dll"
+  ],
+  "stylecop.analyzers 1.3.180": [
+   "analyzers/dotnet/cs/StyleCop.Analyzers.CodeFixes.dll",
+   "analyzers/dotnet/cs/StyleCop.Analyzers.dll",
+   "analyzers/dotnet/cs/cs-CZ/StyleCop.Analyzers.resources.dll",
+   "analyzers/dotnet/cs/de-DE/StyleCop.Analyzers.resources.dll",
+   "analyzers/dotnet/cs/en-GB/StyleCop.Analyzers.resources.dll",
+   "analyzers/dotnet/cs/es-MX/StyleCop.Analyzers.resources.dll",
+   "analyzers/dotnet/cs/fr-FR/StyleCop.Analyzers.resources.dll",
+   "analyzers/dotnet/cs/nl-NL/StyleCop.Analyzers.resources.dll",
+   "analyzers/dotnet/cs/pl-PL/StyleCop.Analyzers.resources.dll",
+   "analyzers/dotnet/cs/pt-BR/StyleCop.Analyzers.resources.dll",
+   "analyzers/dotnet/cs/ru-RU/StyleCop.Analyzers.resources.dll",
+   "analyzers/dotnet/cs/zh-CN/StyleCop.Analyzers.resources.dll"
+  ],
+  "system.buffers 4.6.1": [
+   "lib/netstandard2.0/System.Buffers.dll"
+  ],
+  "system.clientmodel 1.17.0": [
+   "analyzers/dotnet/cs/System.ClientModel.SourceGeneration.dll",
+   "buildTransitive/net10.0/System.ClientModel.targets",
+   "lib/net10.0/System.ClientModel.dll"
+  ],
+  "system.codedom 10.0.10": [
+   "lib/net10.0/System.CodeDom.dll"
+  ],
+  "system.codedom 7.0.0": [
+   "lib/net7.0/System.CodeDom.dll"
+  ],
+  "system.collections.immutable 10.0.10": [
+   "lib/netstandard2.0/System.Collections.Immutable.dll"
+  ],
+  "system.composition 10.0.1": [],
+  "system.composition.attributedmodel 10.0.1": [
+   "lib/net10.0/System.Composition.AttributedModel.dll"
+  ],
+  "system.composition.convention 10.0.1": [
+   "lib/net10.0/System.Composition.Convention.dll"
+  ],
+  "system.composition.hosting 10.0.1": [
+   "lib/net10.0/System.Composition.Hosting.dll"
+  ],
+  "system.composition.runtime 10.0.1": [
+   "lib/net10.0/System.Composition.Runtime.dll"
+  ],
+  "system.composition.typedparts 10.0.1": [
+   "lib/net10.0/System.Composition.TypedParts.dll"
+  ],
+  "system.configuration.configurationmanager 6.0.0": [
+   "lib/net6.0/System.Configuration.ConfigurationManager.dll"
+  ],
+  "system.configuration.configurationmanager 9.0.21": [
+   "lib/net9.0/System.Configuration.ConfigurationManager.dll"
+  ],
+  "system.diagnostics.eventlog 11.0.1": [
+   "lib/net11.0/System.Diagnostics.EventLog.dll",
+   "runtimes/win/lib/net11.0/System.Diagnostics.EventLog.Messages.dll",
+   "runtimes/win/lib/net11.0/System.Diagnostics.EventLog.dll"
+  ],
+  "system.diagnostics.eventlog 6.0.0": [
+   "lib/net6.0/System.Diagnostics.EventLog.dll",
+   "runtimes/win/lib/net6.0/System.Diagnostics.EventLog.Messages.dll",
+   "runtimes/win/lib/net6.0/System.Diagnostics.EventLog.dll"
+  ],
+  "system.drawing.common 6.0.0": [
+   "lib/net6.0/System.Drawing.Common.dll",
+   "runtimes/unix/lib/net6.0/System.Drawing.Common.dll",
+   "runtimes/win/lib/net6.0/System.Drawing.Common.dll"
+  ],
+  "system.identitymodel.tokens.jwt 8.16.0": [
+   "lib/net10.0/System.IdentityModel.Tokens.Jwt.dll"
+  ],
+  "system.identitymodel.tokens.jwt 8.25.0": [
+   "lib/net10.0/System.IdentityModel.Tokens.Jwt.dll"
+  ],
+  "system.interactive.async 7.0.1": [
+   "lib/net10.0/System.Interactive.Async.dll",
+   "ref/net10.0/System.Interactive.Async.deps.json",
+   "ref/net10.0/System.Interactive.Async.dll"
+  ],
+  "system.io.hashing 10.0.2": [
+   "lib/net10.0/System.IO.Hashing.dll"
+  ],
+  "system.linq.async 7.0.1": [
+   "lib/net10.0/System.Linq.Async.dll",
+   "ref/net10.0/System.Linq.Async.deps.json",
+   "ref/net10.0/System.Linq.Async.dll"
+  ],
+  "system.management 7.0.2": [
+   "lib/net7.0/System.Management.dll",
+   "runtimes/win/lib/net7.0/System.Management.dll"
+  ],
+  "system.memory 4.6.3": [
+   "lib/netstandard2.0/System.Memory.dll"
+  ],
+  "system.memory.data 10.0.10": [
+   "lib/net10.0/System.Memory.Data.dll"
+  ],
+  "system.numerics.vectors 4.6.1": [
+   "lib/netstandard2.0/System.Numerics.Vectors.dll"
+  ],
+  "system.reactive 7.0.0": [
+   "analyzers/dotnet/System.Reactive.Analyzers.dll",
+   "build/System.Reactive.targets",
+   "lib/net8.0/System.Reactive.dll",
+   "ref/net8.0/System.Reactive.dll"
+  ],
+  "system.reactive.linq 6.1.0": [
+   "lib/netstandard2.0/System.Reactive.Linq.dll"
+  ],
+  "system.reflection.metadata 10.0.10": [
+   "lib/netstandard2.0/System.Reflection.Metadata.dll"
+  ],
+  "system.runtime.compilerservices.unsafe 6.1.2": [
+   "lib/netstandard2.0/System.Runtime.CompilerServices.Unsafe.dll"
+  ],
+  "system.security.accesscontrol 6.0.1": [
+   "lib/net6.0/System.Security.AccessControl.dll",
+   "runtimes/win/lib/net6.0/System.Security.AccessControl.dll"
+  ],
+  "system.security.cryptography.pkcs 11.0.1": [
+   "lib/net11.0/System.Security.Cryptography.Pkcs.dll",
+   "runtimes/win/lib/net11.0/System.Security.Cryptography.Pkcs.dll"
+  ],
+  "system.security.cryptography.protecteddata 4.7.0": [
+   "lib/netstandard2.0/System.Security.Cryptography.ProtectedData.dll",
+   "ref/netstandard2.0/System.Security.Cryptography.ProtectedData.dll",
+   "runtimes/win/lib/netstandard2.0/System.Security.Cryptography.ProtectedData.dll"
+  ],
+  "system.security.cryptography.protecteddata 6.0.0": [
+   "lib/net6.0/System.Security.Cryptography.ProtectedData.dll",
+   "runtimes/win/lib/net6.0/System.Security.Cryptography.ProtectedData.dll"
+  ],
+  "system.security.cryptography.protecteddata 9.0.21": [
+   "lib/net9.0/System.Security.Cryptography.ProtectedData.dll"
+  ],
+  "system.security.cryptography.xml 11.0.0": [
+   "lib/net11.0/System.Security.Cryptography.Xml.dll"
+  ],
+  "system.security.permissions 6.0.0": [
+   "lib/net6.0/System.Security.Permissions.dll"
+  ],
+  "system.text.encoding.codepages 8.0.0": [
+   "lib/netstandard2.0/System.Text.Encoding.CodePages.dll"
+  ],
+  "system.text.encodings.web 8.0.0": [
+   "lib/netstandard2.0/System.Text.Encodings.Web.dll"
+  ],
+  "system.text.json 8.0.5": [
+   "analyzers/dotnet/roslyn3.11/cs/System.Text.Json.SourceGeneration.dll",
+   "analyzers/dotnet/roslyn3.11/cs/cs/System.Text.Json.SourceGeneration.resources.dll",
+   "analyzers/dotnet/roslyn3.11/cs/de/System.Text.Json.SourceGeneration.resources.dll",
+   "analyzers/dotnet/roslyn3.11/cs/es/System.Text.Json.SourceGeneration.resources.dll",
+   "analyzers/dotnet/roslyn3.11/cs/fr/System.Text.Json.SourceGeneration.resources.dll",
+   "analyzers/dotnet/roslyn3.11/cs/it/System.Text.Json.SourceGeneration.resources.dll",
+   "analyzers/dotnet/roslyn3.11/cs/ja/System.Text.Json.SourceGeneration.resources.dll",
+   "analyzers/dotnet/roslyn3.11/cs/ko/System.Text.Json.SourceGeneration.resources.dll",
+   "analyzers/dotnet/roslyn3.11/cs/pl/System.Text.Json.SourceGeneration.resources.dll",
+   "analyzers/dotnet/roslyn3.11/cs/pt-BR/System.Text.Json.SourceGeneration.resources.dll",
+   "analyzers/dotnet/roslyn3.11/cs/ru/System.Text.Json.SourceGeneration.resources.dll",
+   "analyzers/dotnet/roslyn3.11/cs/tr/System.Text.Json.SourceGeneration.resources.dll",
+   "analyzers/dotnet/roslyn3.11/cs/zh-Hans/System.Text.Json.SourceGeneration.resources.dll",
+   "analyzers/dotnet/roslyn3.11/cs/zh-Hant/System.Text.Json.SourceGeneration.resources.dll",
+   "analyzers/dotnet/roslyn4.0/cs/System.Text.Json.SourceGeneration.dll",
+   "analyzers/dotnet/roslyn4.0/cs/cs/System.Text.Json.SourceGeneration.resources.dll",
+   "analyzers/dotnet/roslyn4.0/cs/de/System.Text.Json.SourceGeneration.resources.dll",
+   "analyzers/dotnet/roslyn4.0/cs/es/System.Text.Json.SourceGeneration.resources.dll",
+   "analyzers/dotnet/roslyn4.0/cs/fr/System.Text.Json.SourceGeneration.resources.dll",
+   "analyzers/dotnet/roslyn4.0/cs/it/System.Text.Json.SourceGeneration.resources.dll",
+   "analyzers/dotnet/roslyn4.0/cs/ja/System.Text.Json.SourceGeneration.resources.dll",
+   "analyzers/dotnet/roslyn4.0/cs/ko/System.Text.Json.SourceGeneration.resources.dll",
+   "analyzers/dotnet/roslyn4.0/cs/pl/System.Text.Json.SourceGeneration.resources.dll",
+   "analyzers/dotnet/roslyn4.0/cs/pt-BR/System.Text.Json.SourceGeneration.resources.dll",
+   "analyzers/dotnet/roslyn4.0/cs/ru/System.Text.Json.SourceGeneration.resources.dll",
+   "analyzers/dotnet/roslyn4.0/cs/tr/System.Text.Json.SourceGeneration.resources.dll",
+   "analyzers/dotnet/roslyn4.0/cs/zh-Hans/System.Text.Json.SourceGeneration.resources.dll",
+   "analyzers/dotnet/roslyn4.0/cs/zh-Hant/System.Text.Json.SourceGeneration.resources.dll",
+   "analyzers/dotnet/roslyn4.4/cs/System.Text.Json.SourceGeneration.dll",
+   "analyzers/dotnet/roslyn4.4/cs/cs/System.Text.Json.SourceGeneration.resources.dll",
+   "analyzers/dotnet/roslyn4.4/cs/de/System.Text.Json.SourceGeneration.resources.dll",
+   "analyzers/dotnet/roslyn4.4/cs/es/System.Text.Json.SourceGeneration.resources.dll",
+   "analyzers/dotnet/roslyn4.4/cs/fr/System.Text.Json.SourceGeneration.resources.dll",
+   "analyzers/dotnet/roslyn4.4/cs/it/System.Text.Json.SourceGeneration.resources.dll",
+   "analyzers/dotnet/roslyn4.4/cs/ja/System.Text.Json.SourceGeneration.resources.dll",
+   "analyzers/dotnet/roslyn4.4/cs/ko/System.Text.Json.SourceGeneration.resources.dll",
+   "analyzers/dotnet/roslyn4.4/cs/pl/System.Text.Json.SourceGeneration.resources.dll",
+   "analyzers/dotnet/roslyn4.4/cs/pt-BR/System.Text.Json.SourceGeneration.resources.dll",
+   "analyzers/dotnet/roslyn4.4/cs/ru/System.Text.Json.SourceGeneration.resources.dll",
+   "analyzers/dotnet/roslyn4.4/cs/tr/System.Text.Json.SourceGeneration.resources.dll",
+   "analyzers/dotnet/roslyn4.4/cs/zh-Hans/System.Text.Json.SourceGeneration.resources.dll",
+   "analyzers/dotnet/roslyn4.4/cs/zh-Hant/System.Text.Json.SourceGeneration.resources.dll",
+   "buildTransitive/netstandard2.0/System.Text.Json.targets",
+   "lib/netstandard2.0/System.Text.Json.dll"
+  ],
+  "system.threading.ratelimiting 8.0.0": [
+   "lib/net8.0/System.Threading.RateLimiting.dll"
+  ],
+  "system.threading.ratelimiting 9.0.21": [
+   "lib/net9.0/System.Threading.RateLimiting.dll"
+  ],
+  "system.threading.tasks.extensions 4.6.3": [
+   "lib/netstandard2.0/System.Threading.Tasks.Extensions.dll"
+  ],
+  "system.windows.extensions 6.0.0": [
+   "lib/net6.0/System.Windows.Extensions.dll",
+   "runtimes/win/lib/net6.0/System.Windows.Extensions.dll"
+  ],
+  "taglibsharp 2.3.0": [
+   "lib/netstandard2.0/TagLibSharp.dll",
+   "lib/netstandard2.0/TagLibSharp.pdb"
+  ],
+  "testcontainers 4.17.0": [
+   "lib/net10.0/Testcontainers.dll"
+  ],
+  "testcontainers.elasticsearch 4.17.0": [
+   "lib/net10.0/Testcontainers.Elasticsearch.dll"
+  ],
+  "testcontainers.mongodb 4.17.0": [
+   "lib/net10.0/Testcontainers.MongoDb.dll"
+  ],
+  "testcontainers.mssql 4.17.0": [
+   "lib/net10.0/Testcontainers.MsSql.dll"
+  ],
+  "testcontainers.mysql 4.17.0": [
+   "lib/net10.0/Testcontainers.MySql.dll"
+  ],
+  "testcontainers.postgresql 4.17.0": [
+   "lib/net10.0/Testcontainers.PostgreSql.dll"
+  ],
+  "tusdotnet 2.13.0": [
+   "lib/net6.0/tusdotnet.dll"
+  ],
+  "valuetasksupplement 1.1.0": [
+   "lib/netstandard2.0/ValueTaskSupplement.dll"
+  ],
+  "verify 32.0.1": [
+   "buildTransitive/Verify.props",
+   "buildTransitive/Verify.targets",
+   "lib/net11.0/Verify.dll"
+  ],
+  "verify.xunitv3 32.0.1": [
+   "buildTransitive/Verify.XunitV3.props",
+   "lib/net11.0/Verify.XunitV3.dll"
+  ],
+  "wcwidth 1.0.0": [
+   "lib/net6.0/Wcwidth.dll"
+  ],
+  "windowsazure.storage 9.3.3": [
+   "lib/netstandard1.3/Microsoft.WindowsAzure.Storage.dll",
+   "lib/netstandard1.3/Microsoft.WindowsAzure.Storage.pdb"
+  ],
+  "xunit.analyzers 2.4.0": [
+   "analyzers/dotnet/cs/xunit.analyzers.dll",
+   "analyzers/dotnet/cs/xunit.analyzers.fixes.dll"
+  ],
+  "xunit.runner.visualstudio 4.0.2": [
+   "build/net8.0/xunit.runner.visualstudio.props"
+  ],
+  "xunit.v3.assert 4.0.4": [
+   "lib/net8.0/xunit.v3.assert.dll"
+  ],
+  "xunit.v3.common 4.0.4": [
+   "lib/netstandard2.0/xunit.v3.common.dll"
+  ],
+  "xunit.v3.core.mtp-off 4.0.4": [
+   "buildTransitive/xunit.v3.core.mtp-off.props",
+   "buildTransitive/xunit.v3.core.mtp-off.targets"
+  ],
+  "xunit.v3.extensibility.core 4.0.4": [
+   "lib/netstandard2.0/xunit.v3.core.dll"
+  ],
+  "xunit.v3.mtp-off 4.0.4": [],
+  "xunit.v3.runner.common 4.0.4": [
+   "lib/netstandard2.0/xunit.v3.runner.common.dll"
+  ],
+  "xunit.v3.runner.inproc.console 4.0.4": [
+   "lib/net8.0/xunit.v3.runner.inproc.console.dll"
+  ],
+  "yamldotnet 16.3.0": [
+   "lib/net8.0/YamlDotNet.dll"
+  ],
+  "ydotnet 0.7.0": [
+   "lib/net10.0/YDotNet.dll"
+  ],
+  "ydotnet.extensions 0.7.0": [
+   "lib/net10.0/YDotNet.Extensions.dll"
+  ],
+  "ydotnet.native 0.7.0": [
+   "lib/net10.0/YDotNet.Native.dll"
+  ],
+  "ydotnet.native.linux 0.7.0": [
+   "lib/net10.0/YDotNet.Native.Linux.dll",
+   "runtimes/linux-arm/native/libyrs.so",
+   "runtimes/linux-arm64/native/libyrs.so",
+   "runtimes/linux-musl-arm/native/libyrs.so",
+   "runtimes/linux-musl-arm64/native/libyrs.so",
+   "runtimes/linux-musl-x64/native/libyrs.so",
+   "runtimes/linux-x64/native/libyrs.so"
+  ],
+  "ydotnet.native.macos 0.7.0": [
+   "lib/net10.0/YDotNet.Native.MacOS.dll",
+   "runtimes/osx-arm64/native/libyrs.dylib",
+   "runtimes/osx-x64/native/libyrs.dylib"
+  ],
+  "ydotnet.native.win32 0.7.0": [
+   "lib/net10.0/YDotNet.Native.Win32.dll",
+   "runtimes/win-arm64/native/yrs.dll",
+   "runtimes/win-x64/native/yrs.dll"
+  ],
+  "ydotnet.server 0.7.0": [
+   "lib/net10.0/YDotNet.Server.dll"
+  ],
+  "ydotnet.server.entityframework 0.7.0": [
+   "lib/net10.0/YDotNet.Server.EntityFramework.dll"
+  ],
+  "ydotnet.server.mongodb 0.7.0": [
+   "lib/net10.0/YDotNet.Server.MongoDB.dll"
+  ],
+  "ydotnet.server.redis 0.7.0": [
+   "lib/net10.0/YDotNet.Server.Redis.dll"
+  ],
+  "ydotnet.server.websockets 0.7.0": [
+   "lib/net10.0/YDotNet.Server.WebSockets.dll"
+  ],
+  "zstdsharp.port 0.7.3": [
+   "lib/net7.0/ZstdSharp.dll"
+  ]
+ }
+}
