@@ -18,6 +18,7 @@
 // usage: FirstRestore --dgspec F --base URL --packages DIR --out JSON [--ground FILE] [--sum FILE]
 //                     [--prefetch none|all|framework] [--bodies whole|selected] [--ground-files JSON]
 //                     [--keep-assets DIR] [--tail BYTES] [--parallel N] [--verbose] [--published FLAT] [--head BYTES]
+//                     [--http 2|1.1]
 //        FirstRestore --noop-check PACKAGES.SUM --base URL --out JSON
 using System.Collections.Concurrent;
 using System.Diagnostics;
@@ -67,7 +68,8 @@ if (opt.TryGetValue("noop-check", out var noopSum))
 var dg = DependencyGraphSpec.Load(opt["dgspec"]);
 string packages = Path.GetFullPath(opt["packages"]);
 var fetcher = new Fetcher(opt["base"], int.Parse(opt.GetValueOrDefault("parallel", "64")),
-    int.Parse(opt.GetValueOrDefault("tail", "65536")), opt.GetValueOrDefault("prefetch", "none"), clock, http11: opt.ContainsKey("published"))
+    int.Parse(opt.GetValueOrDefault("tail", "65536")), opt.GetValueOrDefault("prefetch", "none"), clock,
+    published: opt.ContainsKey("published"), http11: opt.GetValueOrDefault("http", "2") == "1.1")
 {
     Selected = opt.GetValueOrDefault("bodies", "whole") == "selected",
     Published = opt.GetValueOrDefault("published")?.TrimEnd('/'),
@@ -255,8 +257,7 @@ sealed class Fetcher
     public readonly ConcurrentDictionary<string, byte> NuspecMisses = new();
     public readonly ConcurrentDictionary<string, int> HttpVersions = new();
     readonly ConcurrentDictionary<string, Lazy<Task<(long Size, string Sha512)>>> digests = new();
-    readonly HttpClient digestClient = new(new SocketsHttpHandler { AutomaticDecompression = DecompressionMethods.All, UseProxy = false, MaxConnectionsPerServer = 64 })
-    { DefaultRequestVersion = HttpVersion.Version20, DefaultVersionPolicy = HttpVersionPolicy.RequestVersionOrLower };
+    HttpClient digestClient = null!;
     readonly ConcurrentDictionary<string, int> reveal = new(StringComparer.OrdinalIgnoreCase);
     readonly ConcurrentDictionary<string, Lazy<Task<(NuGetVersion[] Versions, int Wave)>>> versions = new();
     readonly ConcurrentDictionary<string, Lazy<Task<Rec?>>> records = new();
@@ -265,7 +266,9 @@ sealed class Fetcher
     readonly ConcurrentBag<Task> background = [];
     int maxMetaWave;
 
-    public Fetcher(string baseUrl, int parallel, int tailBytes, string prefetch, Stopwatch clock, bool http11 = false)
+    // published: a feed that may offer only HTTP/1.1, so allow a connection per request in flight.
+    // http11: ask for HTTP/1.1 only, as stock NuGet does.
+    public Fetcher(string baseUrl, int parallel, int tailBytes, string prefetch, Stopwatch clock, bool published = false, bool http11 = false)
     {
         this.baseUrl = baseUrl.TrimEnd('/');
         this.clock = clock;
@@ -274,13 +277,22 @@ sealed class Fetcher
         HttpClient Client() => new(new SocketsHttpHandler
         {
             // HTTP/2 multiplexes one connection. A server that speaks only HTTP/1.1 needs a connection per request in flight.
-            MaxConnectionsPerServer = http11 ? parallel : 1, EnableMultipleHttp2Connections = false,
+            MaxConnectionsPerServer = published || http11 ? parallel : 1, EnableMultipleHttp2Connections = false,
             AutomaticDecompression = DecompressionMethods.None, UseProxy = false,
         })
-        { DefaultRequestVersion = HttpVersion.Version20, DefaultVersionPolicy = HttpVersionPolicy.RequestVersionOrLower, Timeout = TimeSpan.FromMinutes(30) };
+        {
+            // The loopback feed must speak HTTP/2; a published feed may offer only HTTP/1.1.
+            DefaultRequestVersion = http11 ? HttpVersion.Version11 : HttpVersion.Version20, Timeout = TimeSpan.FromMinutes(30),
+            DefaultVersionPolicy = published && !http11 ? HttpVersionPolicy.RequestVersionOrLower : HttpVersionPolicy.RequestVersionExact,
+        };
         // Metadata has its own connection and gate, so a lookup or a tail never waits behind a body.
         meta = Client();
         body = Client();
+        digestClient = new(new SocketsHttpHandler { AutomaticDecompression = DecompressionMethods.All, UseProxy = false, MaxConnectionsPerServer = parallel })
+        {
+            DefaultRequestVersion = http11 ? HttpVersion.Version11 : HttpVersion.Version20,
+            DefaultVersionPolicy = http11 ? HttpVersionPolicy.RequestVersionExact : HttpVersionPolicy.RequestVersionOrLower,
+        };
         metaGate = new(parallel);
         bodyGate = new(parallel);
     }
@@ -308,9 +320,12 @@ sealed class Fetcher
             double start = clock.Elapsed.TotalMilliseconds;
             try
             {
-                using var request = new HttpRequestMessage(HttpMethod.Get, url);
+                var client = kind == "digest" ? digestClient : isMeta ? meta : body;
+                // SendAsync doesn't apply the client's default version to a request built here, so set it.
+                using var request = new HttpRequestMessage(HttpMethod.Get, url)
+                { Version = client.DefaultRequestVersion, VersionPolicy = client.DefaultVersionPolicy };
                 if (from != null || to != null) request.Headers.Range = new RangeHeaderValue(from, to);
-                using var response = await (kind == "digest" ? digestClient : isMeta ? meta : body).SendAsync(request, HttpCompletionOption.ResponseHeadersRead);
+                using var response = await client.SendAsync(request, HttpCompletionOption.ResponseHeadersRead);
                 var bytes = await response.Content.ReadAsByteArrayAsync();
                 Requests.Add(new(kind, target, start, clock.Elapsed.TotalMilliseconds, bytes.Length, wave));
                 HttpVersions.AddOrUpdate(response.Version.ToString(), 1, (_, n) => n + 1);

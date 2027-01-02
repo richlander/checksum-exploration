@@ -6,6 +6,7 @@
 //        --cache DIR --out FILE [--sums PACKAGES.sum] [--generate] [--http 1.1|2] [--parallel N]
 //        [--from DIR]   (seed: a complete cache to copy from; --sums-dir SUMS for dependencies.sum)
 //        [--whole BYTES] [--rest BYTES] [--fraction F]   (G and H size policy)
+// client --mode fetch|sum|verify ...   (NuGet's package folder layout; see Fetch.cs)
 using System.Collections.Concurrent;
 using System.Diagnostics;
 using System.Net;
@@ -19,6 +20,11 @@ for (int i = 0; i < args.Length; i++)
 string Opt(string k, string? d = null) => opt.TryGetValue(k, out var v) ? v : d ?? throw new ArgumentException($"--{k} required");
 
 string mode = Opt("mode");
+if (mode is "fetch" or "sum" or "verify")
+{
+    Environment.ExitCode = await Fetch.Run(mode, (k, d) => Opt(k, d), opt.ContainsKey);
+    return;
+}
 string inputs = Opt("inputs");
 string cache = Path.GetFullPath(Opt("cache"));
 var log = Sums.Lines(File.ReadAllText(Opt("log")));
@@ -138,7 +144,7 @@ if (mode == "F")
 var fetchedNotUsed = run.Bodies.Keys.Where(t => !ground.Contains(t)).ToArray();
 var result = new
 {
-    mode, http = Opt("http", "2"), parallel = int.Parse(Opt("parallel", "64")),
+    mode, http = Opt("http", "2"), http_versions = run.HttpVersions, parallel = int.Parse(Opt("parallel", "64")),
     wall_ms = sw.Elapsed.TotalMilliseconds,
     last_tail_ms = run.LastTail, last_body_ms = run.LastBody,
     requests = run.Requests.GroupBy(r => r.Kind).ToDictionary(g => g.Key, g => g.Count()),
@@ -186,6 +192,7 @@ sealed class Run
     public Stopwatch Clock = null!;
     public readonly ConcurrentBag<Req> Requests = [];
     public readonly ConcurrentBag<string> Errors = [], TailMisses = [], CacheHits = [], SetHits = [];
+    public readonly ConcurrentDictionary<string, int> HttpVersions = new();
     public readonly ConcurrentDictionary<string, byte> RequestedTail = new(), RequestedBody = new(), Tails = new(), Bodies = new();
     public readonly ConcurrentDictionary<string, byte> ListedSet = new();
     public ICollection<string> Listed => ListedSet.Keys;
@@ -243,10 +250,14 @@ sealed class Run
         double start = Clock.Elapsed.TotalMilliseconds;
         try
         {
-            using var request = new HttpRequestMessage(HttpMethod.Get, Url(target));
+            var client = isMeta ? meta : body;
+            // SendAsync doesn't apply the client's default version to a request built here, so set it.
+            using var request = new HttpRequestMessage(HttpMethod.Get, Url(target))
+            { Version = client.DefaultRequestVersion, VersionPolicy = client.DefaultVersionPolicy };
             if (suffix != null) request.Headers.Range = new RangeHeaderValue(null, suffix);
             else if (from != null) request.Headers.Range = new RangeHeaderValue(from, to);
-            using var response = await (isMeta ? meta : body).SendAsync(request, HttpCompletionOption.ResponseHeadersRead);
+            using var response = await client.SendAsync(request, HttpCompletionOption.ResponseHeadersRead);
+            HttpVersions.AddOrUpdate(response.Version.ToString(), 1, (_, n) => n + 1);
             var bytes = await response.Content.ReadAsByteArrayAsync();
             double end = Clock.Elapsed.TotalMilliseconds;
             Requests.Add(new(kind, target, start, end, bytes.Length, depth));

@@ -153,15 +153,17 @@ d = f"{root}/nugetorg-first"
 runs = jsonl(f"{d}/runs.jsonl")
 if runs:
     print("## Experiment 4: published packages on nuget.org\n")
-    order = ["A"] + [f"{k}-{n}" for k in ["B", "W", "S"] for n in (8, 16, 32)]
-    print("| Project | " + " | ".join(order) + " |")
-    print("| --- |" + " --- |" * len(order))
-    for p in PROJECTS:
-        cells = [sec([x["wall_ms"] for x in runs if x["project"] == p and x["run"] == r and x["exit"] == 0]) for r in order]
-        print(f"| {p} | " + " | ".join(cells) + " |")
+    order = ["A"] + [f"{k}-{n}" for k in ["B", "B2", "W", "W2", "S", "S2"] for n in (8, 16, 32)]
+    order = [r for r in order if any(x["run"] == r for x in runs)]
+    # One row per run, since there are many: B, W and S over HTTP/1.1; B2, W2 and S2 over HTTP/2.
+    print("| Run | " + " | ".join(PROJECTS) + " |")
+    print("| --- |" + " --- |" * len(PROJECTS))
+    for r in order:
+        cells = [sec([x["wall_ms"] for x in runs if x["project"] == p and x["run"] == r and x["exit"] == 0]) for p in PROJECTS]
+        print(f"| {r} | " + " | ".join(cells) + " |")
     throttled = errors = mism = 0
     versions = defaultdict(int)
-    for f in glob.glob(f"{d}/nugetorg-*-[WS]-*.json"):
+    for f in glob.glob(f"{d}/nugetorg-*-[WS]-*.json") + glob.glob(f"{d}/nugetorg-*-[WS]2-*.json"):
         y = json.load(open(f))
         throttled += y["throttled"]
         errors += len(y["errors"])

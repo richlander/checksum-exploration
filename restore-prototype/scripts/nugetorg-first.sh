@@ -3,9 +3,12 @@
 # network and no shaping. Read requests only.
 #   A       stock dotnet restore (signature verification on, as the SDK sets it on Linux)
 #   B-N     plain GETs of every archive in packages.sum (phase 1 client, HTTP/1.1, parallelism N)
-#   W-N     first restore with NuGet's resolver: central directory and nuspec by range, whole bodies, parallelism N
+#   W-N     first restore with NuGet's resolver: central directory and nuspec by range, whole bodies, HTTP/1.1,
+#           parallelism N
 #   S-N     as W-N, selected files by range (checked against the ZIP CRC-32 only)
-# usage: nugetorg-first.sh ITERATIONS PROJECTS PARALLELISMS
+#   B2-N, W2-N, S2-N   as B-N, W-N and S-N over HTTP/2, N streams
+# usage: nugetorg-first.sh ITERATIONS PROJECTS PARALLELISMS [KINDS]
+#   KINDS: comma list of A,B,W,S,B2,W2,S2 (default A,B,W,S)
 set -u
 n=$1
 IFS=, read -ra projects <<< "$2"
@@ -18,8 +21,11 @@ declare -A target=([small]=template_webapi.csproj [medium]=src/WebApp/WebApp.csp
 flat=https://api.nuget.org/v3-flatcontainer
 now() { date +%s%N; }
 
-runs=(A)
-for k in "${pars[@]}"; do runs+=(B-$k W-$k S-$k); done
+IFS=, read -ra kinds <<< "${4:-A,B,W,S}"
+runs=()
+for kind in "${kinds[@]}"; do
+    if [ $kind = A ]; then runs+=(A); else for k in "${pars[@]}"; do runs+=($kind-$k); done; fi
+done
 
 one() { # project run iter
     local p=$1 r=$2 i=$3 w=/tmp/w code t0 t1
@@ -33,22 +39,24 @@ one() { # project run iter
         (cd $w/src && NUGET_PACKAGES=$w/pkgs NUGET_HTTP_CACHE_PATH=$w/http dotnet restore ${target[$p]} \
             -p:NuGetAudit=false -clp:PerformanceSummary > $out/$id.log 2>&1)
         code=$? ;;
-    B-*)
+    B-*|B2-*)
+        local http=1.1; [ ${r%%-*} = B2 ] && http=2
         t0=$(now)
         dotnet /proto/client/Client.dll --mode B --base $flat --feed flat --inputs /work/inputs/$p \
             --log /work/repack-out/sums/log.sum --cache $w/cache --out $out/$id.json \
-            --sums /work/inputs/$p/packages.published.sum --generate --http 1.1 --parallel $k > $out/$id.log 2>&1
+            --sums /work/inputs/$p/packages.published.sum --generate --http $http --parallel $k > $out/$id.log 2>&1
         code=$? ;;
-    W-*|S-*)
-        local bodies=whole extra=""
-        [ ${r%%-*} = S ] && bodies=selected
+    W-*|S-*|W2-*|S2-*)
+        local bodies=whole extra="" http=1.1
+        [[ ${r%%-*} == S* ]] && bodies=selected
+        [[ ${r%%-*} == *2 ]] && http=2
         [ $i = 1 ] && extra="--keep-assets $out/$id.assets"
         [ $bodies = selected ] && extra="$extra --ground-files /work/inputs/$p/files.json"
         rm -rf $w; cp -r /work/runprojects/$p $w
         t0=$(now)
         DOTNET_NUGET_SIGNATURE_VERIFICATION=true dotnet /proto/firstrestore-pub/FirstRestore.dll \
             --dgspec /work/dgspec/$p.dgspec.json --published $flat --base none --packages /tmp/pk --bodies $bodies \
-            --parallel $k --out $out/$id.json --ground /work/inputs/$p/ground.txt $extra > $out/$id.log 2>&1
+            --http $http --parallel $k --out $out/$id.json --ground /work/inputs/$p/ground.txt $extra > $out/$id.log 2>&1
         code=$? ;;
     esac
     t1=$(now)
