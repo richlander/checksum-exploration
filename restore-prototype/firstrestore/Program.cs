@@ -8,12 +8,17 @@
 // the checksum files and runtime.json real and the rest empty. NuGet's rules need only the names, the nuspec
 // and runtime.json to write project.assets.json. The files its targets name (and analyzers/**) are then
 // fetched by range, checked against files.sum, and written over the stubs.
+// With --published FLAT, it reads published packages from a flat container (nuget.org) with no checksum files and
+// no log: version lists from the flat container, the central directory by a suffix range and the nuspec from a
+// head range (--head BYTES) at the same time, and the archive digest from the registration leaf and catalog leaf.
+// Whole bodies are checked against that digest. Selected files can only be checked against the ZIP CRC-32.
 // With --prefetch, each line of a package's dependencies.sum starts its record and tail at once,
 // before resolution asks for it; each line is an observer value checked against the record.
 //
 // usage: FirstRestore --dgspec F --base URL --packages DIR --out JSON [--ground FILE] [--sum FILE]
 //                     [--prefetch none|all|framework] [--bodies whole|selected] [--ground-files JSON]
-//                     [--keep-assets DIR] [--tail BYTES] [--parallel N] [--verbose]
+//                     [--keep-assets DIR] [--tail BYTES] [--parallel N] [--verbose] [--published FLAT] [--head BYTES]
+//        FirstRestore --noop-check PACKAGES.SUM --base URL --out JSON
 using System.Collections.Concurrent;
 using System.Diagnostics;
 using System.Net;
@@ -39,12 +44,34 @@ for (int i = 0; i < args.Length; i++)
     opt[args[i][2..]] = i + 1 < args.Length && !args[i + 1].StartsWith("--") ? args[++i] : "true";
 }
 var clock = Stopwatch.StartNew();
+if (opt.TryGetValue("noop-check", out var noopSum))
+{
+    // The checksum-file no-op check: hash packages.sum, compare with the hash the last restore stored, and look up
+    // one record in the log. CLI startup and project evaluation aren't in it; they are measured from stock restore.
+    var bytes = File.ReadAllBytes(noopSum);
+    string hash = Sums.Sha512(bytes);
+    string stored = noopSum + ".sha512";
+    bool same = File.Exists(stored) && File.ReadAllText(stored) == hash;
+    if (!File.Exists(stored)) File.WriteAllText(stored, hash);
+    double hashMs = clock.Elapsed.TotalMilliseconds;
+    string first = Sums.Lines(Encoding.UTF8.GetString(bytes)).Keys.First(k => !k.Contains('/'));
+    using var http = new HttpClient(new SocketsHttpHandler { UseProxy = false })
+    { DefaultRequestVersion = HttpVersion.Version20, DefaultVersionPolicy = HttpVersionPolicy.RequestVersionOrLower };
+    var rec = await http.GetStringAsync($"{opt["base"]}/log/record/{first.Replace(' ', '/')}");
+    bool found = Sums.Lines(rec).ContainsKey(first);
+    var noop = new { same, found, packages_sum_bytes = bytes.Length, hash_ms = hashMs, total_ms = clock.Elapsed.TotalMilliseconds };
+    File.WriteAllText(opt["out"], JsonSerializer.Serialize(noop));
+    Console.WriteLine(JsonSerializer.Serialize(noop));
+    return same && found ? 0 : 1;
+}
 var dg = DependencyGraphSpec.Load(opt["dgspec"]);
 string packages = Path.GetFullPath(opt["packages"]);
 var fetcher = new Fetcher(opt["base"], int.Parse(opt.GetValueOrDefault("parallel", "64")),
-    int.Parse(opt.GetValueOrDefault("tail", "65536")), opt.GetValueOrDefault("prefetch", "none"), clock)
+    int.Parse(opt.GetValueOrDefault("tail", "65536")), opt.GetValueOrDefault("prefetch", "none"), clock, http11: opt.ContainsKey("published"))
 {
     Selected = opt.GetValueOrDefault("bodies", "whole") == "selected",
+    Published = opt.GetValueOrDefault("published")?.TrimEnd('/'),
+    HeadBytes = int.Parse(opt.GetValueOrDefault("head", "16384")),
 };
 
 // Direct references and central package versions are known before the first request.
@@ -74,6 +101,8 @@ var field = typeof(CachingSourceProvider).GetField("_resourceProviders", Binding
 ((List<Lazy<INuGetResourceProvider>>)field.GetValue(sourceProvider)!).Insert(0, new(() => new CkProvider(fetcher)));
 
 var log = new RestoreLog(opt.ContainsKey("verbose"));
+// The SDK sets up the trust roots it ships before restore verifies signatures; this does the same.
+NuGet.Packaging.Signing.X509TrustStore.InitializeForDotNetSdk(log);
 using var cacheContext = new SourceCacheContext();
 var restoreArgs = new RestoreArgs
 {
@@ -122,8 +151,8 @@ var result = new Dictionary<string, object?>
     ["restore_ms"] = restoreMs,
     ["bodies_mode"] = fetcher.Selected ? "selected" : "whole",
     ["selected_fetch_ms"] = selectedMs,
-    ["selected_packages"] = selection.Count(kv => kv.Value.Count > 0),
-    ["selected_files"] = selection.Sum(kv => kv.Value.Count),
+    ["selected_packages"] = fetcher.SelectedTargets.Count,
+    ["selected_files"] = selection.Where(kv => fetcher.SelectedTargets.ContainsKey(kv.Key)).Sum(kv => kv.Value.Count),
     ["prefetch"] = fetcher.Prefetch,
     ["tail_request"] = fetcher.TailBytes,
     ["requests"] = reqs.GroupBy(r => r.Kind).ToDictionary(g => g.Key, g => g.Count()),
@@ -138,6 +167,9 @@ var result = new Dictionary<string, object?>
     ["bodies"] = bodies.Count,
     ["bodies_not_resolved"] = bodies.Where(t => !resolved.Contains(t)).Order().ToArray(),
     ["tail_misses"] = fetcher.TailMisses.Count,
+    ["nuspec_misses"] = fetcher.NuspecMisses.Count,
+    ["throttled"] = fetcher.Throttled,
+    ["http_versions"] = fetcher.HttpVersions.ToDictionary(kv => kv.Key, kv => kv.Value),
     ["prefetched"] = fetcher.Prefetched.Count,
     ["observer_checks"] = fetcher.ObserverChecks,
     ["files_checked"] = fetcher.FilesChecked,
@@ -185,7 +217,24 @@ return summaries.All(s => s.Success) && fetcher.Errors.IsEmpty ? 0 : 1;
 sealed record Req(string Kind, string Target, double Start, double End, long Bytes, int Wave);
 sealed record Rec(string Target, long Size, string Sha512, string Sha3, string FilesSha512, string FilesSha3, long FilesSize, int FilesLines, int Wave);
 sealed record TailData(string Target, long Start, byte[] Suffix, Entry[] Directory, Dictionary<string, Sums.Fact> Files,
-                       byte[] Nuspec, (string Target, string Sha512, string? Sha3, string? Framework)[] Lines, int Wave);
+                       byte[] Nuspec, (string Target, string Sha512, string? Sha3, string? Framework)[] Lines, int Wave, byte[]? Head = null);
+
+static class Crc32
+{
+    static readonly uint[] Table = Enumerable.Range(0, 256).Select(n =>
+    {
+        uint c = (uint)n;
+        for (int k = 0; k < 8; k++) c = (c & 1) != 0 ? 0xEDB88320 ^ (c >> 1) : c >> 1;
+        return c;
+    }).ToArray();
+
+    public static uint Of(ReadOnlySpan<byte> data)
+    {
+        uint c = 0xFFFFFFFF;
+        foreach (var b in data) c = Table[(c ^ b) & 0xFF] ^ (c >> 8);
+        return c ^ 0xFFFFFFFF;
+    }
+}
 
 sealed class Fetcher
 {
@@ -199,8 +248,15 @@ sealed class Fetcher
     public readonly ConcurrentBag<Req> Requests = [];
     public readonly ConcurrentBag<string> Errors = [];
     public readonly ConcurrentDictionary<string, byte> TailTargets = new(), BodyTargets = new(), TailMisses = new(), Prefetched = new();
-    public int ObserverChecks, FilesChecked;
+    public int ObserverChecks, FilesChecked, Throttled;
     public bool Selected;
+    public string? Published;
+    public int HeadBytes;
+    public readonly ConcurrentDictionary<string, byte> NuspecMisses = new();
+    public readonly ConcurrentDictionary<string, int> HttpVersions = new();
+    readonly ConcurrentDictionary<string, Lazy<Task<(long Size, string Sha512)>>> digests = new();
+    readonly HttpClient digestClient = new(new SocketsHttpHandler { AutomaticDecompression = DecompressionMethods.All, UseProxy = false, MaxConnectionsPerServer = 64 })
+    { DefaultRequestVersion = HttpVersion.Version20, DefaultVersionPolicy = HttpVersionPolicy.RequestVersionOrLower };
     readonly ConcurrentDictionary<string, int> reveal = new(StringComparer.OrdinalIgnoreCase);
     readonly ConcurrentDictionary<string, Lazy<Task<(NuGetVersion[] Versions, int Wave)>>> versions = new();
     readonly ConcurrentDictionary<string, Lazy<Task<Rec?>>> records = new();
@@ -209,7 +265,7 @@ sealed class Fetcher
     readonly ConcurrentBag<Task> background = [];
     int maxMetaWave;
 
-    public Fetcher(string baseUrl, int parallel, int tailBytes, string prefetch, Stopwatch clock)
+    public Fetcher(string baseUrl, int parallel, int tailBytes, string prefetch, Stopwatch clock, bool http11 = false)
     {
         this.baseUrl = baseUrl.TrimEnd('/');
         this.clock = clock;
@@ -217,10 +273,11 @@ sealed class Fetcher
         Prefetch = prefetch;
         HttpClient Client() => new(new SocketsHttpHandler
         {
-            MaxConnectionsPerServer = 1, EnableMultipleHttp2Connections = false,
+            // HTTP/2 multiplexes one connection. A server that speaks only HTTP/1.1 needs a connection per request in flight.
+            MaxConnectionsPerServer = http11 ? parallel : 1, EnableMultipleHttp2Connections = false,
             AutomaticDecompression = DecompressionMethods.None, UseProxy = false,
         })
-        { DefaultRequestVersion = HttpVersion.Version20, DefaultVersionPolicy = HttpVersionPolicy.RequestVersionExact, Timeout = TimeSpan.FromMinutes(30) };
+        { DefaultRequestVersion = HttpVersion.Version20, DefaultVersionPolicy = HttpVersionPolicy.RequestVersionOrLower, Timeout = TimeSpan.FromMinutes(30) };
         // Metadata has its own connection and gate, so a lookup or a tail never waits behind a body.
         meta = Client();
         body = Client();
@@ -239,29 +296,45 @@ sealed class Fetcher
         return wave;
     }
 
+    // A suffix range (from null, to N) asks for the last N bytes; it is used only when the size isn't known.
     async Task<(byte[] Bytes, long From, long Total, HttpStatusCode Status)> Get(string kind, string target, string url, int wave, long? from = null, long? to = null)
     {
         bool isMeta = kind != "body";
         var gate = isMeta ? metaGate : bodyGate;
-        await gate.WaitAsync();
-        double start = clock.Elapsed.TotalMilliseconds;
-        try
+        for (int attempt = 0; ; attempt++)
         {
-            using var request = new HttpRequestMessage(HttpMethod.Get, url);
-            if (from != null) request.Headers.Range = new RangeHeaderValue(from, to);
-            using var response = await (isMeta ? meta : body).SendAsync(request, HttpCompletionOption.ResponseHeadersRead);
-            var bytes = await response.Content.ReadAsByteArrayAsync();
-            Requests.Add(new(kind, target, start, clock.Elapsed.TotalMilliseconds, bytes.Length, wave));
-            if (isMeta) Bump(wave);
-            if (from == null) return (bytes, 0, bytes.Length, response.StatusCode);
-            var range = response.Content.Headers.ContentRange;
-            // A server that ignores the range answers 200 with the whole archive. That is an error here,
-            // since the size is known and the request is explicit.
-            if (response.StatusCode != HttpStatusCode.PartialContent || range?.From != from || range.Length == null || range.To - range.From + 1 != bytes.Length)
-                throw new HttpRequestException($"Unexpected range response {response.StatusCode} {range} for {target}");
-            return (bytes, from.Value, range.Length.Value, response.StatusCode);
+            TimeSpan? retry = null;
+            await gate.WaitAsync();
+            double start = clock.Elapsed.TotalMilliseconds;
+            try
+            {
+                using var request = new HttpRequestMessage(HttpMethod.Get, url);
+                if (from != null || to != null) request.Headers.Range = new RangeHeaderValue(from, to);
+                using var response = await (kind == "digest" ? digestClient : isMeta ? meta : body).SendAsync(request, HttpCompletionOption.ResponseHeadersRead);
+                var bytes = await response.Content.ReadAsByteArrayAsync();
+                Requests.Add(new(kind, target, start, clock.Elapsed.TotalMilliseconds, bytes.Length, wave));
+                HttpVersions.AddOrUpdate(response.Version.ToString(), 1, (_, n) => n + 1);
+                if ((int)response.StatusCode is 429 or 503 && attempt < 8)
+                {
+                    Interlocked.Increment(ref Throttled);
+                    retry = response.Headers.RetryAfter?.Delta ?? TimeSpan.FromSeconds(1 << Math.Min(attempt, 4));
+                }
+                else
+                {
+                    if (isMeta) Bump(wave);
+                    if (from == null && to == null) return (bytes, 0, bytes.Length, response.StatusCode);
+                    var range = response.Content.Headers.ContentRange;
+                    // A server that ignores the range answers 200 with the whole archive. That is an error here,
+                    // since the request is explicit.
+                    if (response.StatusCode != HttpStatusCode.PartialContent || (from != null && range?.From != from) || range?.Length == null ||
+                        range.To - range.From + 1 != bytes.Length)
+                        throw new HttpRequestException($"Unexpected range response {response.StatusCode} {range} for {target}");
+                    return (bytes, range.From!.Value, range.Length.Value, response.StatusCode);
+                }
+            }
+            finally { gate.Release(); }
+            await Task.Delay(retry.Value);
         }
-        finally { gate.Release(); }
     }
 
     int RevealedAt(string id) => reveal.TryGetValue(id, out var w) ? w : Volatile.Read(ref maxMetaWave);
@@ -269,7 +342,7 @@ sealed class Fetcher
     public Task<(NuGetVersion[] Versions, int Wave)> Versions(string id) => versions.GetOrAdd(id.ToLowerInvariant(), key => new(async () =>
     {
         int wave = RevealedAt(key) + 1;
-        var (bytes, _, _, status) = await Get("versions", key, $"{baseUrl}/log/versions/{key}", wave);
+        var (bytes, _, _, status) = await Get("versions", key, Published != null ? $"{Published}/{key}/index.json" : $"{baseUrl}/log/versions/{key}", wave);
         if (status == HttpStatusCode.NotFound) return ([], wave);
         using var doc = JsonDocument.Parse(bytes);
         return (doc.RootElement.GetProperty("versions").EnumerateArray().Select(v => NuGetVersion.Parse(v.GetString()!)).ToArray(), wave);
@@ -292,6 +365,11 @@ sealed class Fetcher
     public async Task<TailData?> TailFor(string id, NuGetVersion version)
     {
         var target = Target(id, version);
+        if (Published != null)
+        {
+            var (_, wave) = await Versions(id);
+            return await PublishedTail(target, wave + 1);
+        }
         if (!tails.ContainsKey(target))
         {
             var (_, listWave) = await Versions(id);
@@ -400,9 +478,10 @@ sealed class Fetcher
     public Task<byte[]> Body(string target) => bodies.GetOrAdd(target, t => new(async () =>
     {
         var tail = await tails[t].Value ?? throw new InvalidDataException($"No tail for {t}");
-        var rec = RecordOf(t);
         BodyTargets.TryAdd(t, 0);
         if (Selected) return await Stub(tail);
+        if (Published != null) return await PublishedBody(tail);
+        var rec = RecordOf(t);
         byte[] archive = tail.Suffix;
         if (tail.Start > 0)
         {
@@ -428,16 +507,17 @@ sealed class Fetcher
     // files and runtime.json, which restore reads.
     async Task<byte[]> Stub(TailData tail)
     {
-        var real = new Dictionary<string, byte[]>(StringComparer.Ordinal)
-        {
-            ["files.sum"] = Zip.Extract(tail.Directory[^1], tail.Suffix, tail.Start),
-        };
-        var readByRestore = tail.Files.Keys.Where(n => n == "runtime.json" || n == tail.Directory[^3].Name || n == "dependencies.sum");
+        var real = new Dictionary<string, byte[]>(StringComparer.Ordinal);
+        if (Published == null) real["files.sum"] = Zip.Extract(tail.Directory[^1], tail.Suffix, tail.Start);
+        string nuspecName = Published == null ? tail.Directory[^3].Name : NuspecEntry(tail.Directory).Name;
+        real[nuspecName] = tail.Nuspec;
+        var readByRestore = tail.Files.Keys.Where(n => n == "runtime.json" || n == "dependencies.sum");
         foreach (var (name, data) in await Files(tail, readByRestore)) real[name] = data;
         var ms = new MemoryStream();
         using (var zip = new System.IO.Compression.ZipArchive(ms, System.IO.Compression.ZipArchiveMode.Create, leaveOpen: true))
         {
-            foreach (var name in tail.Files.Keys.Append("files.sum"))
+            // An empty signature would read as a broken one, so a published stub has none: it can't be verified.
+            foreach (var name in Published == null ? tail.Files.Keys.Append("files.sum") : tail.Files.Keys.Where(n => n != ".signature.p7s"))
             {
                 var entry = zip.CreateEntry(name, System.IO.Compression.CompressionLevel.NoCompression);
                 if (real.TryGetValue(name, out var data)) { using var s = entry.Open(); s.Write(data); }
@@ -459,20 +539,23 @@ sealed class Fetcher
         foreach (var missing in wanted.Except(chosen.Select(x => x.e.Name)))
             throw new InvalidDataException($"{t}/{missing} is selected and not in the archive");
         var segments = new List<(long From, long To)>();
+        long head = tail.Head?.Length ?? 0;
         foreach (var (e, end) in chosen)
         {
             long to = Math.Min(end, tail.Start);
-            if (e.Offset >= to) continue;
+            if (e.Offset >= to || end <= head) continue;
             if (segments.Count > 0 && e.Offset - segments[^1].To <= 1024) segments[^1] = (segments[^1].From, Math.Max(segments[^1].To, to));
             else segments.Add((e.Offset, to));
         }
         int wave = Volatile.Read(ref maxMetaWave) + 1;
-        var parts = await Task.WhenAll(segments.Select(async s => (s.From, (await Get("body", t, Url(t), wave, s.From, s.To - 1)).Bytes)));
+        string url = Published != null ? PublishedUrl(t) : Url(t);
+        var parts = await Task.WhenAll(segments.Select(async s => (s.From, (await Get("body", t, url, wave, s.From, s.To - 1)).Bytes)));
         var result = new Dictionary<string, byte[]>(StringComparer.Ordinal);
         foreach (var (e, end) in chosen)
         {
             byte[] data;
             if (e.Offset >= tail.Start) data = Zip.Extract(e, tail.Suffix, tail.Start);
+            else if (end <= head) data = Zip.Extract(e, tail.Head, 0);
             else
             {
                 var part = parts.First(p => p.From <= e.Offset && e.Offset < p.From + p.Bytes.Length);
@@ -480,7 +563,8 @@ sealed class Fetcher
                     : [.. part.Bytes, .. tail.Suffix.AsSpan(0, checked((int)(end - tail.Start)))];
                 data = Zip.Extract(e, span, part.From);
             }
-            Sums.Check(t, e.Name, data, tail.Files);
+            if (Published == null) Sums.Check(t, e.Name, data, tail.Files);
+            else if (data.Length != e.Size || Crc32.Of(data) != e.Crc) throw new InvalidDataException($"CRC-32 mismatch for {t}/{e.Name}");
             result[e.Name] = data;
         }
         Interlocked.Add(ref FilesChecked, result.Count);
@@ -520,7 +604,8 @@ sealed class Fetcher
     public async Task FetchSelected(Dictionary<string, HashSet<string>> selection, string packagesPath)
     {
         var resolver = new VersionFolderPathResolver(packagesPath);
-        await Task.WhenAll(selection.Where(kv => kv.Value.Count > 0).Select(async kv =>
+        // Only packages restore installed in this run; the rest were in the packages folder already.
+        await Task.WhenAll(selection.Where(kv => kv.Value.Count > 0 && BodyTargets.ContainsKey(kv.Key)).Select(async kv =>
         {
             try
             {
@@ -537,6 +622,91 @@ sealed class Fetcher
             }
             catch (Exception e) { Errors.Add($"{kv.Key} selected: {e.Message}"); }
         }));
+    }
+
+    static Entry NuspecEntry(Entry[] dir) =>
+        dir.Single(e => !e.Name.Contains('/') && e.Name.EndsWith(".nuspec", StringComparison.OrdinalIgnoreCase));
+
+    string PublishedUrl(string t)
+    {
+        var (id, v) = (t.Split(' ')[0], t.Split(' ')[1]);
+        return $"{Published}/{id}/{v}/{id}.{v}.nupkg";
+    }
+
+    // The archive digest of a published package, from its registration leaf and catalog leaf. It stands in for a log
+    // record; restore today doesn't fetch it.
+    Task<(long Size, string Sha512)> Digest(string t, int wave) => digests.GetOrAdd(t, _ => new(async () =>
+    {
+        var (id, v) = (t.Split(' ')[0], t.Split(' ')[1]);
+        var root = Published!;
+        root = root[..root.LastIndexOf('/')];
+        var (leaf, _, _, _) = await Get("digest", t, $"{root}/v3/registration5-gz-semver2/{id}/{v}.json", wave);
+        string catalog = JsonDocument.Parse(leaf).RootElement.GetProperty("catalogEntry").GetString()!;
+        if (!catalog.StartsWith(root + "/v3/catalog0/", StringComparison.Ordinal)) throw new InvalidDataException(catalog);
+        var (entry, _, _, _) = await Get("digest", t, catalog, wave + 1);
+        var e = JsonDocument.Parse(entry).RootElement;
+        if (e.GetProperty("packageHashAlgorithm").GetString() != "SHA512") throw new InvalidDataException($"Hash algorithm for {t}");
+        return (e.GetProperty("packageSize").GetInt64(), Convert.ToHexStringLower(e.GetProperty("packageHash").GetBytesFromBase64()));
+    })).Value;
+
+    // The central directory by a suffix range and the nuspec by a head range, sent together. Published archives
+    // usually carry the nuspec first. A miss costs one exact request.
+    Task<TailData?> PublishedTail(string t, int wave) => tails.GetOrAdd(t, _ => new(async () =>
+    {
+        TailTargets.TryAdd(t, 0);
+        string url = PublishedUrl(t);
+        background.Add(Digest(t, wave));
+        var headTask = Get("tail", t, url, wave, 0, HeadBytes - 1);
+        var (suffix, start, total, _) = await Get("tail", t, url, wave, null, TailBytes);
+        var (head, _, _, _) = await headTask;
+        int w = wave;
+        var end = Zip.End(suffix);
+        if (end.Offset < start)
+        {
+            TailMisses.TryAdd(t, 0);
+            var (prefix, _, _, _) = await Get("tail", t, url, ++w, end.Offset, start - 1);
+            suffix = [.. prefix, .. suffix];
+            start = end.Offset;
+        }
+        var dir = Zip.Directory(suffix, start, allowDescriptors: true);
+        var byOffset = dir.OrderBy(e => e.Offset).ToArray();
+        var n = NuspecEntry(dir);
+        int i = Array.IndexOf(byOffset, n);
+        long nEnd = i + 1 < byOffset.Length ? byOffset[i + 1].Offset : end.Offset;
+        byte[] nuspec;
+        if (nEnd <= head.Length) nuspec = Zip.Extract(n, head, 0);
+        else if (n.Offset >= start) nuspec = Zip.Extract(n, suffix, start);
+        else
+        {
+            NuspecMisses.TryAdd(t, 0);
+            var (bytes, _, _, _) = await Get("tail", t, url, ++w, n.Offset, nEnd - 1);
+            nuspec = Zip.Extract(n, bytes, n.Offset);
+        }
+        if (Crc32.Of(nuspec) != n.Crc) throw new InvalidDataException($"CRC-32 mismatch for {t} nuspec");
+        // Names and sizes only: there is no files.sum, so nothing here is a digest.
+        var files = dir.Where(e => !e.Name.EndsWith('/')).DistinctBy(e => e.Name)
+                       .ToDictionary(e => e.Name, e => new Sums.Fact(e.Size, null, ""), StringComparer.Ordinal);
+        foreach (var group in new NuspecReader(new MemoryStream(nuspec)).GetDependencyGroups())
+            foreach (var d in group.Packages) Reveal(d.Id, w);
+        return new TailData(t, start, suffix, dir, files, nuspec, [], w, head);
+    })).Value;
+
+    // The rest of a published archive, between the head and the tail, checked against the catalog digest.
+    async Task<byte[]> PublishedBody(TailData tail)
+    {
+        string t = tail.Target;
+        var head = tail.Head!;
+        byte[] archive;
+        if (head.Length >= tail.Start) archive = [.. head.AsSpan(0, checked((int)tail.Start)), .. tail.Suffix];
+        else
+        {
+            var (middle, _, _, _) = await Get("body", t, PublishedUrl(t), Volatile.Read(ref maxMetaWave) + 1, head.Length, tail.Start - 1);
+            archive = [.. head, .. middle, .. tail.Suffix];
+        }
+        var (size, sha512) = await Digest(t, 0);
+        if (archive.Length != size || Sums.Sha512(archive) != sha512)
+            throw new InvalidDataException($"Archive doesn't match the catalog digest for {t}");
+        return archive;
     }
 
     public async Task Drain()

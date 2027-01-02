@@ -25,7 +25,7 @@ export HOME=/tmp/home DOTNET_CLI_TELEMETRY_OPTOUT=1 DOTNET_NOLOGO=1 DOTNET_SKIP_
        MSBUILDDISABLENODEREUSE=1 DOTNET_CLI_DO_NOT_USE_MSBUILD_SERVER=1 PROFILE=$profile
 mkdir -p $HOME /work/logs && chown 1000:1000 $HOME /work/logs
 as_user() { setpriv --reuid=1000 --regid=1000 --clear-groups "$@"; }
-as_user dotnet /proto/server/Server.dll 5443 /work/certs/server.crt /work/certs/server.key ${STORE:-/work/store} \
+as_user dotnet ${SERVER:-/proto/server/Server.dll} 5443 /work/certs/server.crt /work/certs/server.key ${STORE:-/work/store} \
     /work/logs/server-$profile-$(date +%s).jsonl &
 server=$!
 for i in $(seq 100); do

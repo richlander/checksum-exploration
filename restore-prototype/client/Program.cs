@@ -48,8 +48,12 @@ switch (mode)
         var sums = Sums.Lines(File.ReadAllText(Opt("sums")));
         bool generate = opt.ContainsKey("generate");
         foreach (var target in sums.Keys.Where(k => !k.Contains('/')))
+        {
+            // A package already in the cache is skipped when its files.sum has the digest packages.sum names.
+            if (run.Cached(target, sums[target + "/files.sum"]["sha512"])) continue;
             run.Spawn(() => run.Full(target, 1, sums[target + "/files.sum"]["sha512"], null,
                                      (long.Parse(sums[target]["size"]), sums[target]["sha512"]), generate));
+        }
         break;
     case "C":
         foreach (var d in direct)
@@ -67,6 +71,7 @@ switch (mode)
         foreach (var target in hsums.Keys.Where(k => !k.Contains('/')))
         {
             string digest = hsums[target + "/files.sum"]["sha512"];
+            if (run.Cached(target, digest)) continue;
             long size = long.Parse(hsums[target]["size"]);
             if (size <= run.Policy!.Whole)
                 run.Spawn(() => run.Full(target, 1, digest, null, (size, hsums[target]["sha512"]), false));
@@ -434,6 +439,14 @@ sealed class Run
         Sums.Check(target, "dependencies.sum", deps, files);
         return Sums.Lines(Encoding.UTF8.GetString(deps))
             .Select(kv => (kv.Key[..^10], (kv.Value["sha512"], kv.Value.GetValueOrDefault("sha3-512")))).ToArray();
+    }
+
+    public bool Cached(string target, string filesSumSha512)
+    {
+        if (!InCache(target, out var filesSum)) return false;
+        if (Sums.Sha512(filesSum) != filesSumSha512) { Errors.Add($"Cached files.sum of {target} doesn't match packages.sum"); return false; }
+        CacheHits.Add(target);
+        return true;
     }
 
     public bool HasSet(string dependenciesSha512) => File.Exists(Path.Combine(CachePath, ".sets", dependenciesSha512));

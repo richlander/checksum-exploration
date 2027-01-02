@@ -25,5 +25,8 @@
     <Reference Include="NuGet.Versioning" HintPath="$(NuGetSdkDir)NuGet.Versioning.dll" Private="true" />
     <Reference Include="NuGet.Commands" HintPath="$(NuGetSdkDir)NuGet.Commands.dll" Private="true" />
     <Reference Include="Microsoft.Extensions.FileSystemGlobbing" HintPath="$(NuGetSdkDir)Microsoft.Extensions.FileSystemGlobbing.dll" Private="true" />
+    <!-- Signature verification of published packages, as the SDK does it: the same assembly and trust roots. -->
+    <Reference Include="System.Security.Cryptography.Pkcs" HintPath="$(NuGetSdkDir)System.Security.Cryptography.Pkcs.dll" Private="true" />
+    <None Include="$(NuGetSdkDir)trustedroots/**" Link="trustedroots/%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 </Project>

@@ -6,6 +6,7 @@
 //   STORE/published/lists/<id>.json                              version lists
 //   STORE/repacked/<id>.<version>.nupkg                          repacked archives
 //   STORE/log/records/<id>/<version>.txt                         modeled log records
+//   STORE/variants/<shape>/{repacked,log/records}/...             other dependencies.sum shapes
 using System.Net;
 using System.Security.Cryptography.X509Certificates;
 using System.Text.Json;
@@ -115,6 +116,27 @@ app.MapGet("/log/record/{id}/{version}", (string id, string version) =>
 {
     var path = Path.Combine(store, "log", "records", id, version + ".txt");
     return Safe(id, version) && File.Exists(path) ? Results.File(path, "text/plain") : Results.NotFound();
+});
+
+// Variants of the repacked feed, with other dependencies.sum shapes, under the same routes:
+//   STORE/variants/<shape>/repacked/<id>.<version>.nupkg and STORE/variants/<shape>/log/records/...
+app.MapGet("/v/{shape}/repacked/{name}", (string shape, string name) =>
+{
+    var path = Path.Combine(store, "variants", shape, "repacked", name);
+    return Safe(shape, name) && File.Exists(path)
+        ? Results.File(path, "application/octet-stream", enableRangeProcessing: true) : Results.NotFound();
+});
+
+app.MapGet("/v/{shape}/log/versions/{id}", (string shape, string id) =>
+{
+    var path = Path.Combine(published, "lists", id + ".json");
+    return Safe(shape, id) && File.Exists(path) ? Results.File(path, "application/json") : Results.NotFound();
+});
+
+app.MapGet("/v/{shape}/log/record/{id}/{version}", (string shape, string id, string version) =>
+{
+    var path = Path.Combine(store, "variants", shape, "log", "records", id, version + ".txt");
+    return Safe(shape, id, version) && File.Exists(path) ? Results.File(path, "text/plain") : Results.NotFound();
 });
 
 await app.RunAsync();

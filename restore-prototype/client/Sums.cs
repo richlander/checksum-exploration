@@ -96,7 +96,7 @@ static class Sums
 }
 
 // The central directory of a classic ZIP, read from a suffix of the archive.
-sealed record Entry(string Name, int Method, long Compressed, long Size, long Offset);
+sealed record Entry(string Name, int Method, long Compressed, long Size, long Offset, uint Crc = 0);
 
 static class Zip
 {
@@ -111,18 +111,20 @@ static class Zip
         return (U32(e, 16), U32(e, 12), U16(e, 10));
     }
 
-    public static Entry[] Directory(ReadOnlySpan<byte> suffix, long suffixStart)
+    // Checksum-style archives have no data descriptors. Published archives may, so allowDescriptors reads them too;
+    // the directory has the sizes either way.
+    public static Entry[] Directory(ReadOnlySpan<byte> suffix, long suffixStart, bool allowDescriptors = false)
     {
         var (offset, size, count) = End(suffix);
         int pos = checked((int)(offset - suffixStart));
         var entries = new Entry[count];
         for (int i = 0; i < count; i++)
         {
-            if (U32(suffix, pos) != 0x02014b50 || (U16(suffix, pos + 8) & 8) != 0)
+            if (U32(suffix, pos) != 0x02014b50 || (!allowDescriptors && (U16(suffix, pos + 8) & 8) != 0))
                 throw new InvalidDataException("Bad central directory entry");
             int n = U16(suffix, pos + 28);
             entries[i] = new(Encoding.UTF8.GetString(suffix.Slice(pos + 46, n)), U16(suffix, pos + 10),
-                             U32(suffix, pos + 20), U32(suffix, pos + 24), U32(suffix, pos + 42));
+                             U32(suffix, pos + 20), U32(suffix, pos + 24), U32(suffix, pos + 42), (uint)U32(suffix, pos + 16));
             pos += 46 + n + U16(suffix, pos + 30) + U16(suffix, pos + 32);
         }
         if (pos != offset - suffixStart + size) throw new InvalidDataException("Incomplete directory");
