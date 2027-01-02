@@ -25,3 +25,6 @@ __pycache__/
 
 # Restore prototype: raw checksum files ship as restore-prototype/sums.tar.xz
 /restore-prototype/sums/
+
+# Build output
+restore-prototype/client/out-docker/

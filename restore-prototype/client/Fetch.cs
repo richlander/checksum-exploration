@@ -237,6 +237,17 @@ static class Fetch
         return Convert.ToBase64String(h.GetHashAndReset());
     }
 
+    // NuGet on Unix marks every extracted file executable by its owner (744), whatever the archive
+    // says. Tools such as Grpc.Tools' protoc depend on it.
+    const UnixFileMode Extracted = UnixFileMode.UserRead | UnixFileMode.UserWrite | UnixFileMode.UserExecute |
+                                   UnixFileMode.GroupRead | UnixFileMode.OtherRead;
+
+    static void WriteExtracted(string path, byte[] data)
+    {
+        File.WriteAllBytes(path, data);
+        if (!OperatingSystem.IsWindows()) File.SetUnixFileMode(path, Extracted);
+    }
+
     static void Install(string root, Pkg p, byte[] archive, string source)
     {
         long t0 = Stopwatch.GetTimestamp();
@@ -259,7 +270,7 @@ static class Fetch
         try
         {
             string nuspec = entries.Keys.Single(k => !k.Contains('/') && k.EndsWith(".nuspec", StringComparison.OrdinalIgnoreCase));
-            File.WriteAllBytes(Path.Combine(scratch, p.Id + ".nuspec"), entries[nuspec]);
+            WriteExtracted(Path.Combine(scratch, p.Id + ".nuspec"), entries[nuspec]);
             foreach (var (name, data) in entries)
             {
                 if (PackageFile(name) || XmlDoc(name, entries)) continue;
@@ -267,7 +278,7 @@ static class Fetch
                 if (rel.Split('/').Any(s => s is "" or "." or "..")) throw new InvalidDataException($"Unsafe path {name}");
                 var path = Path.Combine(scratch, rel);
                 Directory.CreateDirectory(Path.GetDirectoryName(path)!);
-                File.WriteAllBytes(path, data);
+                WriteExtracted(path, data);
             }
             File.WriteAllBytes(Path.Combine(scratch, $"{p.Id}.{p.Version}.nupkg"), archive);
             File.WriteAllText(Path.Combine(scratch, $"{p.Id}.{p.Version}.nupkg.sha512"), Base64(p.Sha512));
@@ -324,6 +335,7 @@ static class Fetch
                     if (PackageFile(name) || XmlDoc(name, entries)) continue;
                     var path = Path.Combine(folder, Uri.UnescapeDataString(name));
                     if (!File.Exists(path) || !File.ReadAllBytes(path).AsSpan().SequenceEqual(data)) problems.Add($"{p.Target}/{name}: file");
+                    else if (!OperatingSystem.IsWindows() && (File.GetUnixFileMode(path) & UnixFileMode.UserExecute) == 0) problems.Add($"{p.Target}/{name}: mode");
                 }
             }
             catch (Exception e) { problems.Add($"{p.Target}: {e.Message}"); }
