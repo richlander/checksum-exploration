@@ -5,6 +5,7 @@
 //   STORE/published/flat/<id>/<version>/<id>.<version>.nupkg   published archives
 //   STORE/published/lists/<id>.json                              version lists
 //   STORE/repacked/<id>.<version>.nupkg                          repacked archives
+//   STORE/log/records/<id>/<version>.txt                         modeled log records
 using System.Net;
 using System.Security.Cryptography.X509Certificates;
 using System.Text.Json;
@@ -99,6 +100,21 @@ app.MapGet("/repacked/{name}", (string name) =>
     var path = Path.Combine(repacked, name);
     return Safe(name) && File.Exists(path)
         ? Results.File(path, "application/octet-stream", enableRangeProcessing: true) : Results.NotFound();
+});
+
+// A model of the log's read API. The version list stands in for the package version record, and
+// the record holds what a log record would: size and digests of the archive and of files.sum.
+//   STORE/log/records/<id>/<version>.txt   nuget-checksum/v1 lines for one package version
+app.MapGet("/log/versions/{id}", (string id) =>
+{
+    var path = Path.Combine(published, "lists", id + ".json");
+    return Safe(id) && File.Exists(path) ? Results.File(path, "application/json") : Results.NotFound();
+});
+
+app.MapGet("/log/record/{id}/{version}", (string id, string version) =>
+{
+    var path = Path.Combine(store, "log", "records", id, version + ".txt");
+    return Safe(id, version) && File.Exists(path) ? Results.File(path, "text/plain") : Results.NotFound();
 });
 
 await app.RunAsync();

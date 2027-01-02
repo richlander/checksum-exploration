@@ -70,7 +70,8 @@ static class ZipFormat
         return result;
     }
 
-    public static Packed Pack(Package p, Options options, IReadOnlyDictionary<string, string> observations)
+    public static Packed Pack(Package p, Options options, IReadOnlyDictionary<string, string> observations,
+                              IReadOnlyList<string>? dependencyLines = null)
     {
         var output = new Dictionary<string, byte[]>();
         var seen = new HashSet<string>();
@@ -96,7 +97,7 @@ static class ZipFormat
                 ? RewriteRelationship(data, p.Nuspec, lower, out updated) : data);
         }
         string spec = options.Rename ? lower : p.Nuspec;
-        byte[] Dependencies() => Checksums.List(p.Dependencies.Select(t => observations[t]));
+        byte[] Dependencies() => Checksums.List(dependencyLines ?? p.Dependencies.Select(t => observations[t]));
         var dependencies = Dependencies();
         output.Add("dependencies.sum", dependencies);
         var files = Files(p.Target, output);

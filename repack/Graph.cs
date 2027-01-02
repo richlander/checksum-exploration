@@ -63,15 +63,20 @@ record Graph(string[] Roots, List<Package> Order, List<int> Layers)
                 string? cached = cache is null ? null : Path.Combine(cache, Package.FileName(target));
                 var bytes = cached is not null && File.Exists(cached) ? await File.ReadAllBytesAsync(cached)
                     : await client.GetByteArrayAsync($"v3-flatcontainer/{path}/{Package.FileName(target)}");
-                var leaf = await client.GetFromJsonAsync<JsonElement>($"v3/registration5-gz-semver2/{path}.json");
-                string url = leaf.GetProperty("catalogEntry").GetString()!;
-                if (!url.StartsWith("https://api.nuget.org/v3/catalog0/", StringComparison.Ordinal))
-                    throw new InvalidDataException(url);
-                var entry = await client.GetFromJsonAsync<JsonElement>(url);
-                if (entry.GetProperty("packageHashAlgorithm").GetString() != "SHA512" ||
-                    entry.GetProperty("packageSize").GetInt64() != bytes.Length ||
-                    Convert.ToHexStringLower(entry.GetProperty("packageHash").GetBytesFromBase64()) != Checksums.Sha(bytes))
-                    throw new InvalidDataException($"Catalog mismatch for {target}");
+                // REPACK_CACHE_VERIFIED=1 trusts the cache, which is written only after the catalog check passed.
+                bool verified = cached is not null && File.Exists(cached) && Environment.GetEnvironmentVariable("REPACK_CACHE_VERIFIED") == "1";
+                if (!verified)
+                {
+                    var leaf = await client.GetFromJsonAsync<JsonElement>($"v3/registration5-gz-semver2/{path}.json");
+                    string url = leaf.GetProperty("catalogEntry").GetString()!;
+                    if (!url.StartsWith("https://api.nuget.org/v3/catalog0/", StringComparison.Ordinal))
+                        throw new InvalidDataException(url);
+                    var entry = await client.GetFromJsonAsync<JsonElement>(url);
+                    if (entry.GetProperty("packageHashAlgorithm").GetString() != "SHA512" ||
+                        entry.GetProperty("packageSize").GetInt64() != bytes.Length ||
+                        Convert.ToHexStringLower(entry.GetProperty("packageHash").GetBytesFromBase64()) != Checksums.Sha(bytes))
+                        throw new InvalidDataException($"Catalog mismatch for {target}");
+                }
                 if (cached is not null && !File.Exists(cached)) await File.WriteAllBytesAsync(cached, bytes);
                 if (!Lenient) return Package.Inspect(target, bytes);
                 var chosen = new Dictionary<string, string>();

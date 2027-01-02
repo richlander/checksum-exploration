@@ -1,0 +1,29 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Built against the NuGet assemblies in the SDK that stock restore uses, so resolution follows the same rules. -->
+  <PropertyGroup>
+    <TargetFramework>net11.0</TargetFramework>
+    <OutputType>Exe</OutputType>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <InvariantGlobalization>true</InvariantGlobalization>
+    <ServerGarbageCollection>true</ServerGarbageCollection>
+    <NuGetSdkDir Condition="'$(NuGetSdkDir)' == ''">$(NetCoreRoot)sdk/$(NETCoreSdkVersion)/</NuGetSdkDir>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../client/Sums.cs" Link="Sums.cs" />
+  </ItemGroup>
+  <ItemGroup>
+    <Reference Include="NuGet.Common" HintPath="$(NuGetSdkDir)NuGet.Common.dll" Private="true" />
+    <Reference Include="NuGet.Configuration" HintPath="$(NuGetSdkDir)NuGet.Configuration.dll" Private="true" />
+    <Reference Include="NuGet.Credentials" HintPath="$(NuGetSdkDir)NuGet.Credentials.dll" Private="true" />
+    <Reference Include="NuGet.DependencyResolver.Core" HintPath="$(NuGetSdkDir)NuGet.DependencyResolver.Core.dll" Private="true" />
+    <Reference Include="NuGet.Frameworks" HintPath="$(NuGetSdkDir)NuGet.Frameworks.dll" Private="true" />
+    <Reference Include="NuGet.LibraryModel" HintPath="$(NuGetSdkDir)NuGet.LibraryModel.dll" Private="true" />
+    <Reference Include="NuGet.Packaging" HintPath="$(NuGetSdkDir)NuGet.Packaging.dll" Private="true" />
+    <Reference Include="NuGet.ProjectModel" HintPath="$(NuGetSdkDir)NuGet.ProjectModel.dll" Private="true" />
+    <Reference Include="NuGet.Protocol" HintPath="$(NuGetSdkDir)NuGet.Protocol.dll" Private="true" />
+    <Reference Include="NuGet.Versioning" HintPath="$(NuGetSdkDir)NuGet.Versioning.dll" Private="true" />
+    <Reference Include="NuGet.Commands" HintPath="$(NuGetSdkDir)NuGet.Commands.dll" Private="true" />
+    <Reference Include="Microsoft.Extensions.FileSystemGlobbing" HintPath="$(NuGetSdkDir)Microsoft.Extensions.FileSystemGlobbing.dll" Private="true" />
+  </ItemGroup>
+</Project>
