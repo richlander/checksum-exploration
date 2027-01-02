@@ -171,6 +171,7 @@ var result = new Dictionary<string, object?>
     ["tail_misses"] = fetcher.TailMisses.Count,
     ["nuspec_misses"] = fetcher.NuspecMisses.Count,
     ["throttled"] = fetcher.Throttled,
+    ["retries"] = fetcher.RetryNotes.ToArray(),
     ["http_versions"] = fetcher.HttpVersions.ToDictionary(kv => kv.Key, kv => kv.Value),
     ["prefetched"] = fetcher.Prefetched.Count,
     ["observer_checks"] = fetcher.ObserverChecks,
@@ -251,6 +252,7 @@ sealed class Fetcher
     public readonly ConcurrentBag<string> Errors = [];
     public readonly ConcurrentDictionary<string, byte> TailTargets = new(), BodyTargets = new(), TailMisses = new(), Prefetched = new();
     public int ObserverChecks, FilesChecked, Throttled;
+    public readonly ConcurrentBag<string> RetryNotes = [];
     public bool Selected;
     public string? Published;
     public int HeadBytes;
@@ -320,6 +322,8 @@ sealed class Fetcher
             double start = clock.Elapsed.TotalMilliseconds;
             try
             {
+              try
+              {
                 var client = kind == "digest" ? digestClient : isMeta ? meta : body;
                 // SendAsync doesn't apply the client's default version to a request built here, so set it.
                 using var request = new HttpRequestMessage(HttpMethod.Get, url)
@@ -346,6 +350,13 @@ sealed class Fetcher
                         throw new HttpRequestException($"Unexpected range response {response.StatusCode} {range} for {target}");
                     return (bytes, range.From!.Value, range.Length.Value, response.StatusCode);
                 }
+              }
+              // A reset stream or a dropped connection is retried, as a real client would, and counted.
+              catch (Exception e) when (e is HttpRequestException or IOException && attempt < 3)
+              {
+                  RetryNotes.Add($"{kind} {target} after {clock.Elapsed.TotalMilliseconds - start:F0} ms: {e.Message}");
+                  retry = TimeSpan.FromMilliseconds(100);
+              }
             }
             finally { gate.Release(); }
             await Task.Delay(retry.Value);
