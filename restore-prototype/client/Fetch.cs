@@ -181,15 +181,33 @@ static class Fetch
         name.StartsWith("package/", StringComparison.Ordinal) ||
         (!name.Contains('/') && name.EndsWith(".nuspec", StringComparison.OrdinalIgnoreCase));
 
-    // Skipped when NUGET_XMLDOC_MODE=skip, as the SDK images set it: an XML file beside an assembly of the same name.
+    // Skipped when NUGET_XMLDOC_MODE=skip, as the SDK images set it. NuGet's rule (PackageFileExtractor):
+    // an .xml under lib/ or ref/ with a .dll or .resources.dll of the same name beside it, or, in a
+    // language folder, a .dll of the same name in the folder above (ref/net45/fr/X.xml -> ref/net45/X.dll).
+    // NuGet builds the list from unescaped names and checks the raw entry name against it, so a file
+    // whose name is escaped in the archive (portable-net40%2Bsl5) is never skipped. We do the same.
     static readonly bool skipXmlDocs = string.Equals(Environment.GetEnvironmentVariable("NUGET_XMLDOC_MODE"), "skip", StringComparison.OrdinalIgnoreCase);
-    static bool XmlDoc(string name, Dictionary<string, byte[]> entries)
+    static readonly System.Runtime.CompilerServices.ConditionalWeakTable<Dictionary<string, byte[]>, HashSet<string>> xmlDocs = new();
+    static bool XmlDoc(string name, Dictionary<string, byte[]> entries) =>
+        skipXmlDocs && xmlDocs.GetValue(entries, XmlDocs).Contains(name);
+
+    static HashSet<string> XmlDocs(Dictionary<string, byte[]> entries)
     {
-        if (!skipXmlDocs || !name.EndsWith(".xml", StringComparison.OrdinalIgnoreCase)) return false;
-        var stem = name[..^4];
-        return entries.Keys.Any(k => k.Length == stem.Length + 4 && k.StartsWith(stem, StringComparison.OrdinalIgnoreCase) &&
-                                     (k.EndsWith(".dll", StringComparison.OrdinalIgnoreCase) || k.EndsWith(".exe", StringComparison.OrdinalIgnoreCase) ||
-                                      k.EndsWith(".winmd", StringComparison.OrdinalIgnoreCase)));
+        var files = entries.Keys.Select(k => Uri.UnescapeDataString(k))
+            .Where(f => f.StartsWith("lib/", StringComparison.OrdinalIgnoreCase) || f.StartsWith("ref/", StringComparison.OrdinalIgnoreCase)).ToArray();
+        var ignoreCase = new HashSet<string>(files, StringComparer.OrdinalIgnoreCase);
+        var exact = new HashSet<string>(files, StringComparer.Ordinal);
+        var result = new HashSet<string>(StringComparer.Ordinal);
+        foreach (var name in files)
+        {
+            if (!name.EndsWith(".xml", StringComparison.Ordinal)) continue;
+            string stem = name[..^4];
+            if (ignoreCase.Contains(stem + ".dll") || ignoreCase.Contains(stem + ".resources.dll")) { result.Add(name); continue; }
+            int file = name.LastIndexOf('/');
+            int dir = file > 0 ? name.LastIndexOf('/', file - 1) : -1;
+            if (dir >= 0 && exact.Contains(name[..dir] + name[file..^4] + ".dll")) result.Add(name);
+        }
+        return result;
     }
 
     // NuGet's content hash: SHA-512 of the archive, or for a signed archive, of the archive as it
